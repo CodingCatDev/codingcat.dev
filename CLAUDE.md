@@ -55,6 +55,7 @@ never by checking `dev` out over the working tree.
 - **A self-closing `<script />` in an `.astro` file breaks props inference**, so
   `Astro.props` degrades to `Record<string, any>`. Use paired tags.
 - `apps/sanity/plugins/podcast-rss/` is vendored, not an npm dep — see its README.
+- **Always upload new Sanity images to Media Library (`mlttp0BZbCpV`), never directly to `/assets/images/${dataset}`.** Use `scripts/lib/media-library-upload.mjs` (in scripts) or `apps/site/src/lib/sanity/media-library.ts` (in the site) so images get linked to `production`/`dev` and save a `media` `globalDocumentReference`. In any `urlForImage()` helper (including syndication functions), only route to `cdn.sanity.io/media-libraries/` when `source.media._ref` is present; otherwise fall back to the dataset CDN so Dev.to never caches 404 `"image no longer exists"` errors.
 
 ## Agent skills
 

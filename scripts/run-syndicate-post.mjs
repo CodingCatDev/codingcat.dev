@@ -240,7 +240,7 @@ async function run() {
   };
   const urlForImage = (source) => {
     if (!source || !source.asset) return undefined;
-    const mediaLibraryId = extractMediaLibraryId(source) || DEFAULT_MEDIA_LIBRARY_ID;
+    const mediaLibraryId = extractMediaLibraryId(source);
     const builder = mediaLibraryId
       ? getMediaLibraryBuilder(mediaLibraryId)
       : datasetImgBuilder;
