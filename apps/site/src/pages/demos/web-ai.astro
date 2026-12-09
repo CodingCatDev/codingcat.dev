@@ -701,17 +701,46 @@ const result = await hybridModel.generateContent(prompt);`;
 				const mc =
 					document.modelContext ||
 					(typeof navigator !== "undefined" && navigator.modelContext);
+				const registeredNames = (window.__codingcatWebMcpTools =
+					window.__codingcatWebMcpTools || Object.create(null));
+				const webMcpController =
+					typeof AbortController !== "undefined"
+						? new AbortController()
+						: null;
+				const registerOpts = webMcpController
+					? { signal: webMcpController.signal }
+					: undefined;
+				const ownDemoTools = [];
 
 				for (const t of tools) {
 					toolRegistry.set(t.name, t);
-					if (mc && typeof mc.registerTool === "function") {
+					if (
+						mc &&
+						typeof mc.registerTool === "function" &&
+						!registeredNames[t.name]
+					) {
+						registeredNames[t.name] = true;
+						ownDemoTools.push(t.name);
 						try {
-							mc.registerTool(t);
+							Promise.resolve(mc.registerTool(t, registerOpts)).catch(() => {
+								// Ignore duplicate registration if already registered by another script or extension
+							});
 						} catch (_) {
-							// Ignore duplicate registration if already registered by BaseLayout
+							// Ignore synchronous duplicate registration error
 						}
 					}
 				}
+
+				window.addEventListener(
+					"pagehide",
+					() => {
+						if (webMcpController) webMcpController.abort();
+						for (const name of ownDemoTools) {
+							delete registeredNames[name];
+						}
+					},
+					{ once: true }
+				);
 
 				// Update Top Telemetry Strip
 				const elWebmcp = document.getElementById("status-webmcp");
@@ -750,11 +779,19 @@ const result = await hybridModel.generateContent(prompt);`;
 						},
 					};
 
+					const lmOptions = {
+						expectedOutputs: [{ type: "text", languages: ["en"] }],
+					};
+
 					try {
 						const lm =
 							window.LanguageModel || (window.ai && window.ai.languageModel);
 						if (lm && typeof lm.availability === "function") {
-							diag.builtInAi.LanguageModel = await lm.availability();
+							try {
+								diag.builtInAi.LanguageModel = await lm.availability(lmOptions);
+							} catch (_) {
+								diag.builtInAi.LanguageModel = await lm.availability();
+							}
 						} else if (lm && typeof lm.capabilities === "function") {
 							const caps = await lm.capabilities();
 							diag.builtInAi.LanguageModel = caps.available || "available";
@@ -1013,15 +1050,23 @@ const result = await hybridModel.generateContent(prompt);`;
 										window.LanguageModel ||
 										(window.ai && window.ai.languageModel);
 									if (lm && typeof lm.create === "function") {
-										const avail =
-											typeof lm.availability === "function"
-												? await lm.availability()
-												: "available";
+										const lmOutputOpts = {
+											expectedOutputs: [{ type: "text", languages: ["en"] }],
+										};
+										let avail = "available";
+										if (typeof lm.availability === "function") {
+											try {
+												avail = await lm.availability(lmOutputOpts);
+											} catch (_) {
+												avail = await lm.availability();
+											}
+										}
 										if (avail !== "unavailable" && avail !== "no") {
 											if (routeBadge)
 												routeBadge.textContent =
 													"Route: Local Chrome Gemini Nano (0ms RTT)";
 											const session = await lm.create({
+												...lmOutputOpts,
 												systemPrompt:
 													"You are Alex Patterson from CodingCat.dev. Explain web architecture concisely in plain English with zero em-dashes.",
 											});

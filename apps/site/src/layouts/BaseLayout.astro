@@ -171,12 +171,14 @@ const graph = buildGraph([
 			(function() {
 				var registered = false;
 				var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+				var ownTools = [];
 
 				function registerCodingCatWebMcp() {
 					if (registered) return;
 					var mc = document.modelContext || (typeof navigator !== "undefined" && navigator.modelContext);
 					if (!mc || typeof mc.registerTool !== "function") return;
 					registered = true;
+					var registry = (window.__codingcatWebMcpTools = window.__codingcatWebMcpTools || Object.create(null));
 					var opts = controller ? { signal: controller.signal } : undefined;
 
 					var tools = [
@@ -268,6 +270,9 @@ const graph = buildGraph([
 					];
 
 					for (var i = 0; i < tools.length; i++) {
+						if (registry[tools[i].name]) continue;
+						registry[tools[i].name] = true;
+						ownTools.push(tools[i].name);
 						try {
 							Promise.resolve(mc.registerTool(tools[i], opts)).catch(function() {});
 						} catch (e) {
@@ -284,6 +289,12 @@ const graph = buildGraph([
 					window.addEventListener("load", registerCodingCatWebMcp, { once: true });
 					window.addEventListener("pagehide", function() {
 						if (controller) controller.abort();
+						var registry = window.__codingcatWebMcpTools;
+						if (registry) {
+							for (var j = 0; j < ownTools.length; j++) {
+								delete registry[ownTools[j]];
+							}
+						}
 					}, { once: true });
 				}
 			})();
