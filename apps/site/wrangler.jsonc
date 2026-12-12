@@ -36,6 +36,8 @@
   ],
   "vars": {
     "ENVIRONMENT": "dev",
+    // Decision routing toggle: "clairic" (default) or "gemini-decision-2-eap" (v1beta/decisions via @google/genai, allowlisted GCP project 379125899149 + GEMINI_API_KEY secret)
+    "AJ_DECISION_PROVIDER": "clairic",
     "PUBLIC_SANITY_PROJECT_ID": "hfh83o0w",
     "PUBLIC_SANITY_DATASET": "dev",
     "PUBLIC_SANITY_API_VERSION": "2025-09-30",
@@ -76,6 +78,7 @@
       "observability": { "enabled": true, "head_sampling_rate": 1 },
       "vars": {
         "ENVIRONMENT": "production",
+        "AJ_DECISION_PROVIDER": "clairic",
         "PUBLIC_SANITY_PROJECT_ID": "hfh83o0w",
         "PUBLIC_SANITY_DATASET": "production",
         "PUBLIC_SANITY_API_VERSION": "2025-09-30",
