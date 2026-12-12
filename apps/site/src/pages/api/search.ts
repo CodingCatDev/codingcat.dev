@@ -9,6 +9,7 @@ import { youtubeId } from "@/lib/youtube";
 import {
 	CLAIRIC_MODEL_ID,
 	type ClairicExtractedParameters,
+	extractAgentDecision,
 	extractIntentWithClairic,
 } from "./chat";
 
@@ -78,7 +79,7 @@ export interface SearchResponse {
 	extraction?: ClairicExtractedParameters & { model: string };
 }
 
-export const GET: APIRoute = async ({ url, locals }) => {
+export const GET: APIRoute = async ({ request, url, locals }) => {
 	const query = url.searchParams.get("q")?.trim() ?? "";
 	const filterType = url.searchParams.get("type")?.trim() || "all";
 
@@ -100,7 +101,15 @@ export const GET: APIRoute = async ({ url, locals }) => {
 	}
 
 	const cfEnv = env as unknown as Record<string, unknown> | undefined;
-	const extracted = await extractIntentWithClairic(query, cfEnv?.AI);
+	const { config: decisionConfig, extracted: decisionResult } =
+		await extractAgentDecision(query, {
+			cfEnv,
+			request,
+		});
+	const extracted =
+		decisionResult ?? (await extractIntentWithClairic(query, cfEnv?.AI));
+	const activeExtractionModel =
+		extracted?.model || decisionConfig.activeModel || CLAIRIC_MODEL_ID;
 	const rawEffectiveType =
 		filterType !== "all"
 			? filterType
@@ -119,7 +128,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
 	let rawHits: any[] = [];
 	let isSemantic = false;
 
-	// 0. If Clairic extracted a 'recent_content' or 'top_videos' intent, fetch directly
+	// 0. If decision model extracted a 'recent_content' or 'top_videos' intent, fetch directly
 	if (extracted?.intent === "recent_content") {
 		try {
 			if (effectiveType === "youtube") {
@@ -369,8 +378,8 @@ export const GET: APIRoute = async ({ url, locals }) => {
 		...(extracted
 			? {
 					extraction: {
-						model: CLAIRIC_MODEL_ID,
 						...extracted,
+						model: activeExtractionModel,
 					},
 				}
 			: {}),
@@ -381,7 +390,8 @@ export const GET: APIRoute = async ({ url, locals }) => {
 		headers: {
 			"Content-Type": "application/json",
 			"Cache-Control": "public, max-age=60, s-maxage=300",
-			"x-aj-extraction-model": CLAIRIC_MODEL_ID,
+			"x-aj-decision-provider": decisionConfig.provider,
+			"x-aj-extraction-model": activeExtractionModel,
 			"x-aj-extraction-source": extracted?.source || "none",
 			"x-aj-intent": extracted?.intent || "unknown",
 			"x-aj-extraction-latency-ms": String(extracted?.latencyMs ?? 0),
