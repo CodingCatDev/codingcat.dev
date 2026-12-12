@@ -4,6 +4,28 @@ import { isStepCount, jsonSchema, streamText, tool } from "ai";
 import type { APIRoute } from "astro";
 import { createWorkersAI } from "workers-ai-provider";
 import {
+	CLAIRIC_MODEL_ID,
+	type ClairicExtractedParameters,
+	createGeminiDecisionsClient,
+	DEFAULT_GEMINI_DECISION_CONFIDENCE_THRESHOLD,
+	DEFAULT_GEMINI_DECISION_IN_SCOPE_THRESHOLD,
+	type DecisionProvider,
+	type ExtractedChatIntent,
+	type ExtractedContentType,
+	type ExtractionSource,
+	extractAgentDecision,
+	extractIntentWithClairic,
+	extractIntentWithGeminiDecision,
+	GEMINI_DECISION_1_MODEL_ID,
+	GEMINI_DECISION_2_EAP_MODEL_ID,
+	GEMINI_DECISIONS_API_VERSION,
+	GEMINI_DECISIONS_BASE_URL,
+	type GeminiDecisionClientLike,
+	type GeminiDecisionExtractionOptions,
+	type ResolvedDecisionConfig,
+	resolveDecisionConfig,
+} from "@/lib/gemini-decisions";
+import {
 	enforcePublicGroqFilter,
 	isForbiddenPrivateQuery,
 } from "@/lib/portal-security";
@@ -16,41 +38,31 @@ import { youtubeId } from "@/lib/youtube";
 
 export const prerender = false;
 
-export const CLAIRIC_MODEL_ID = "@cf/cloudflare/clairic";
 export const PRIMARY_CF_MODEL_ID = "@cf/meta/llama-3.1-8b-instruct-fp8";
 export const FALLBACK_CF_MODEL_ID = "@cf/meta/llama-3.2-3b-instruct";
 
-export type ExtractedChatIntent =
-	| "recent_content"
-	| "top_videos"
-	| "topic_search"
-	| "author_lookup"
-	| "joke_or_kb";
-
-export type ExtractedContentType =
-	| "all"
-	| "course"
-	| "lesson"
-	| "podcast"
-	| "post"
-	| "youtube"
-	| "transcript"
-	| "author"
-	| "guest"
-	| "sponsor"
-	| "newsletter";
-
-export interface ClairicExtractedParameters {
-	intent: ExtractedChatIntent;
-	contentType: ExtractedContentType;
-	searchQuery: string | null;
-	limit: number;
-	confidence: number;
-	pNull: number;
-	source: "clairic" | "fastpath";
-	latencyMs: number;
-	clairicError?: string;
-}
+export {
+	CLAIRIC_MODEL_ID,
+	createGeminiDecisionsClient,
+	DEFAULT_GEMINI_DECISION_CONFIDENCE_THRESHOLD,
+	DEFAULT_GEMINI_DECISION_IN_SCOPE_THRESHOLD,
+	extractAgentDecision,
+	extractIntentWithClairic,
+	extractIntentWithGeminiDecision,
+	GEMINI_DECISION_1_MODEL_ID,
+	GEMINI_DECISION_2_EAP_MODEL_ID,
+	GEMINI_DECISIONS_API_VERSION,
+	GEMINI_DECISIONS_BASE_URL,
+	resolveDecisionConfig,
+	type ClairicExtractedParameters,
+	type DecisionProvider,
+	type ExtractedChatIntent,
+	type ExtractedContentType,
+	type ExtractionSource,
+	type GeminiDecisionClientLike,
+	type GeminiDecisionExtractionOptions,
+	type ResolvedDecisionConfig,
+};
 
 function sanitizeEmDashes(input: string): string {
 	return input.replace(/[\u2014\u2013]/g, ", ");
@@ -59,324 +71,14 @@ function sanitizeEmDashes(input: string): string {
 const SANITY_CONTEXT_MCP_URL =
 	"https://api.sanity.io/v1/context/organizations/ovF2qiKSO/mcp/agent-aj-mcp";
 
-function unwrapClairicField(
-	answers: Record<string, any> | undefined,
-	key: string,
-): { value: any; confidence: number; pNull: number } {
-	const entry = answers?.[key];
-	if (
-		entry &&
-		typeof entry === "object" &&
-		("value" in entry || "confidence" in entry || "p_null" in entry)
-	) {
-		return {
-			value: entry.value,
-			confidence: typeof entry.confidence === "number" ? entry.confidence : 1,
-			pNull: typeof entry.p_null === "number" ? entry.p_null : 0,
-		};
-	}
-	return {
-		value: entry,
-		confidence: entry != null ? 0.9 : 0,
-		pNull: entry != null ? 0 : 1,
-	};
-}
-
-function normalizeContentType(
-	raw: unknown,
-	promptLower: string,
-): ExtractedContentType {
-	const val = typeof raw === "string" ? raw.toLowerCase().trim() : "";
-	if (val.includes("course")) {
-		return "course";
-	}
-	if (val.includes("lesson")) {
-		return "lesson";
-	}
-	if (val.includes("podcast") || val.includes("episode")) {
-		return "podcast";
-	}
-	if (val.includes("post") || val.includes("blog") || val.includes("article")) {
-		return "post";
-	}
-	if (val.includes("youtube") || val.includes("video")) {
-		return "youtube";
-	}
-	if (val.includes("transcript")) {
-		return "transcript";
-	}
-	if (val.includes("author") || val.includes("host")) {
-		return "author";
-	}
-	if (val.includes("guest")) {
-		return "guest";
-	}
-	if (val.includes("sponsor")) {
-		return "sponsor";
-	}
-	if (val.includes("newsletter")) {
-		return "newsletter";
-	}
-
-	if (/\b(?:course|courses)\b/.test(promptLower)) {
-		return "course";
-	}
-	if (/\b(?:lesson|lessons)\b/.test(promptLower)) {
-		return "lesson";
-	}
-	if (/\b(?:podcast|podcasts|episode|episodes)\b/.test(promptLower)) {
-		return "podcast";
-	}
-	if (
-		/\b(?:blog|post|posts|article|articles|tutorial|tutorials)\b/.test(
-			promptLower,
-		)
-	) {
-		return "post";
-	}
-	if (/\b(?:youtube|video|videos)\b/.test(promptLower)) {
-		return "youtube";
-	}
-	if (/\b(?:transcript|transcripts)\b/.test(promptLower)) {
-		return "transcript";
-	}
-	if (/\b(?:author|authors|host|hosts)\b/.test(promptLower)) {
-		return "author";
-	}
-	if (/\b(?:guest|guests)\b/.test(promptLower)) {
-		return "guest";
-	}
-	if (/\b(?:sponsor|sponsors)\b/.test(promptLower)) {
-		return "sponsor";
-	}
-	if (/\b(?:newsletter|newsletters)\b/.test(promptLower)) {
-		return "newsletter";
-	}
-	return "all";
-}
-
-function normalizeIntent(
-	rawIntent: unknown,
-	promptLower: string,
-	searchQuery: string | null,
-): ExtractedChatIntent | null {
-	if (/\b(?:joke|jokes|dad joke|funny|humor|jeff dean)\b/.test(promptLower)) {
-		return "joke_or_kb";
-	}
-	if (
-		/\b(?:top video|top videos|popular video|popular videos|most viewed)\b/.test(
-			promptLower,
-		) ||
-		(/\b(?:youtube video|youtube videos)\b/.test(promptLower) &&
-			!searchQuery &&
-			!extractFallbackTopicQuery(promptLower))
-	) {
-		return "top_videos";
-	}
-	if (
-		(/^(?:the\s+)?(?:latest|newest|most\s+recent|recent|what'?s\s+new)[?!.]*$/i.test(
-			promptLower,
-		) ||
-			(/\b(?:latest|newest|most recent|recent|available|all)\b/.test(
-				promptLower,
-			) &&
-				/\b(?:course|courses|lesson|lessons|podcast|podcasts|episode|episodes|blog|post|posts|article|articles|content|show|shows|video|videos|youtube|newsletter|newsletters)\b/.test(
-					promptLower,
-				)) ||
-			/^(?:what|which|do you have(?:\s+any)?|are(?:\s+there)?(?:\s+any)?|list(?:\s+all|\s+your)?|show(?:\s+me)?(?:\s+your)?)\s+(?:courses|lessons)(?:\s+are)?(?:\s+available|\s+on\s+codingcat(?:\.dev)?)?[?!.]*$/i.test(
-				promptLower,
-			)) &&
-		!searchQuery
-	) {
-		return "recent_content";
-	}
-
-	const val =
-		typeof rawIntent === "string" ? rawIntent.toLowerCase().trim() : "";
-	if (val.includes("joke") || val.includes("kb") || val.includes("knowledge")) {
-		return "joke_or_kb";
-	}
-	if (val.includes("top_video") || val.includes("video")) {
-		return "top_videos";
-	}
-	if (val.includes("recent") || val.includes("latest")) {
-		return "recent_content";
-	}
-	if (val.includes("author")) {
-		return "author_lookup";
-	}
-	if (val.includes("topic") || val.includes("search")) {
-		return "topic_search";
-	}
-
-	return null;
-}
-
-function extractFallbackTopicQuery(prompt: string): string | null {
-	const cleaned = prompt
-		.replace(
-			/^(?:what|which|do you have(?:\s+any)?|can you find(?:\s+me)?|find(?:\s+me)?|search(?:\s+for)?|show(?:\s+me)?|list(?:\s+all)?|recommend|tell me about|are there(?:\s+any)?|are|any)\s+/i,
-			"",
-		)
-		.replace(
-			/\b(?:any|all|some|the|courses?|lessons?|podcasts?|episodes?|blog\s+posts?|posts?|articles?|tutorials?|youtube|videos?|transcripts?|sponsors?|newsletters?|available|on\s+codingcat(?:\.dev)?|codingcat(?:\.dev)?|about|on|for|with|featuring|by)\b/gi,
-			" ",
-		)
-		.replace(/[?!.,;:"']/g, " ")
-		.replace(/\s+/g, " ")
-		.trim();
-	return cleaned.length >= 2 ? cleaned : null;
-}
-
-export async function extractIntentWithClairic(
-	prompt: string,
-	aiBinding?: unknown,
-): Promise<ClairicExtractedParameters | null> {
-	const startMs = Date.now();
-	const trimmed = prompt.trim();
-	if (!trimmed) {
-		return null;
-	}
-	const promptLower = trimmed.toLowerCase();
-	let clairicErrorMsg: string | undefined;
-
-	if (aiBinding && typeof (aiBinding as any).run === "function") {
-		try {
-			const response = await (aiBinding as any).run(CLAIRIC_MODEL_ID, {
-				model: "clairic",
-				state: trimmed,
-				fields: {
-					intent: {
-						type: "text",
-						instructions:
-							"Classify user intent as exactly one of: 'recent_content' (asking for latest, newest, recent, or available courses, lessons, podcasts, episodes, blog posts, or articles), 'top_videos' (asking for top videos or popular YouTube episodes), 'joke_or_kb' (asking for a joke, programming dad joke, Git joke, SQL joke, Jeff Dean fact, or knowledge base entry), 'author_lookup' (searching for an author profile), or 'topic_search' (searching for courses, lessons, podcasts, posts, tutorials, YouTube videos, transcripts, or guests about a specific topic, technology, or person).",
-					},
-					content_type: {
-						type: "text",
-						instructions:
-							"Content type filter if specified by the user: 'course', 'lesson', 'podcast', 'post', 'youtube', 'transcript', 'author', 'guest', 'sponsor', 'newsletter', or 'all'.",
-					},
-					search_query: {
-						type: "text",
-						instructions:
-							"The specific topic, technology, framework, guest name, or keywords to search for (e.g. 'Sanity', 'SvelteKit', 'Guillermo Rauch', 'Next.js', 'MCP'). Leave null if asking only for latest/recent content, available courses, top videos, or a random joke.",
-					},
-					limit: {
-						type: "number",
-						decimals: 0,
-						instructions:
-							"Number of items requested by the user (default 5, max 10).",
-					},
-				},
-			});
-
-			const answers =
-				response?.answers ||
-				response?.result?.answers ||
-				(response && typeof response === "object" ? response : undefined);
-			const intentField = unwrapClairicField(answers, "intent");
-			const typeField = unwrapClairicField(answers, "content_type");
-			const queryField = unwrapClairicField(answers, "search_query");
-			const limitField = unwrapClairicField(answers, "limit");
-
-			const rawSearchQuery =
-				queryField.pNull < 0.6 &&
-				typeof queryField.value === "string" &&
-				queryField.value.trim().length > 0 &&
-				queryField.value.trim().toLowerCase() !== "null"
-					? queryField.value.trim()
-					: null;
-
-			const resolvedIntent = normalizeIntent(
-				intentField.value,
-				promptLower,
-				rawSearchQuery,
-			);
-
-			if (
-				resolvedIntent &&
-				intentField.confidence >= 0.5 &&
-				intentField.pNull < 0.6
-			) {
-				const contentType = normalizeContentType(typeField.value, promptLower);
-				const searchQuery =
-					resolvedIntent === "topic_search" ||
-					resolvedIntent === "author_lookup"
-						? rawSearchQuery || extractFallbackTopicQuery(trimmed)
-						: rawSearchQuery;
-				const parsedLimit = Number(limitField.value);
-				const limit =
-					Number.isFinite(parsedLimit) && parsedLimit >= 1
-						? Math.min(Math.round(parsedLimit), 10)
-						: 5;
-
-				return {
-					intent: resolvedIntent,
-					contentType,
-					searchQuery,
-					limit,
-					confidence: intentField.confidence,
-					pNull: intentField.pNull,
-					source: "clairic",
-					latencyMs: Date.now() - startMs,
-				};
-			}
-		} catch (clairicErr) {
-			clairicErrorMsg =
-				clairicErr instanceof Error ? clairicErr.message : String(clairicErr);
-			console.warn(
-				"[Chat API Clairic extraction warning, using deterministic fast-path]",
-				clairicErrorMsg,
-			);
-		}
-	}
-
-	// Deterministic fast-path for unambiguous prompts when Workers AI binding is absent or preview model is unreachable
-	const deterministicIntent = normalizeIntent(null, promptLower, null);
-	if (deterministicIntent) {
-		return {
-			intent: deterministicIntent,
-			contentType: normalizeContentType(null, promptLower),
-			searchQuery:
-				deterministicIntent === "topic_search" ||
-				deterministicIntent === "author_lookup"
-					? extractFallbackTopicQuery(trimmed)
-					: null,
-			limit: 5,
-			confidence: 0.95,
-			pNull: 0,
-			source: "fastpath",
-			latencyMs: Date.now() - startMs,
-			...(clairicErrorMsg ? { clairicError: clairicErrorMsg } : {}),
-		};
-	}
-
-	const fallbackTopic = extractFallbackTopicQuery(trimmed);
-	if (fallbackTopic) {
-		const contentType = normalizeContentType(null, promptLower);
-		return {
-			intent: contentType === "author" ? "author_lookup" : "topic_search",
-			contentType,
-			searchQuery: fallbackTopic,
-			limit: 5,
-			confidence: 0.85,
-			pNull: 0,
-			source: "fastpath",
-			latencyMs: Date.now() - startMs,
-			...(clairicErrorMsg ? { clairicError: clairicErrorMsg } : {}),
-		};
-	}
-
-	return null;
-}
-
 export const OPTIONS: APIRoute = async () => {
 	return new Response(null, {
 		status: 204,
 		headers: {
 			"access-control-allow-origin": "*",
 			"access-control-allow-methods": "GET, POST, OPTIONS",
-			"access-control-allow-headers": "Content-Type, Authorization",
+			"access-control-allow-headers":
+				"Content-Type, Authorization, X-AJ-Decision-Provider",
 		},
 	});
 };
@@ -495,16 +197,17 @@ export const GET: APIRoute = async ({ request }) => {
 	const url = new URL(request.url);
 	const verify = url.searchParams.get("verify") === "1";
 	const cfEnv = env as unknown as Record<string, unknown> | undefined;
+	const decisionConfig = resolveDecisionConfig(cfEnv, { request });
 
 	let mcpDiagnostic: Record<string, unknown> = {};
-	let clairicDiagnostic: Record<string, unknown> = {};
+	let decisionDiagnostic: Record<string, unknown> = {};
 	if (verify) {
-		const [mcpRes, clairicRes] = await Promise.all([
+		const [mcpRes, decisionRes] = await Promise.all([
 			connectSanityContextMcp(cfEnv),
-			extractIntentWithClairic(
-				"Do you have any podcast episodes about Sanity?",
-				cfEnv?.AI,
-			),
+			extractAgentDecision("Do you have any podcast episodes about Sanity?", {
+				cfEnv,
+				request,
+			}),
 		]);
 		const { client, tools, error } = mcpRes;
 		const toolNames = Object.keys(tools);
@@ -513,8 +216,9 @@ export const GET: APIRoute = async ({ request }) => {
 			mcpTools: toolNames,
 			...(error ? { mcpError: error } : {}),
 		};
-		clairicDiagnostic = {
-			clairicExtraction: clairicRes,
+		decisionDiagnostic = {
+			clairicExtraction: decisionRes.extracted,
+			decisionExtraction: decisionRes.extracted,
 		};
 		if (client) {
 			try {
@@ -529,10 +233,18 @@ export const GET: APIRoute = async ({ request }) => {
 			name: "Agent AJ",
 			model: PRIMARY_CF_MODEL_ID,
 			fallbackModel: FALLBACK_CF_MODEL_ID,
-			extractionModel: CLAIRIC_MODEL_ID,
+			decisionProvider: decisionConfig.provider,
+			extractionModel: decisionConfig.activeModel,
+			...(decisionConfig.provider === "gemini-decisions"
+				? {
+						decisionsApiVersion: GEMINI_DECISIONS_API_VERSION,
+						decisionConfidenceThreshold: decisionConfig.confidenceThreshold,
+						geminiApiKeyConfigured: Boolean(decisionConfig.apiKey),
+					}
+				: {}),
 			cascadeArchitecture: "extract-route-synthesize",
 			mcp: SANITY_CONTEXT_MCP_URL,
-			...clairicDiagnostic,
+			...decisionDiagnostic,
 			...mcpDiagnostic,
 		}),
 		{
@@ -556,6 +268,7 @@ export const POST: APIRoute = async ({ request }) => {
 	let body: {
 		messages?: Array<{ role: string; content: string }>;
 		prompt?: string;
+		decisionProvider?: string;
 	};
 	try {
 		body = await request.json();
@@ -800,10 +513,14 @@ export const POST: APIRoute = async ({ request }) => {
 			return normalized;
 		};
 
-		// 1. Step 1 (Extract): Run Clairic extraction cascade on user prompt
-		const extracted = await extractIntentWithClairic(
+		// 1. Step 1 (Extract / Decide): Run configured decision cascade (Clairic default, or Gemini Decision 2 EAP on v1beta/decisions)
+		const { config: decisionConfig, extracted } = await extractAgentDecision(
 			latestUserMessage,
-			cfEnv?.AI,
+			{
+				cfEnv,
+				request,
+				overrideProvider: body.decisionProvider,
+			},
 		);
 
 		// 2. Step 2 (Route & Pre-fetch): Execute deterministic Sanity lookup when intent does not require remote KB MCP
@@ -937,7 +654,7 @@ export const POST: APIRoute = async ({ request }) => {
 					}
 				}
 			} catch (prefetchErr) {
-				console.warn("[Chat API Clairic route prefetch warning]", prefetchErr);
+				console.warn("[Chat API decision route prefetch warning]", prefetchErr);
 			}
 		}
 
@@ -954,16 +671,24 @@ export const POST: APIRoute = async ({ request }) => {
 		const collectedMcpOutputs: Array<{ toolName: string; text: string }> = [];
 		const useFastPathSynthesis =
 			collectedToolItems.length > 0 && extracted?.intent !== "joke_or_kb";
+		const activeExtractionModel =
+			extracted?.model || decisionConfig.activeModel;
 		const cascadeMode = !model
 			? "deterministic-fallback"
 			: useFastPathSynthesis
-				? "clairic-fastpath"
+				? decisionConfig.provider === "gemini-decisions"
+					? "gemini-decisions-fastpath"
+					: "clairic-fastpath"
 				: "tool-loop";
 
 		let result: ReturnType<typeof streamText> | null = null;
+		const decisionModelLabel =
+			decisionConfig.provider === "gemini-decisions"
+				? `Google's Gemini Decisions model (${activeExtractionModel} on v1beta/decisions)`
+				: `Cloudflare's Clairic extraction model (${CLAIRIC_MODEL_ID})`;
 		const fastPathSystemPrompt =
 			"You are Agent AJ, the CodingCat.dev mascot and intelligent AI assistant. " +
-			"Cloudflare's Clairic extraction model (@cf/cloudflare/clairic) has already extracted the user's query parameters and retrieved the matching CodingCat.dev content below. " +
+			`${decisionModelLabel} has already evaluated the user's query parameters and retrieved the matching CodingCat.dev content below. ` +
 			"Synthesize these retrieved items into a concise, engaging, helpful response. " +
 			"NEVER use the em-dash character anywhere in your response; use commas, parentheses, or colons instead. " +
 			"For courses, lessons, podcasts, and posts, list the relevant titles, brief descriptions, and markdown links using relative paths (e.g. [Course Title](/course/slug), [Lesson Title](/course/course-slug/lesson/slug), [Episode Title](/podcast/slug), or [Post Title](/post/slug)). " +
@@ -994,7 +719,7 @@ export const POST: APIRoute = async ({ request }) => {
 					},
 				],
 				onError: ({ error }) => {
-					console.error("[StreamText Clairic Fastpath Error]", error);
+					console.error("[StreamText Fastpath Error]", error);
 				},
 			});
 		} else if (!useFastPathSynthesis) {
@@ -1620,7 +1345,8 @@ export const POST: APIRoute = async ({ request }) => {
 				"content-type": "text/plain; charset=utf-8",
 				"access-control-allow-origin": "*",
 				"cache-control": "no-cache",
-				"x-aj-extraction-model": CLAIRIC_MODEL_ID,
+				"x-aj-decision-provider": decisionConfig.provider,
+				"x-aj-extraction-model": activeExtractionModel,
 				"x-aj-cascade-mode": cascadeMode,
 				"x-aj-intent": extracted?.intent || "unknown",
 				"x-aj-extraction-source": extracted?.source || "none",
