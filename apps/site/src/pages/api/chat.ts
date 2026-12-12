@@ -1340,10 +1340,15 @@ export const POST: APIRoute = async ({ request }) => {
 			}
 		})();
 
+		const extractionFallback =
+			extracted?.geminiDecisionError || extracted?.clairicError || "";
+
 		return new Response(transformStream.readable, {
 			headers: {
 				"content-type": "text/plain; charset=utf-8",
 				"access-control-allow-origin": "*",
+				"access-control-expose-headers":
+					"x-aj-decision-provider, x-aj-extraction-model, x-aj-cascade-mode, x-aj-intent, x-aj-extraction-source, x-aj-extraction-latency-ms, x-aj-extraction-fallback",
 				"cache-control": "no-cache",
 				"x-aj-decision-provider": decisionConfig.provider,
 				"x-aj-extraction-model": activeExtractionModel,
@@ -1351,6 +1356,9 @@ export const POST: APIRoute = async ({ request }) => {
 				"x-aj-intent": extracted?.intent || "unknown",
 				"x-aj-extraction-source": extracted?.source || "none",
 				"x-aj-extraction-latency-ms": String(extracted?.latencyMs ?? 0),
+				...(extractionFallback
+					? { "x-aj-extraction-fallback": extractionFallback }
+					: {}),
 			},
 		});
 	} catch (err) {
