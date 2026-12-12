@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, it } from "node:test";
 import { loadModule } from "./helpers.mjs";
+
+const readSource = (relPath) =>
+	readFileSync(resolve(import.meta.dirname, "..", relPath), "utf8");
 
 describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => {
 	const chatModule = loadModule("src/pages/api/chat.ts");
@@ -59,6 +64,17 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 		);
 		assert.equal(prodCfg.provider, "clairic");
 		assert.equal(prodCfg.activeModel, "@cf/cloudflare/clairic");
+
+		const prodWithKeyCfg = chatModule.resolveDecisionConfig(
+			{
+				ENVIRONMENT: "production",
+				AJ_DECISION_PROVIDER: "clairic",
+				GEMINI_API_KEY: "test-project-379125899149-key",
+			},
+			{ request: req },
+		);
+		assert.equal(prodWithKeyCfg.provider, "gemini-decisions");
+		assert.equal(prodWithKeyCfg.activeModel, "gemini-decision-2-eap");
 
 		const statusRes = await chatModule.GET({ request: req });
 		assert.equal(statusRes.status, 200);
@@ -209,5 +225,33 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 				"Missing GEMINI_API_KEY",
 			),
 		);
+	});
+
+	it("6. Renders on-screen Clairic vs Decision 2 UI toggle and latency comparison in ChatModal, SearchModal, and search.astro", () => {
+		const chatModalSource = readSource("src/components/ChatModal.astro");
+		assert.ok(chatModalSource.includes('id="aj-chat-decision-toggle"'));
+		assert.ok(chatModalSource.includes('data-decision-provider="clairic"'));
+		assert.ok(
+			chatModalSource.includes(
+				'data-decision-provider="gemini-decision-2-eap"',
+			),
+		);
+		assert.ok(chatModalSource.includes('id="aj-chat-latency-bar"'));
+		assert.ok(chatModalSource.includes('id="aj-chat-latency-compare"'));
+		assert.ok(chatModalSource.includes("cc_aj_decision_provider"));
+		assert.ok(chatModalSource.includes("decisionProvider: requestedProvider"));
+		assert.ok(chatModalSource.includes("x-aj-extraction-fallback"));
+
+		const searchModalSource = readSource("src/components/SearchModal.astro");
+		assert.ok(searchModalSource.includes('id="modal-decision-toggle"'));
+		assert.ok(searchModalSource.includes('id="modal-latency-compare"'));
+		assert.ok(searchModalSource.includes("decisionProvider="));
+		assert.ok(searchModalSource.includes("X-AJ-Decision-Provider"));
+
+		const searchPageSource = readSource("src/pages/search.astro");
+		assert.ok(searchPageSource.includes('id="search-decision-toggle"'));
+		assert.ok(searchPageSource.includes('id="search-latency-compare"'));
+		assert.ok(searchPageSource.includes("decisionProvider="));
+		assert.ok(!searchPageSource.includes("opacity-75"));
 	});
 });

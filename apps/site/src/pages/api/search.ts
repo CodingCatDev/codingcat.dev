@@ -385,16 +385,24 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 			: {}),
 	};
 
+	const extractionFallback =
+		extracted?.geminiDecisionError || extracted?.clairicError || "";
+
 	return new Response(JSON.stringify(response), {
 		status: 200,
 		headers: {
 			"Content-Type": "application/json",
-			"Cache-Control": "public, max-age=60, s-maxage=300",
+			"Cache-Control": url.searchParams.has("decisionProvider")
+				? "no-store"
+				: "public, max-age=60, s-maxage=300",
 			"x-aj-decision-provider": decisionConfig.provider,
 			"x-aj-extraction-model": activeExtractionModel,
 			"x-aj-extraction-source": extracted?.source || "none",
 			"x-aj-intent": extracted?.intent || "unknown",
 			"x-aj-extraction-latency-ms": String(extracted?.latencyMs ?? 0),
+			...(extractionFallback
+				? { "x-aj-extraction-fallback": extractionFallback }
+				: {}),
 		},
 	});
 };

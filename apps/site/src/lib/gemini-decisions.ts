@@ -296,9 +296,14 @@ export function resolveDecisionConfig(
 		overrideProvider?: string;
 	},
 ): ResolvedDecisionConfig {
+	const apiKey =
+		readEnvString(cfEnv, "GEMINI_API_KEY") ||
+		readEnvString(cfEnv, "GOOGLE_API_KEY") ||
+		readEnvString(cfEnv, "GOOGLE_GENERATIVE_AI_API_KEY");
 	const environment = readEnvString(cfEnv, "ENVIRONMENT") || "dev";
 	const allowRequestOverride =
 		environment !== "production" ||
+		Boolean(apiKey) ||
 		isTruthyFlag(readEnvString(cfEnv, "AJ_ALLOW_DECISION_OVERRIDE"));
 
 	const explicitGeminiModel = readEnvString(cfEnv, "GEMINI_DECISION_MODEL");
@@ -349,10 +354,6 @@ export function resolveDecisionConfig(
 		}
 	}
 
-	const apiKey =
-		readEnvString(cfEnv, "GEMINI_API_KEY") ||
-		readEnvString(cfEnv, "GOOGLE_API_KEY") ||
-		readEnvString(cfEnv, "GOOGLE_GENERATIVE_AI_API_KEY");
 	const baseUrl =
 		readEnvString(cfEnv, "GEMINI_DECISIONS_BASE_URL") ||
 		GEMINI_DECISIONS_BASE_URL;
