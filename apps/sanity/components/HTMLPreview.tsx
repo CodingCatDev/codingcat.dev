@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from "react";
+import type { PreviewProps } from "sanity";
 
 const STEGA_REGEX = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]|\uDB40[\uDC20-\uDC7F]/g;
 
-interface HTMLPreviewProps {
+interface HTMLPreviewProps extends PreviewProps {
 	html?: string;
 }
 
