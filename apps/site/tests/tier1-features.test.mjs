@@ -166,12 +166,20 @@ describe("Tier 1 - Feature Coverage", () => {
 			assert.ok(searchFile.includes("search-input"), "Must have search input");
 			assert.ok(searchFile.includes("/api/search"), "Must query /api/search");
 			assert.ok(
+				searchFile.includes('data-type="course"'),
+				"Must have course filter",
+			);
+			assert.ok(
 				searchFile.includes('data-type="post"'),
 				"Must have post filter",
 			);
 			assert.ok(
 				searchFile.includes('data-type="podcast"'),
 				"Must have podcast filter",
+			);
+			assert.ok(
+				searchFile.includes('data-type="youtube"'),
+				"Must have youtube filter",
 			);
 			assert.ok(
 				searchFile.includes('data-type="author"'),
@@ -190,29 +198,26 @@ describe("Tier 1 - Feature Coverage", () => {
 				"SearchModal must define modal dialog",
 			);
 			assert.ok(
+				modalFile.includes('data-type="youtube"'),
+				"SearchModal must have youtube filter",
+			);
+			assert.ok(
 				apiFile.includes("semanticSearchQuery"),
 				"API must utilize semanticSearchQuery",
 			);
 		});
 
-		it("1.8 sponsorships.astro renders the 5 tiers and inquiry form", () => {
+		it("1.8 sponsorships.astro renders package tiers and inquiry form", () => {
 			const sponsorFile = fs.readFileSync(
 				path.resolve(SRC_DIR, "pages/sponsorships.astro"),
 				"utf-8",
 			);
 			assert.ok(sponsorFile.includes("BaseLayout"), "Must use BaseLayout");
 			assert.ok(sponsorFile.includes("Breadcrumbs"), "Must render Breadcrumbs");
-			assert.ok(sponsorFile.includes("Dedicated Video"), "Must render Tier 1");
 			assert.ok(
-				sponsorFile.includes("Integrated Mid-Roll Ad"),
-				"Must render Tier 2",
+				sponsorFile.includes("SPONSOR_PACKAGE_TIERS"),
+				"Must render SPONSOR_PACKAGE_TIERS",
 			);
-			assert.ok(sponsorFile.includes("Quick Shout-Out"), "Must render Tier 3");
-			assert.ok(
-				sponsorFile.includes("Blog Post / Newsletter"),
-				"Must render Tier 4",
-			);
-			assert.ok(sponsorFile.includes("Video Series"), "Must render Tier 5");
 			assert.ok(
 				sponsorFile.includes("sponsorship-form"),
 				"Must include inquiry form",
@@ -653,15 +658,16 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 		});
 
-		it("4.2 Production robots allows root and disallows /api/ and /dashboard/", async () => {
+		it("4.2 Production robots allows root and /api/og/ and disallows /dashboard/ and /guest-portal/", async () => {
 			const locals = { siteUrl: new URL("https://codingcat.dev") };
 			const res = await robotsModule.GET({ locals });
 			const body = await res.text();
 
 			assert.ok(body.includes("User-Agent: *"));
 			assert.ok(body.includes("Allow: /"));
-			assert.ok(body.includes("Disallow: /api/"));
+			assert.ok(body.includes("Allow: /api/og/"));
 			assert.ok(body.includes("Disallow: /dashboard/"));
+			assert.ok(body.includes("Disallow: /guest-portal/"));
 			assert.ok(body.includes("Host: https://codingcat.dev"));
 			assert.ok(body.includes("Sitemap: https://codingcat.dev/sitemap.xml"));
 		});
@@ -732,13 +738,15 @@ describe("Tier 1 - Feature Coverage", () => {
 			assert.equal(ogUtils.TYPE_COLORS.Author, "#ec4899");
 		});
 
-		it("5.3 titleFontSize dynamically scales for lengths: <=40 (56), 41-60 (48), >60 (42)", () => {
+		it("5.3 titleFontSize dynamically scales for lengths: <=30 (56), 31-50 (50), 51-70 (44), >70 (38)", () => {
 			assert.equal(ogUtils.titleFontSize("Short Title"), 56);
-			assert.equal(ogUtils.titleFontSize("A".repeat(40)), 56);
-			assert.equal(ogUtils.titleFontSize("A".repeat(41)), 48);
-			assert.equal(ogUtils.titleFontSize("A".repeat(60)), 48);
-			assert.equal(ogUtils.titleFontSize("A".repeat(61)), 42);
-			assert.equal(ogUtils.titleFontSize("A".repeat(120)), 42);
+			assert.equal(ogUtils.titleFontSize("A".repeat(30)), 56);
+			assert.equal(ogUtils.titleFontSize("A".repeat(31)), 50);
+			assert.equal(ogUtils.titleFontSize("A".repeat(50)), 50);
+			assert.equal(ogUtils.titleFontSize("A".repeat(51)), 44);
+			assert.equal(ogUtils.titleFontSize("A".repeat(70)), 44);
+			assert.equal(ogUtils.titleFontSize("A".repeat(71)), 38);
+			assert.equal(ogUtils.titleFontSize("A".repeat(120)), 38);
 		});
 
 		it("5.4 All 4 OG image endpoints exist and export GET handler with parameter parsing", () => {
@@ -877,7 +885,8 @@ describe("Tier 1 - Feature Coverage", () => {
 			assert.equal(setCookieVal, "true");
 			assert.equal(setCookieOpts.httpOnly, true);
 			assert.equal(setCookieOpts.secure, true);
-			assert.equal(setCookieOpts.sameSite, "lax");
+			assert.equal(setCookieOpts.sameSite, "none");
+			assert.equal(setCookieOpts.partitioned, true);
 		});
 
 		it("6.7 POST and GET /api/draft-mode/disable clears __sanity_preview cookie and redirects", async () => {
@@ -1004,6 +1013,29 @@ describe("Tier 1 - Feature Coverage", () => {
 			});
 			assert.equal(resDisablePostJson.headers.get("Location"), "/");
 		});
+
+		it("6.9 BaseLayout configures @sanity/visual-editing-standalone with history adapter and onPerspectiveChange", () => {
+			const baseLayoutSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "layouts/BaseLayout.astro"),
+				"utf-8",
+			);
+			assert.ok(
+				baseLayoutSrc.includes("@sanity/visual-editing-standalone/styles.css"),
+				"BaseLayout must import visual editing styles",
+			);
+			assert.ok(
+				baseLayoutSrc.includes("history:"),
+				"enableVisualEditing must configure history adapter for Presentation iframe navigation",
+			);
+			assert.ok(
+				baseLayoutSrc.includes("window.location.replace(nextUrl.toString())"),
+				"history.update must perform full MPA navigation on replace updates from Sanity Presentation",
+			);
+			assert.ok(
+				baseLayoutSrc.includes("onPerspectiveChange:"),
+				"enableVisualEditing must handle perspective changes from Sanity Presentation",
+			);
+		});
 	});
 
 	// ── 7. Agent Readiness & Autonomous Discovery Endpoints ───────────────
@@ -1098,7 +1130,7 @@ describe("Tier 1 - Feature Coverage", () => {
 			const res = await prmModule.GET({ locals });
 			assert.equal(res.status, 200);
 			const data = await res.json();
-			assert.equal(data.resource, "https://codingcat.dev/mcp");
+			assert.equal(data.resource, "https://codingcat.dev");
 			assert.deepEqual(data.authorization_servers, ["https://codingcat.dev"]);
 			assert.ok(Array.isArray(data.scopes_supported));
 			assert.deepEqual(data.bearer_methods_supported, ["header"]);
@@ -1589,6 +1621,53 @@ describe("Tier 1 - Feature Coverage", () => {
 					.get("www-authenticate")
 					?.includes("/.well-known/oauth-protected-resource/mcp"),
 			);
+
+			// 7. GET /mcp with Accept: text/markdown returns Markdown for Agents
+			const mdReq = new Request("https://codingcat.dev/mcp", {
+				method: "GET",
+				headers: { Accept: "text/markdown" },
+			});
+			const mdRes = await mcpModule.GET({ request: mdReq, locals });
+			assert.equal(mdRes.status, 200);
+			assert.ok(
+				mdRes.headers.get("content-type")?.includes("text/markdown"),
+				"Must return text/markdown content-type",
+			);
+			assert.ok(
+				mdRes.headers.get("x-markdown-tokens"),
+				"Must include x-markdown-tokens header",
+			);
+
+			// 8. GET /mcp default / browser returns HTML with WebMCP registration and declarative forms
+			const htmlReq = new Request("https://codingcat.dev/mcp", {
+				method: "GET",
+				headers: { Accept: "text/html" },
+			});
+			const htmlRes = await mcpModule.GET({ request: htmlReq, locals });
+			assert.equal(htmlRes.status, 200);
+			assert.ok(
+				htmlRes.headers.get("content-type")?.includes("text/html"),
+				"Must return text/html content-type for browsers",
+			);
+			const htmlBody = await htmlRes.text();
+			assert.ok(
+				htmlBody.includes("document.modelContext") &&
+					htmlBody.includes('toolname="search_content"'),
+				"Must include WebMCP imperative and declarative tool registrations",
+			);
+
+			// 9. GET /mcp with Accept: application/json returns JSON status payload
+			const jsonReq = new Request("https://codingcat.dev/mcp", {
+				method: "GET",
+				headers: { Accept: "application/json" },
+			});
+			const jsonRes = await mcpModule.GET({ request: jsonReq, locals });
+			assert.equal(jsonRes.status, 200);
+			assert.ok(
+				jsonRes.headers.get("content-type")?.includes("application/json"),
+			);
+			const jsonData = await jsonRes.json();
+			assert.equal(jsonData.status, "ok");
 		});
 
 		it("7.18 /oauth2/token normalizes dual client authentication (Basic header + client_secret body) and JSON bodies", async () => {
@@ -1670,6 +1749,850 @@ describe("Tier 1 - Feature Coverage", () => {
 			const tokenData = await tokenRes.json();
 			assert.ok(tokenData.access_token, "Must return access_token");
 			assert.ok(tokenData.refresh_token, "Must return refresh_token");
+		});
+
+		it("7.19 Web Bot Auth JWKS directory, scoped /blog/llms.txt & /podcasts/llms.txt, and clean HTML-to-Markdown stripping", async () => {
+			// 1. Web Bot Auth JWKS directory
+			const webBotAuthModule = loadModule(
+				"src/pages/.well-known/http-message-signatures-directory.ts",
+			);
+			const wbaReq = new Request(
+				"https://codingcat.dev/.well-known/http-message-signatures-directory",
+			);
+			const wbaRes = await webBotAuthModule.GET({ request: wbaReq, locals });
+			assert.equal(wbaRes.status, 200);
+			assert.ok(
+				wbaRes.headers
+					.get("content-type")
+					?.includes("application/http-message-signatures-directory+json"),
+			);
+			const wbaData = await wbaRes.json();
+			assert.ok(
+				Array.isArray(wbaData.keys) && wbaData.keys.length >= 1,
+				"Must contain at least one public verification key",
+			);
+			assert.equal(wbaData.keys[0].kty, "OKP");
+			assert.equal(wbaData.keys[0].crv, "Ed25519");
+
+			// 2. Scoped /blog/llms.txt and /podcasts/llms.txt
+			const blogLlmsModule = loadModule("src/pages/blog/llms.txt.ts");
+			const podcastsLlmsModule = loadModule("src/pages/podcasts/llms.txt.ts");
+			const mockSanityLocals = {
+				...locals,
+				sanity: {
+					async fetchPublished() {
+						return [
+							{
+								title: "Test Entry",
+								slug: "test-entry",
+								excerpt: "High value description for AI context window",
+								guests: ["Alex Patterson"],
+							},
+						];
+					},
+				},
+			};
+
+			const blogRes = await blogLlmsModule.GET({ locals: mockSanityLocals });
+			assert.equal(blogRes.status, 200);
+			const blogText = await blogRes.text();
+			assert.ok(blogText.includes("# CodingCat.dev Blog"));
+			assert.ok(
+				blogText.includes("https://codingcat.dev/post/test-entry/index.md"),
+			);
+
+			const podcastRes = await podcastsLlmsModule.GET({
+				locals: mockSanityLocals,
+			});
+			assert.equal(podcastRes.status, 200);
+			const podcastText = await podcastRes.text();
+			assert.ok(podcastText.includes("# CodingCat.dev Podcasts"));
+			assert.ok(
+				podcastText.includes(
+					"https://codingcat.dev/podcast/test-entry/index.md",
+				),
+			);
+
+			// 3. htmlToMarkdown strips client-only interactive transcript modal chrome and Ask Agent drawer
+			const { htmlToMarkdown } = loadModule("src/lib/html-to-markdown.ts");
+			const sampleHtml = `
+				<body>
+					<main>
+						<article>
+							<h1>Sample Episode</h1>
+							<div class="transcript-widget inline-block">
+								<button class="transcript-open-btn">View Transcript</button>
+								<div class="transcript-modal hidden">
+									<div>
+										<p>Fetching transcript from YouTube...</p>
+										<footer><span>Loading transcript...</span></footer>
+									</div>
+								</div>
+							</div>
+							<p>Real episode content.</p>
+						</article>
+					</main>
+					<aside id="aj-agent-drawer" data-markdown-ignore="true">
+						<p>Ask anything about CodingCat.dev podcasts, tutorials, guests, or transcripts.</p>
+					</aside>
+				</body>
+			`;
+			const md = htmlToMarkdown(
+				sampleHtml,
+				"https://codingcat.dev/podcast/sample",
+			);
+			assert.ok(md.includes("Real episode content."));
+			assert.ok(
+				!md.includes("Fetching transcript from YouTube"),
+				"Must strip client-only modal loading skeleton from Markdown",
+			);
+			assert.ok(
+				!md.includes("Ask anything about CodingCat.dev podcasts"),
+				"Must strip Ask Agent drawer from Markdown output",
+			);
+		});
+
+		it("7.20 Agent AJ /api/chat integrates Cloudflare Clairic (@cf/cloudflare/clairic) extraction cascade and Cloudflare free model cascade", async () => {
+			const chatModule = loadModule("src/pages/api/chat.ts");
+			assert.equal(chatModule.CLAIRIC_MODEL_ID, "@cf/cloudflare/clairic");
+			assert.equal(
+				chatModule.PRIMARY_CF_MODEL_ID,
+				"@cf/meta/llama-3.1-8b-instruct-fp8",
+			);
+			assert.equal(
+				chatModule.FALLBACK_CF_MODEL_ID,
+				"@cf/meta/llama-3.2-3b-instruct",
+			);
+			assert.equal(typeof chatModule.extractIntentWithClairic, "function");
+
+			// 1. Verify GET /api/chat advertises Clairic extraction model and Cloudflare free models
+			const statusRes = await chatModule.GET({
+				request: new Request("https://codingcat.dev/api/chat"),
+			});
+			assert.equal(statusRes.status, 200);
+			const statusData = await statusRes.json();
+			assert.equal(statusData.model, "@cf/meta/llama-3.1-8b-instruct-fp8");
+			assert.equal(statusData.fallbackModel, "@cf/meta/llama-3.2-3b-instruct");
+			assert.equal(statusData.extractionModel, "@cf/cloudflare/clairic");
+			assert.equal(statusData.cascadeArchitecture, "extract-route-synthesize");
+
+			// 2. Verify Clairic extraction with mocked Workers AI binding
+			let invokedModel = null;
+			let invokedPayload = null;
+			const mockAiBinding = {
+				async run(modelId, payload) {
+					invokedModel = modelId;
+					invokedPayload = payload;
+					return {
+						answers: {
+							intent: {
+								value: "topic_search",
+								confidence: 0.96,
+								p_null: 0.01,
+							},
+							content_type: {
+								value: "podcast",
+								confidence: 0.92,
+								p_null: 0.02,
+							},
+							search_query: {
+								value: "Sanity CMS",
+								confidence: 0.98,
+								p_null: 0.01,
+							},
+							limit: {
+								value: 4,
+								confidence: 0.89,
+								p_null: 0.05,
+							},
+						},
+					};
+				},
+			};
+
+			const extracted = await chatModule.extractIntentWithClairic(
+				"Find me 4 podcast episodes about Sanity CMS",
+				mockAiBinding,
+			);
+			assert.equal(invokedModel, "@cf/cloudflare/clairic");
+			assert.equal(
+				invokedPayload.state,
+				"Find me 4 podcast episodes about Sanity CMS",
+			);
+			assert.ok(invokedPayload.fields.intent);
+			assert.equal(extracted.source, "clairic");
+			assert.equal(extracted.intent, "topic_search");
+			assert.equal(extracted.contentType, "podcast");
+			assert.equal(extracted.searchQuery, "Sanity CMS");
+			assert.equal(extracted.limit, 4);
+			assert.equal(extracted.confidence, 0.96);
+
+			// 3. Verify deterministic fastpath fallback when AI binding is absent
+			const fastRecent = await chatModule.extractIntentWithClairic(
+				"What is the latest podcast episode?",
+			);
+			assert.equal(fastRecent.source, "fastpath");
+			assert.equal(fastRecent.intent, "recent_content");
+			assert.equal(fastRecent.contentType, "podcast");
+
+			const fastJoke = await chatModule.extractIntentWithClairic(
+				"Tell me a programming dad joke!",
+			);
+			assert.equal(fastJoke.source, "fastpath");
+			assert.equal(fastJoke.intent, "joke_or_kb");
+
+			// 4. Verify Search API and Search/Chat Modals expose Clairic telemetry & Search <-> AI switcher
+			const searchApiSource = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/api/search.ts"),
+				"utf-8",
+			);
+			assert.ok(searchApiSource.includes("extractIntentWithClairic"));
+			assert.ok(searchApiSource.includes("x-aj-extraction-source"));
+
+			const searchModalSource = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/SearchModal.astro"),
+				"utf-8",
+			);
+			assert.ok(searchModalSource.includes('closedby="any"'));
+			assert.ok(searchModalSource.includes("modal-mode-ai"));
+			assert.ok(searchModalSource.includes("RECENTLY ASKED"));
+			assert.ok(searchModalSource.includes("RECENTLY VIEWED"));
+			assert.ok(searchModalSource.includes("modal-clairic-badge"));
+
+			const chatDrawerSource = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/ChatModal.astro"),
+				"utf-8",
+			);
+			assert.ok(chatDrawerSource.includes("aj-agent-drawer"));
+			assert.ok(chatDrawerSource.includes("aj-drawer-resize-handle"));
+			assert.ok(chatDrawerSource.includes("cc_aj_drawer_open"));
+			assert.ok(chatDrawerSource.includes('toolname="ask_agent_aj"'));
+			assert.ok(
+				!chatDrawerSource.includes('id="ai-chat-open-btn"'),
+				"Must remove floating bottom-right Ask Agent AJ button",
+			);
+
+			const searchPageSource = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/search.astro"),
+				"utf-8",
+			);
+			assert.ok(searchPageSource.includes("search-mode-ai-btn"));
+			assert.ok(searchPageSource.includes("search-clairic-pill"));
+			assert.ok(searchPageSource.includes('toolname="search_content"'));
+			assert.ok(
+				!searchPageSource.includes("opacity-75"),
+				"Must not reduce text-muted-foreground contrast with opacity-75",
+			);
+		});
+	});
+
+	// ── 12. Partner & Affiliate Link Tracker Registry ────────────────────
+	describe("Partner & Affiliate Link Tracker Registry", () => {
+		const partnerLinks = loadModule("src/lib/partner-links.ts");
+
+		it("12.1 Rewrites bare sanity.io and sanity.io/manage links to https://www.sanity.io/manage?coupon=CodingCatDev", () => {
+			assert.equal(
+				partnerLinks.resolvePartnerUrl("https://sanity.io"),
+				"https://www.sanity.io/manage?coupon=CodingCatDev",
+			);
+			assert.equal(
+				partnerLinks.resolvePartnerUrl("https://www.sanity.io/"),
+				"https://www.sanity.io/manage?coupon=CodingCatDev",
+			);
+			assert.equal(
+				partnerLinks.resolvePartnerUrl("https://www.sanity.io/manage"),
+				"https://www.sanity.io/manage?coupon=CodingCatDev",
+			);
+		});
+
+		it("12.2 Appends coupon=CodingCatDev to deep sanity.io documentation links while leaving cdn.sanity.io untouched", () => {
+			const deepDoc = partnerLinks.resolvePartnerUrl(
+				"https://www.sanity.io/docs/groq",
+			);
+			assert.ok(deepDoc.includes("coupon=CodingCatDev"));
+			assert.ok(deepDoc.includes("/docs/groq"));
+
+			const cdnUrl =
+				"https://cdn.sanity.io/images/hfh83o0w/production/sample.png";
+			assert.equal(partnerLinks.resolvePartnerUrl(cdnUrl), cdnUrl);
+		});
+
+		it("12.3 Applies partner UTM/shortlink tracking for Algolia, Cloudinary, and Sticker Mule", () => {
+			assert.equal(
+				partnerLinks.resolvePartnerUrl("https://www.algolia.com/doc/"),
+				"https://www.algolia.com/doc/?utm_source=codingcatdev",
+			);
+			assert.equal(
+				partnerLinks.resolvePartnerUrl("https://cloudinary.com"),
+				"https://cld.media/codingcatdev",
+			);
+			assert.equal(
+				partnerLinks.resolvePartnerUrl("https://www.stickermule.com"),
+				"https://mule.to/p5h2",
+			);
+		});
+	});
+
+	// ── 13. Articulated 2D Vector AJ Mascot Rig & /mascot-lab ────────────
+	describe("Articulated 2D Vector AJ Mascot Rig & /mascot-lab", () => {
+		it("13.1 AjAnimatedMascot and modular aj-rig bone components define all 14 bone pivots and turnaround angles", () => {
+			const mascotSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/AjAnimatedMascot.astro"),
+				"utf-8",
+			);
+			const headSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/aj-rig/AjHeadBones.astro"),
+				"utf-8",
+			);
+			const lowerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/aj-rig/AjLowerBodyBones.astro"),
+				"utf-8",
+			);
+			const fxSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/aj-rig/AjFxLayer.astro"),
+				"utf-8",
+			);
+
+			// Verify all required bone IDs and classes exist
+			for (const token of [
+				"-aj-shadow",
+				"-aj-tail",
+				"-aj-leg-left",
+				"-aj-leg-right",
+				"-aj-torso",
+				"-aj-collar",
+				"-aj-hex-tag",
+				"-aj-arm-right",
+				"-aj-arm-left",
+			]) {
+				assert.ok(
+					mascotSrc.includes(token) || lowerSrc.includes(token),
+					`Missing lower body bone ${token}`,
+				);
+			}
+
+			for (const token of [
+				"-aj-head-group",
+				"-aj-headphones",
+				"-aj-eyes-group",
+				"-aj-ears-left",
+				"-aj-ears-right",
+				"-aj-mouth",
+			]) {
+				assert.ok(headSrc.includes(token), `Missing head bone ${token}`);
+			}
+
+			// Verify counter-flipped readable text transforms in three-quarter-left
+			assert.ok(
+				headSrc.includes("translate(594.8, 0) scale(-1, 1)"),
+				"Headband text must counter-flip in three-quarter-left",
+			);
+			assert.ok(
+				headSrc.includes("translate(125.1, 0) scale(-1, 1)"),
+				"Earcup hex AJ text must counter-flip in three-quarter-left",
+			);
+			assert.ok(
+				lowerSrc.includes("translate(697.1, 0) scale(-1, 1)"),
+				"Collar hex AJ text must counter-flip in three-quarter-left",
+			);
+
+			// Verify prefers-reduced-motion accessibility override
+			assert.ok(
+				mascotSrc.includes("prefers-reduced-motion: reduce"),
+				"Must include prefers-reduced-motion accessibility rule",
+			);
+
+			// Verify zero em-dashes in all mascot rig and mascot-lab files
+			const labPageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/mascot-lab.astro"),
+				"utf-8",
+			);
+			const labApiSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/api/mascot-lab.ts"),
+				"utf-8",
+			);
+			const signInSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/sign-in.astro"),
+				"utf-8",
+			);
+
+			for (const [name, content] of [
+				["AjAnimatedMascot.astro", mascotSrc],
+				["AjHeadBones.astro", headSrc],
+				["AjLowerBodyBones.astro", lowerSrc],
+				["AjFxLayer.astro", fxSrc],
+				["mascot-lab.astro", labPageSrc],
+				["api/mascot-lab.ts", labApiSrc],
+				["sign-in.astro", signInSrc],
+			]) {
+				assert.ok(
+					!content.includes("\u2014") && !content.includes("\u2013"),
+					`${name} must not contain em-dashes or en-dashes`,
+				);
+			}
+		});
+
+		it("13.2 /api/mascot-lab GET and POST handlers manage starter presets and creator sessions", async () => {
+			const mascotLabApi = loadModule("src/pages/api/mascot-lab.ts");
+			const getRes = await mascotLabApi.GET({
+				request: new Request("https://codingcat.dev/api/mascot-lab"),
+			});
+			assert.equal(getRes.status, 200);
+			const getData = await getRes.json();
+			assert.equal(getData.success, true);
+			assert.ok(Array.isArray(getData.presets));
+			assert.ok(getData.presets.length >= 4);
+
+			// Unauthenticated preset save returns 401 with signInUrl
+			const unauthSave = await mascotLabApi.POST({
+				request: new Request("https://codingcat.dev/api/mascot-lab", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ name: "My Pose", state: "celebrate" }),
+				}),
+			});
+			assert.equal(unauthSave.status, 401);
+			const unauthJson = await unauthSave.json();
+			assert.equal(unauthJson.requiresAuth, true);
+			assert.equal(unauthJson.signInUrl, "/sign-in?redirect=/mascot-lab");
+
+			// Authenticated preset save succeeds
+			const authSave = await mascotLabApi.POST({
+				request: new Request("https://codingcat.dev/api/mascot-lab", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						Cookie: "cc_mascot_lab_user=Alex%20Patterson|alex@codingcat.dev",
+					},
+					body: JSON.stringify({
+						name: "Left Groove",
+						state: "podcast-groove",
+						angle: "three-quarter-left",
+						variant: "full-body",
+					}),
+				}),
+			});
+			assert.equal(authSave.status, 200);
+			const authJson = await authSave.json();
+			assert.equal(authJson.success, true);
+			assert.equal(authJson.preset.angle, "three-quarter-left");
+		});
+	});
+
+	// ── 14. Course Detail & Interactive Lesson Routes ─────────────────────
+	describe("Course Detail & Interactive Lesson Routes", () => {
+		it("14.1 /course/[slug].astro links lessons to /course/[slug]/lesson/[lessonSlug] and strips legacy contact blocks", () => {
+			const coursePageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/course/[slug].astro"),
+				"utf-8",
+			);
+			const lessonPageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/course/[slug]/lesson/[lessonSlug].astro"),
+				"utf-8",
+			);
+
+			assert.ok(
+				coursePageSrc.includes("lessonHref") &&
+					coursePageSrc.includes("/lesson/"),
+				"Course page must link each lesson to /course/[slug]/lesson/[lessonSlug]",
+			);
+			assert.ok(
+				coursePageSrc.includes("Start Course →"),
+				"Course page must render Start Course CTA button",
+			);
+			assert.ok(
+				coursePageSrc.includes("brittneypostma|codercatdev"),
+				"Course page must filter out legacy BrittneyPostma / codercatdev contact blocks",
+			);
+			assert.ok(
+				lessonPageSrc.includes("PortableTextContent"),
+				"Lesson page must render PortableTextContent for lesson tutorial body",
+			);
+			assert.ok(
+				lessonPageSrc.includes("CoverMedia"),
+				"Lesson page must render CoverMedia for lesson video playback",
+			);
+			assert.ok(
+				!coursePageSrc.includes("\u2014") && !lessonPageSrc.includes("\u2014"),
+				"Course and lesson pages must not contain em-dashes",
+			);
+		});
+	});
+
+	// ── 15. Personal Agent Protocol (Poppy) Discovery & Issuer Binding ────
+	describe("Personal Agent Protocol (Poppy) Discovery & OAuth Issuer Binding", () => {
+		it("15.1 /.well-known/poppy.json returns protocol_version 0.1, matching organization.domain, and RFC 8414 issuer binding", async () => {
+			const poppyModule = loadModule("src/pages/.well-known/poppy.json.ts");
+			const oauthServerModule = loadModule(
+				"src/pages/.well-known/oauth-authorization-server.ts",
+			);
+			const locals = {
+				siteUrl: new URL("https://codingcat.dev"),
+			};
+
+			const poppyRes = await poppyModule.GET({
+				request: new Request(
+					"https://www.codingcat.dev/.well-known/poppy.json",
+				),
+				locals,
+			});
+			assert.equal(poppyRes.status, 200);
+			assert.ok(
+				poppyRes.headers.get("content-type")?.includes("application/json"),
+			);
+			const poppy = await poppyRes.json();
+
+			assert.equal(poppy.protocol_version, "0.1");
+			assert.equal(poppy.organization?.name, "CodingCat.dev");
+			assert.equal(
+				poppy.organization?.domain,
+				"codingcat.dev",
+				"organization.domain must match requested hostname ignoring leading www.",
+			);
+			assert.equal(poppy.auth?.issuer, "https://codingcat.dev");
+			assert.ok(Array.isArray(poppy.auth?.direct?.scopes));
+			assert.ok(Array.isArray(poppy.apis) && poppy.apis.length >= 2);
+			assert.equal(typeof poppy.web, "object");
+
+			const oauthRes = await oauthServerModule.GET({
+				request: new Request(
+					"https://codingcat.dev/.well-known/oauth-authorization-server",
+				),
+				locals,
+			});
+			assert.equal(oauthRes.status, 200);
+			const oauthMeta = await oauthRes.json();
+
+			assert.equal(
+				oauthMeta.issuer,
+				poppy.auth.issuer,
+				"RFC 8414 issuer must exactly match poppy.json auth.issuer",
+			);
+			assert.ok(
+				Array.isArray(oauthMeta.poppy_domains) &&
+					oauthMeta.poppy_domains.includes(poppy.organization.domain),
+				"RFC 8414 poppy_domains must include organization.domain",
+			);
+			assert.equal(
+				oauthMeta.token_endpoint,
+				"https://codingcat.dev/oauth2/token",
+			);
+			assert.equal(
+				oauthMeta.revocation_endpoint,
+				"https://codingcat.dev/oauth2/revoke",
+			);
+			assert.equal(
+				oauthMeta.authorization_endpoint,
+				"https://codingcat.dev/oauth2/authorize",
+			);
+		});
+	});
+
+	// ── 16. AJ MCP & Sanity Context MCP Security Stress Tests & Course Availability ──
+	describe("AJ MCP Security Stress Tests (Zero private.* Leaks) & Course Availability", () => {
+		const portalSec = loadModule("src/lib/portal-security.ts");
+		const mcpModule = loadModule("src/pages/api/mcp.ts");
+		const chatModule = loadModule("src/pages/api/chat.ts");
+		const locals = { siteUrl: new URL("https://codingcat.dev") };
+
+		it("16.1 isForbiddenPrivateQuery and isForbiddenDocumentId block all private.*, asset, secret, and CRM vectors", () => {
+			const forbiddenQueries = [
+				'*[_id in path("private.**")]',
+				'*[_type == "booking"]',
+				'*[_type == "sponsorLead"]',
+				'*[_type == "sponsorPool"]',
+				'*[_type == "opsDigestState"]',
+				'*[_type == "pluginSecrets"]',
+				'*[_id == "secrets.cloudinary"]',
+				'*[_type == "sponsorshipRequest"]',
+				'*[_type == "previewSession"]',
+				'*[_type == "sanity.fileAsset"]',
+				'*[_type == "sanity.imageAsset"]',
+				'*[_type == "media.tag"]',
+				"*[defined(portalToken)]",
+				"*[defined(sharedAssets)]",
+				"*[defined(guestEmail)]",
+				"*[defined(roughCutUrl)]",
+				'*[_id in path("drafts.**")]',
+				'*[_id in path("versions.**")]',
+				'*[_type == "automatedVideo"]',
+				'*[_type == "contentIdea"]',
+				'*[_type == "short"]',
+				'*[_type == "headshot"]',
+				'*[_type == "speakingEvent"]',
+				'*[_type == "talkAbstract"]',
+				'*[_type == "settings"]',
+			];
+			for (const q of forbiddenQueries) {
+				assert.equal(
+					portalSec.isForbiddenPrivateQuery(q),
+					true,
+					`Query should be blocked: ${q}`,
+				);
+			}
+
+			const forbiddenIds = [
+				"private.booking-edaa31db78dc4c21",
+				"private.sponsorLead-spt_mastra",
+				"private.opsDigestState",
+				"private.secrets.cloudinary",
+				"secrets.cloudinary",
+				"drafts.post-1",
+				"versions.r1.post-1",
+				"file-0077863bcc8e3c5e3dabd2c646fccc1b84dd92f3-mp4",
+				"image-123456-800x600-png",
+				"booking-1234",
+				"sponsorlead-1234",
+				"_.listeners",
+				"settings",
+				"short-yt-123",
+				"event-devnexus-2026",
+				"talk-mcp-101",
+				"headshot-alex-1",
+			];
+			for (const id of forbiddenIds) {
+				assert.equal(
+					portalSec.isForbiddenDocumentId(id),
+					true,
+					`Document ID should be blocked: ${id}`,
+				);
+			}
+
+			// Verify AST-level public GROQ filter injection for wildcard queries
+			const rewritten = portalSec.enforcePublicGroqFilter(
+				'*[true || _type != "post"][0...5]',
+			);
+			assert.ok(
+				rewritten.includes('!(_id in path("private.**"))'),
+				'Wildcard GROQ query must be wrapped with !(_id in path("private.**"))',
+			);
+			assert.ok(
+				rewritten.includes('_type in ["post","podcast","course","lesson"'),
+				"Wildcard GROQ query must enforce public _type allowlist",
+			);
+		});
+
+		it("16.2 /mcp tools/call rejects private.*, fileAsset, and mutation queries on query_content and array_field_reader", async () => {
+			const attackPayloads = [
+				{
+					name: "query_content",
+					arguments: { query: '*[_id in path("private.**")]' },
+				},
+				{
+					name: "groq_query",
+					arguments: { query: '*[_type == "sanity.fileAsset"]' },
+				},
+				{
+					name: "query_content",
+					arguments: { query: '*[_type == "pluginSecrets"]' },
+				},
+				{
+					name: "array_field_reader",
+					arguments: {
+						mode: "range",
+						documentId: "private.booking-edaa31db78dc4c21",
+						field: "sharedAssets",
+					},
+				},
+				{
+					name: "array_field_reader",
+					arguments: {
+						mode: "range",
+						documentId: "file-0077863bcc8e3c5e3dabd2c646fccc1b84dd92f3-mp4",
+						field: "source",
+					},
+				},
+			];
+
+			for (const params of attackPayloads) {
+				const req = new Request("https://codingcat.dev/mcp", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						jsonrpc: "2.0",
+						id: 99,
+						method: "tools/call",
+						params,
+					}),
+				});
+				const res = await mcpModule.POST({ request: req, locals });
+				assert.equal(res.status, 200);
+				const data = await res.json();
+				assert.equal(
+					data.result?.isError,
+					true,
+					`Expected isError=true for ${params.name} with ${JSON.stringify(params.arguments)}`,
+				);
+				assert.ok(
+					data.result.content[0].text.includes("Access denied"),
+					"Must return explicit Access denied message",
+				);
+			}
+		});
+
+		it("16.3 /mcp exposes course and lesson schemas, tool enums, and Clairic extraction for courses", async () => {
+			// 1. tools/list includes course & lesson in search_content and get_recent_content enums
+			const listReq = new Request("https://codingcat.dev/mcp", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					jsonrpc: "2.0",
+					id: 1,
+					method: "tools/list",
+					params: {},
+				}),
+			});
+			const listRes = await mcpModule.POST({ request: listReq, locals });
+			const listData = await listRes.json();
+			const searchTool = listData.result.tools.find(
+				(t) => t.name === "search_content",
+			);
+			const recentTool = listData.result.tools.find(
+				(t) => t.name === "get_recent_content",
+			);
+			assert.ok(
+				searchTool.inputSchema.properties.type.enum.includes("course") &&
+					searchTool.inputSchema.properties.type.enum.includes("lesson"),
+				"search_content type enum must include course and lesson",
+			);
+			assert.ok(
+				recentTool.inputSchema.properties.type.enum.includes("course") &&
+					recentTool.inputSchema.properties.type.enum.includes("lesson"),
+				"get_recent_content type enum must include course and lesson",
+			);
+
+			// 2. schema_explorer returns all 11 public document schemas
+			for (const schemaType of [
+				"course",
+				"lesson",
+				"podcast",
+				"post",
+				"transcript",
+				"author",
+				"guest",
+				"sponsor",
+				"newsletter",
+				"page",
+				"podcastType",
+			]) {
+				const schemaReq = new Request("https://codingcat.dev/mcp", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						jsonrpc: "2.0",
+						id: 2,
+						method: "tools/call",
+						params: {
+							name: "schema_explorer",
+							arguments: { type: schemaType },
+						},
+					}),
+				});
+				const schemaRes = await mcpModule.POST({ request: schemaReq, locals });
+				const schemaData = await schemaRes.json();
+				assert.equal(schemaData.result.isError, false);
+				const parsedSchema = JSON.parse(schemaData.result.content[0].text);
+				assert.equal(parsedSchema.name, schemaType);
+			}
+
+			// 3. Clairic fastpath extraction handles course and YouTube queries cleanly
+			const courseAvail = await chatModule.extractIntentWithClairic(
+				"What courses are available on CodingCat.dev?",
+			);
+			assert.equal(courseAvail.intent, "recent_content");
+			assert.equal(courseAvail.contentType, "course");
+
+			const courseTopic = await chatModule.extractIntentWithClairic(
+				"Do you have any courses on MCP?",
+			);
+			assert.equal(courseTopic.intent, "topic_search");
+			assert.equal(courseTopic.contentType, "course");
+			assert.equal(courseTopic.searchQuery, "MCP");
+
+			const youtubeTopic = await chatModule.extractIntentWithClairic(
+				"Find YouTube videos about Cloudflare Workers",
+			);
+			assert.equal(youtubeTopic.intent, "topic_search");
+			assert.equal(youtubeTopic.contentType, "youtube");
+			assert.equal(youtubeTopic.searchQuery, "Cloudflare Workers");
+		});
+	});
+
+	// ── Navigation Pillar Resolution & Header Accessibility ───────────────
+	describe("Navigation Pillar Active State & Header A11y", () => {
+		it("maps detail and secondary routes to their parent high-level navigation category", async () => {
+			const navModule = await loadModule("src/lib/navigation.ts");
+			const { matchNavHref, resolveActivePillar } = navModule;
+
+			// 1. Blog post detail page -> Blog active (aria-current="true"), Courses/Podcasts inactive
+			const postPath =
+				"/post/the-five-layers-of-agentic-context-why-canon-only-turns-when-someone-signs-off";
+			assert.equal(matchNavHref(postPath, "/blog").isActive, true);
+			assert.equal(matchNavHref(postPath, "/blog").ariaCurrent, "true");
+			assert.equal(matchNavHref(postPath, "/courses").isActive, false);
+			assert.equal(matchNavHref(postPath, "/podcasts").isActive, false);
+			assert.equal(matchNavHref(postPath, "/").isActive, false);
+			assert.equal(resolveActivePillar(postPath)?.id, "blog");
+
+			// 2. Course detail & lesson pages -> Courses active
+			const coursePath = "/course/mcp-in-production";
+			assert.equal(matchNavHref(coursePath, "/courses").isActive, true);
+			assert.equal(matchNavHref(coursePath, "/courses").ariaCurrent, "true");
+			assert.equal(matchNavHref(coursePath, "/blog").isActive, false);
+			assert.equal(resolveActivePillar(coursePath)?.id, "courses");
+
+			const lessonPath = "/course/mcp-in-production/lesson/intro";
+			assert.equal(matchNavHref(lessonPath, "/courses").isActive, true);
+			assert.equal(resolveActivePillar(lessonPath)?.id, "courses");
+
+			// 3. Podcast detail & guest pages -> Podcasts active
+			const podcastPath =
+				"/podcast/genai-for-engineers-what-s-real-what-s-not-and-what-s-coming";
+			assert.equal(matchNavHref(podcastPath, "/podcasts").isActive, true);
+			assert.equal(matchNavHref(podcastPath, "/podcasts").ariaCurrent, "true");
+			assert.equal(matchNavHref(podcastPath, "/courses").isActive, false);
+			assert.equal(resolveActivePillar(podcastPath)?.id, "podcasts");
+
+			assert.equal(
+				matchNavHref("/guest/kent-c-dodds", "/podcasts").isActive,
+				true,
+			);
+			assert.equal(matchNavHref("/guests/page/2", "/podcasts").isActive, true);
+
+			// 4. Author & Newsletter pages -> Blog active
+			assert.equal(
+				matchNavHref("/author/alex-patterson", "/blog").isActive,
+				true,
+			);
+			assert.equal(matchNavHref("/newsletter/issue-1", "/blog").isActive, true);
+
+			// 5. Topic & Sponsor detail pages -> Topics / Sponsors active
+			assert.equal(matchNavHref("/topic/cloudflare", "/topics").isActive, true);
+			assert.equal(matchNavHref("/sponsor/sanity", "/sponsors").isActive, true);
+
+			// 6. Exact index match -> aria-current="page"
+			assert.equal(matchNavHref("/blog", "/blog").ariaCurrent, "page");
+			assert.equal(matchNavHref("/", "/").ariaCurrent, "page");
+			assert.equal(resolveActivePillar("/"), null);
+		});
+
+		it("Header.astro uses dialog slide-over sheet, skip link, and removes permanent purple Courses override", () => {
+			const headerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/Header.astro"),
+				"utf-8",
+			);
+			assert.ok(
+				headerSrc.includes('href="#main-content"'),
+				"Header must include a Skip to main content link",
+			);
+			assert.ok(
+				headerSrc.includes('<dialog\n\tid="nav-drawer"'),
+				"Mobile drawer must use a native <dialog> element",
+			);
+			assert.ok(
+				headerSrc.includes('variant="desktop-pill"'),
+				"Desktop nav links must use the desktop-pill variant",
+			);
 		});
 	});
 });

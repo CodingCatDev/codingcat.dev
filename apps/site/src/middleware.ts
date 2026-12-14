@@ -35,6 +35,31 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const origin = context.locals.siteUrl.origin;
 	const pathname = context.url.pathname;
+
+	// Legacy & broken path 301 recovery for Google Search Console validation
+	if (pathname.startsWith("/page/")) {
+		const pageSlug = pathname.slice("/page/".length).replace(/\/+$/, "");
+		if (pageSlug) {
+			const dest = pageSlug === "privacy-policy" ? "/privacy" : `/${pageSlug}`;
+			return context.redirect(dest, 301);
+		}
+	}
+	if (/^\/podcast\/[^/]+\/rss\.xml\/?$/.test(pathname)) {
+		return context.redirect("/podcasts/rss.xml", 301);
+	}
+	if (
+		pathname.startsWith("/cgi/go/") ||
+		pathname === "/books" ||
+		pathname === "/books/" ||
+		pathname === "/guest/columns.html" ||
+		pathname === "/guest/Pictures" ||
+		pathname === "/guest/Pictures/" ||
+		pathname === "/guest/bw-mariel-auto.jpg" ||
+		pathname === "/guest/dot-plan.txt"
+	) {
+		return context.redirect("/guest/randal-schwartz", 301);
+	}
+
 	const isDedicatedMarkdownEndpoint =
 		pathname === "/auth.md" ||
 		pathname === "/pricing.md" ||
@@ -45,7 +70,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		(pathname.endsWith(".md") || pathname.endsWith("/index.md"));
 	const acceptMarkdown = context.request.headers
 		.get("Accept")
-		?.includes("text/markdown");
+		?.toLowerCase()
+		.includes("text/markdown");
 	const wantsMarkdown = isMarkdownUrl || Boolean(acceptMarkdown);
 
 	let response: Response;
@@ -77,10 +103,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		});
 	}
 
-	if (context.locals.sanity.preview.enabled) {
-		// Not cosmetic: without this a response containing unpublished drafts can
-		// be written to the edge cache and served to the public.
-		response.headers.set("Cache-Control", "no-store, private");
+	if (
+		context.locals.sanity.preview.enabled ||
+		origin !== "https://codingcat.dev"
+	) {
+		if (context.locals.sanity.preview.enabled) {
+			// Not cosmetic: without this a response containing unpublished drafts can
+			// be written to the edge cache and served to the public.
+			response.headers.set("Cache-Control", "no-store, private");
+		}
 		response.headers.set("X-Robots-Tag", "noindex, nofollow");
 	}
 
@@ -90,17 +121,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		"max-age=31536000; includeSubDomains; preload",
 	);
 	response.headers.set("X-Content-Type-Options", "nosniff");
-	response.headers.set("X-Frame-Options", "SAMEORIGIN");
 	response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-	response.headers.set("Content-Security-Policy", "frame-ancestors 'self'");
+	response.headers.set(
+		"Content-Security-Policy",
+		"frame-ancestors 'self' https://*.sanity.studio https://*.sanity.io https://sanity.io http://localhost:3333",
+	);
 
-	// AIPREF / AI Preference Headers
-	response.headers.set("Content-Usage", "train-ai=n, search=y");
+	// AIPREF / AI Preference & Cloudflare Markdown for Agents Headers
+	response.headers.set("Content-Usage", "train-ai=y, search=y");
+	response.headers.set(
+		"Content-Signal",
+		"ai-train=yes, search=yes, ai-input=yes",
+	);
 
 	// Always emit Link headers (RFC 8288) for AI agent discoverability
 	response.headers.set(
 		"Link",
-		`<${origin}/.well-known/api-catalog>; rel="api-catalog", <${origin}/.well-known/mcp/server-card.json>; rel="mcp-server-card", <${origin}/.well-known/agent-skills/index.json>; rel="agent-skills", <${origin}/.well-known/ai-catalog.json>; rel="ai-catalog", <${origin}/.well-known/oauth-protected-resource>; rel="oauth-protected-resource", <${origin}/.well-known/oauth-authorization-server>; rel="oauth-authorization-server", <${origin}/llms.txt>; rel="llms-txt", <${origin}/auth.md>; rel="auth-md", <${origin}/AGENTS.md>; rel="agent-guide", <${origin}/pricing.md>; rel="pricing"`,
+		`<${origin}/.well-known/api-catalog>; rel="api-catalog", <${origin}/.well-known/mcp/server-card.json>; rel="mcp-server-card", <${origin}/.well-known/agent-skills/index.json>; rel="agent-skills", <${origin}/.well-known/ai-catalog.json>; rel="ai-catalog", <${origin}/.well-known/poppy.json>; rel="poppy", <${origin}/.well-known/oauth-protected-resource>; rel="oauth-protected-resource", <${origin}/.well-known/oauth-authorization-server>; rel="oauth-authorization-server", <${origin}/llms.txt>; rel="llms-txt", <${origin}/auth.md>; rel="auth-md", <${origin}/AGENTS.md>; rel="agent-guide", <${origin}/pricing.md>; rel="pricing"`,
 	);
 	response.headers.append("Vary", "Accept");
 
@@ -116,9 +153,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			pathname.replace(/\/index\.md$/, "").replace(/\.md$/, "") || "/";
 		const canonicalUrl = `${origin}${canonicalPath}`;
 		const markdown = htmlToMarkdown(html, canonicalUrl);
+		const estimatedTokens = Math.max(1, Math.ceil(markdown.length / 4));
 
 		const headers = new Headers(response.headers);
 		headers.set("content-type", "text/markdown; charset=utf-8");
+		headers.set("x-markdown-tokens", String(estimatedTokens));
+		headers.set("X-Robots-Tag", "noindex");
+		headers.append("Link", `<${canonicalUrl}>; rel="canonical"`);
 		headers.delete("content-length");
 
 		trackEdgeRequest({
@@ -135,6 +176,35 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			statusText: response.statusText,
 			headers,
 		});
+	}
+
+	if (
+		contentType.includes("text/markdown") &&
+		!response.headers.has("x-markdown-tokens")
+	) {
+		const cloneText = await response.clone().text();
+		response.headers.set(
+			"x-markdown-tokens",
+			String(Math.max(1, Math.ceil(cloneText.length / 4))),
+		);
+	}
+
+	// Prevent Google Search Console from indexing raw machine-readable / API / OAuth / portal endpoints
+	const isMachineOrAuthEndpoint =
+		isDedicatedMarkdownEndpoint ||
+		pathname.startsWith("/.well-known/") ||
+		(pathname.startsWith("/api/") && !pathname.startsWith("/api/og/")) ||
+		pathname.startsWith("/oauth") ||
+		pathname.startsWith("/agent/") ||
+		pathname.startsWith("/portal/") ||
+		pathname.startsWith("/guest-portal/") ||
+		pathname === "/llms.txt" ||
+		pathname === "/llms-full.txt" ||
+		pathname.endsWith("/llms.txt") ||
+		pathname === "/openapi.json" ||
+		pathname === "/jwks";
+	if (isMachineOrAuthEndpoint && !response.headers.has("X-Robots-Tag")) {
+		response.headers.set("X-Robots-Tag", "noindex");
 	}
 
 	if (!pathname.startsWith("/ingest") && pathname !== "/api/event") {

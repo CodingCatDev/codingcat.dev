@@ -1,5 +1,5 @@
 import { defineQuery } from "groq";
-import { baseFieldsNoContent, contentFields } from "./shared";
+import { baseFieldsNoContent, contentFields, personRefFields } from "./shared";
 
 /**
  * Counts are split per type rather than taking a $type parameter. A
@@ -21,9 +21,7 @@ export const latestPostQuery =
 	defineQuery(`*[_type == "post" && defined(slug.current)] | order(date desc, _updatedAt desc) [0] {
   ${baseFieldsNoContent},
   author[]->{
-    ...,
-    "title": coalesce(title, "Anonymous"),
-    "slug": slug.current,
+    ${personRefFields}
   }
 }`);
 
@@ -32,8 +30,27 @@ export const morePostQuery =
 	defineQuery(`*[_type == "post" && _id != $skip && defined(slug.current)] | order(date desc, _updatedAt desc) [$offset...$limit] {
   ${baseFieldsNoContent},
   author[]->{
-    ...,
-    "title": coalesce(title, "Anonymous"),
-    "slug": slug.current,
+    ${personRefFields}
+  }
+}`);
+
+/**
+ * Pool of recent published Posts, Podcasts, and Courses used to dynamically
+ * score and match the best Related Video Deep Dive and Related Content cards
+ * by tags and topic keywords whenever explicit references are not set.
+ */
+export const relatedCandidatesQuery =
+	defineQuery(`*[_type in ["post", "podcast", "course"] && _id != $skip && !(_id in path("drafts.**")) && defined(slug.current) && coalesce(archived, false) != true] | order(date desc, _updatedAt desc) [0...40] {
+  ${baseFieldsNoContent},
+  youtube,
+  tags[]{
+    label,
+    value
+  },
+  author[]->{
+    ${personRefFields}
+  },
+  guest[]->{
+    ${personRefFields}
   }
 }`);

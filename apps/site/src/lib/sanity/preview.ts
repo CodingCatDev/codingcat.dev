@@ -46,11 +46,15 @@ export function resolvePreview({
 	perspectiveParam,
 }: ResolvePreviewInput): PreviewContext {
 	const siteWide = env?.PUBLIC_SANITY_VISUAL_EDITING_ENABLED === "true";
-	if (!siteWide && !hasPreviewCookie) {
+	if (!siteWide && !hasPreviewCookie && !perspectiveParam) {
 		return { enabled: false };
 	}
 
-	const token = env?.SANITY_API_READ_TOKEN;
+	const token =
+		env?.SANITY_API_READ_TOKEN ||
+		env?.SANITY_API_WRITE_TOKEN ||
+		env?.SANITY_AUTH_TOKEN ||
+		env?.SANITY_WRITE_TOKEN;
 	if (!token) {
 		return { enabled: false };
 	}

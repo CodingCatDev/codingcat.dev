@@ -18,6 +18,8 @@ export function resolveHref(
 	switch (documentType) {
 		case "post":
 			return `/post/${slug}`;
+		case "newsletter":
+			return `/newsletter/${slug}`;
 		case "podcast":
 			return `/podcast/${slug}`;
 		case "author":
@@ -26,6 +28,8 @@ export function resolveHref(
 			return `/guest/${slug}`;
 		case "sponsor":
 			return `/sponsor/${slug}`;
+		case "course":
+			return `/course/${slug}`;
 		case "page":
 			return `/${slug}`;
 		default:
@@ -38,6 +42,8 @@ export function listHref(documentType?: string): string {
 	switch (documentType) {
 		case "post":
 			return "/blog";
+		case "newsletter":
+			return "/newsletter";
 		case "podcast":
 			return "/podcasts";
 		case "author":

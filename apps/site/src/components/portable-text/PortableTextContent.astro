@@ -1,6 +1,7 @@
 ---
 import { PortableText } from "astro-portabletext";
 import type { TypedObject } from "astro-portabletext/types";
+import PtBlockquote from "./PtBlockquote.astro";
 import PtCode from "./PtCode.astro";
 import PtCodePen from "./PtCodePen.astro";
 import PtCodeSandbox from "./PtCodeSandbox.astro";
@@ -11,7 +12,9 @@ import PtImage from "./PtImage.astro";
 import PtInternalLink from "./PtInternalLink.astro";
 import PtLink from "./PtLink.astro";
 import PtQuote from "./PtQuote.astro";
+import PtSocialEmbed from "./PtSocialEmbed.astro";
 import PtTable from "./PtTable.astro";
+import PtTierList from "./PtTierList.astro";
 import PtTweet from "./PtTweet.astro";
 import PtYouTube from "./PtYouTube.astro";
 import PtYouTubeShorts from "./PtYouTubeShorts.astro";
@@ -19,7 +22,7 @@ import PtYouTubeShorts from "./PtYouTubeShorts.astro";
 interface Props {
 	/**
 	 * Sanity TypeGen emits `children?:` as optional on blocks, while
-	 * `PortableTextBlock` requires it — so the generated content types are not
+	 * `PortableTextBlock` requires it, so the generated content types are not
 	 * assignable to it. `TypedObject` is the library's own minimum contract
 	 * (`{_type: string}`), which the generated types do satisfy, and it is what
 	 * PortableText actually needs to dispatch on.
@@ -31,11 +34,9 @@ interface Props {
 const { value, class: className } = Astro.props;
 
 /**
- * astro-portabletext uses SINGULAR keys — `type`, `block`, `mark` — where
- * @portabletext/react uses `types` / `marks`. Getting this wrong fails
- * silently: the custom components are simply never called and every custom
- * block renders as nothing, which is exactly what the pre-Next Astro app did.
- */
+	* astro-portabletext uses SINGULAR keys (`type`, `block`, `mark`) where
+	* @portabletext/react uses `types` / `marks`.
+	*/
 const components = {
 	type: {
 		image: PtImage,
@@ -45,11 +46,22 @@ const components = {
 		youtube: PtYouTube,
 		youtubeShorts: PtYouTubeShorts,
 		twitter: PtTweet,
+		socialEmbed: PtSocialEmbed,
+		bluesky: PtSocialEmbed,
+		linkedin: PtSocialEmbed,
+		reddit: PtSocialEmbed,
+		tiktok: PtSocialEmbed,
+		instagram: PtSocialEmbed,
+		threads: PtSocialEmbed,
+		mastodon: PtSocialEmbed,
+		githubGist: PtSocialEmbed,
 		htmlBlock: PtHtml,
 		quote: PtQuote,
 		table: PtTable,
+		tierList: PtTierList,
 	},
 	block: {
+		blockquote: PtBlockquote,
 		h5: PtHeading5,
 		h6: PtHeading6,
 	},
@@ -62,7 +74,7 @@ const components = {
 
 {
 	value && value.length > 0 && (
-		<div class:list={["prose dark:prose-invert max-w-none", className]}>
+		<div class:list={["prose dark:prose-invert w-full max-w-4xl lg:max-w-4xl", className]}>
 			<PortableText value={value} components={components} />
 		</div>
 	)
@@ -70,14 +82,48 @@ const components = {
 
 {/* One delegated listener per page rather than one island per block. */}
 <script>
-	// X's widgets.js upgrades any `.twitter-tweet` blockquote in place. Loaded
-	// only when the page actually contains one, so pages without an embedded
-	// post make no third-party request at all.
-	if (document.querySelector(".twitter-tweet")) {
-		const script = document.createElement("script");
-		script.src = "https://platform.twitter.com/widgets.js";
-		script.async = true;
-		document.head.appendChild(script);
+	const embedWidgets: Array<{ selector: string; src: string }> = [
+		{ selector: ".twitter-tweet", src: "https://platform.twitter.com/widgets.js" },
+		{ selector: ".bluesky-embed", src: "https://embed.bsky.app/static/embed.js" },
+		{ selector: ".reddit-embed-bq", src: "https://embed.reddit.com/widgets.js" },
+		{ selector: ".tiktok-embed", src: "https://www.tiktok.com/embed.js" },
+		{ selector: ".instagram-media", src: "https://www.instagram.com/embed.js" },
+		{ selector: ".text-post-media", src: "https://www.threads.net/embed.js" },
+	];
+
+	for (const { selector, src } of embedWidgets) {
+		if (document.querySelector(selector)) {
+			const script = document.createElement("script");
+			script.src = src;
+			script.async = true;
+			document.head.appendChild(script);
+		}
+	}
+
+	const copyTimers = new WeakMap<HTMLElement, number>();
+
+	async function copyTextToClipboard(text: string): Promise<void> {
+		if (navigator.clipboard?.writeText) {
+			try {
+				await navigator.clipboard.writeText(text);
+				return;
+			} catch {
+				// Fall through to textarea copy fallback
+			}
+		}
+		const ta = document.createElement("textarea");
+		ta.value = text;
+		ta.setAttribute("readonly", "");
+		ta.style.position = "fixed";
+		ta.style.top = "-9999px";
+		ta.style.opacity = "0";
+		document.body.appendChild(ta);
+		ta.select();
+		try {
+			document.execCommand("copy");
+		} finally {
+			document.body.removeChild(ta);
+		}
 	}
 
 	document.addEventListener("click", (event) => {
@@ -88,10 +134,67 @@ const components = {
 
 		const copy = target.closest<HTMLElement>("button.copy-code");
 		if (copy) {
-			const code = copy.dataset.code ?? "";
-			navigator.clipboard?.writeText(code).then(() => {
+			const figure = copy.closest<HTMLElement>("figure");
+			const code =
+				copy.dataset.code ||
+				figure?.querySelector("pre code")?.textContent ||
+				"";
+
+			copyTextToClipboard(code).finally(() => {
 				copy.classList.add("copied");
-				setTimeout(() => copy.classList.remove("copied"), 1500);
+				figure?.classList.add("is-copied");
+
+				// Trigger AJ Mascot Rig WAAPI Celebrate Jump Burst
+				const reducedMotion = window.matchMedia(
+					"(prefers-reduced-motion: reduce)",
+				).matches;
+				if (!reducedMotion && figure) {
+					const bodyRoot = figure.querySelector<SVGGElement>(".aj-body-root");
+					const earLeft =
+						figure.querySelector<SVGGElement>(".aj-bone-ear-left");
+					const earRight =
+						figure.querySelector<SVGGElement>(".aj-bone-ear-right");
+
+					bodyRoot?.animate?.(
+						[
+							{ transform: "translateY(0px) scale(1, 1)" },
+							{ transform: "translateY(10px) scale(1.06, 0.92)", offset: 0.18 },
+							{
+								transform: "translateY(-36px) scale(0.95, 1.07)",
+								offset: 0.52,
+							},
+							{ transform: "translateY(0px) scale(1, 1)" },
+						],
+						{ duration: 680, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" },
+					);
+					earLeft?.animate?.(
+						[
+							{ transform: "rotate(0deg)" },
+							{ transform: "rotate(-16deg)" },
+							{ transform: "rotate(0deg)" },
+						],
+						{ duration: 520, easing: "ease-out" },
+					);
+					earRight?.animate?.(
+						[
+							{ transform: "rotate(0deg)" },
+							{ transform: "rotate(16deg)" },
+							{ transform: "rotate(0deg)" },
+						],
+						{ duration: 520, easing: "ease-out" },
+					);
+				}
+
+				const prevTimer = copyTimers.get(copy);
+				if (prevTimer) {
+					window.clearTimeout(prevTimer);
+				}
+				const timer = window.setTimeout(() => {
+					copy.classList.remove("copied");
+					figure?.classList.remove("is-copied");
+					copyTimers.delete(copy);
+				}, 2000);
+				copyTimers.set(copy, timer);
 			});
 			return;
 		}
@@ -100,7 +203,7 @@ const components = {
 		// until a visitor actually asks for it.
 		const play = target.closest("button");
 		const embed = play?.closest<HTMLElement>(".yt-embed");
-		if (!play || !embed) {
+		if (!play || !embed || embed.querySelector("iframe")) {
 			return;
 		}
 		const id = embed.dataset.yt;
@@ -108,7 +211,7 @@ const components = {
 			return;
 		}
 		const iframe = document.createElement("iframe");
-		iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&fs=0`;
+		iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&fs=0`;
 		iframe.allow =
 			"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
 		iframe.allowFullscreen = true;

@@ -1,103 +1,120 @@
 ---
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
-import PodmatchBadge from "@/components/PodmatchBadge.astro";
+import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro";
+import PortalFeedbackAnnotator from "@/components/PortalFeedbackAnnotator.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { env } from "cloudflare:workers";
+import { getMultiCalendarAvailableSlots } from "@/lib/google-calendar";
+import { verifyPortalRequestAuth } from "@/lib/portal-security";
+import { getSanityServerClient } from "@/lib/sanity/write-client";
 
-interface BookingPageDetails {
-	title: string;
-	description: string;
-	durationMinutes: number;
-	hostName: string;
-	slug: string;
-	slots: Array<{
-		id: string;
-		startAt: string;
-		displayDate: string;
-		displayTime: string;
-	}>;
-}
+const searchParams = Astro.url.searchParams;
+const initialPortalToken = searchParams.get("portalToken") || "";
+const initialBookingIdParam = searchParams.get("bookingId") || "";
+const initialPreMeetingFor = searchParams.get("preMeetingFor") || "";
 
-let bookingDetails: BookingPageDetails = {
-	title: "CodingCat.dev Podcast Recording Session",
-	description:
-		"Join Alex Patterson for an in-depth conversation exploring web development, edge runtimes, developer tooling, and modern frameworks.",
-	durationMinutes: 45,
-	hostName: "Alex Patterson",
-	slug: "codingcatdev",
-	slots: [
-		{
-			id: "slot-1",
-			startAt: "2026-10-15T14:00:00Z",
-			displayDate: "Thursday, Oct 15",
-			displayTime: "10:00 AM EDT (14:00 UTC)",
-		},
-		{
-			id: "slot-2",
-			startAt: "2026-10-15T16:00:00Z",
-			displayDate: "Thursday, Oct 15",
-			displayTime: "12:00 PM EDT (16:00 UTC)",
-		},
-		{
-			id: "slot-3",
-			startAt: "2026-10-20T14:00:00Z",
-			displayDate: "Tuesday, Oct 20",
-			displayTime: "10:00 AM EDT (14:00 UTC)",
-		},
-		{
-			id: "slot-4",
-			startAt: "2026-10-20T16:00:00Z",
-			displayDate: "Tuesday, Oct 20",
-			displayTime: "12:00 PM EDT (16:00 UTC)",
-		},
-		{
-			id: "slot-5",
-			startAt: "2026-10-22T15:00:00Z",
-			displayDate: "Thursday, Oct 22",
-			displayTime: "11:00 AM EDT (15:00 UTC)",
-		},
-	],
-};
-
-try {
-	const flipcoreUrl =
-		(env as unknown as Record<string, string | undefined>)?.FLIPCORE_API_URL ??
-		"https://api.flipfeeds.com";
-	const res = await fetch(`${flipcoreUrl}/api/public/booking/codingcatdev`, {
-		headers: { Accept: "application/json" },
-	});
-	if (res.ok) {
-		const data = (await res.json()) as any;
-		if (data?.title) bookingDetails.title = data.title;
-		if (data?.description) bookingDetails.description = data.description;
-		if (data?.durationMinutes) bookingDetails.durationMinutes = data.durationMinutes;
-		if (Array.isArray(data?.slots) && data.slots.length > 0) {
-			bookingDetails.slots = data.slots.map((s: any, idx: number) => {
-				const date = new Date(s.startAt);
-				return {
-					id: `slot-api-${idx}`,
-					startAt: s.startAt,
-					displayDate: date.toLocaleDateString("en-US", {
-						weekday: "short",
-						month: "short",
-						day: "numeric",
-					}),
-					displayTime: date.toLocaleTimeString("en-US", {
-						hour: "numeric",
-						minute: "2-digit",
-						timeZoneName: "short",
-					}),
-				};
-			});
-		}
+let existingBooking: Record<string, any> | null = null;
+if (initialPortalToken || initialBookingIdParam || initialPreMeetingFor) {
+	try {
+		const { client } = getSanityServerClient();
+		const lookupId = initialBookingIdParam || initialPreMeetingFor;
+		const strippedId = lookupId.replace(/^private\./, "");
+		const privateId = strippedId ? `private.${strippedId}` : "";
+		existingBooking = await client.fetch(
+			`*[_type == "booking" && (
+				($token != "" && (portalToken == $token || legacyPortalToken == $token)) ||
+				($privateId != "" && _id in [$privateId, $strippedId])
+			)][0]`,
+			{
+				token: initialPortalToken,
+				privateId,
+				strippedId,
+			} as Record<string, any>,
+		);
+	} catch {
+		// Non-fatal
 	}
-} catch {
-	// Resilient fallback defaults used
 }
 
-const title = "Book a Recording Session — CodingCat.dev";
+const initialTrack =
+	searchParams.get("track") === "sponsored"
+		? "sponsored"
+		: searchParams.get("track") === "full-stack-launch"
+			? "full-stack-launch"
+			: searchParams.get("track") === "sponsor-kickoff"
+				? "sponsor-kickoff"
+				: existingBooking?.track === "sponsored"
+					? "sponsored"
+					: "editorial";
+const initialCompany =
+	searchParams.get("company") || existingBooking?.company || "";
+const initialName =
+	searchParams.get("name") || existingBooking?.guestName || "";
+const initialEmail =
+	searchParams.get("email") || existingBooking?.guestEmail || "";
+const initialTopics =
+	searchParams.get("topics") || existingBooking?.topics || "";
+const initialSocialUrl =
+	searchParams.get("socialUrl") || existingBooking?.socialUrl || "";
+const resolvedPortalToken =
+	initialPortalToken || existingBooking?.portalToken || "";
+const resolvedBookingId = existingBooking?._id || initialBookingIdParam || "";
+const alreadySigned = Boolean(existingBooking?.signatureData);
+const existingSlotStartAt =
+	initialTrack === "sponsor-kickoff" || Boolean(initialPreMeetingFor)
+		? existingBooking?.preMeetingSlotStartAt || ""
+		: existingBooking?.slotStartAt || "";
+const existingSlotFormatted = existingSlotStartAt
+	? (() => {
+			try {
+				const d = new Date(existingSlotStartAt);
+				const pt = d.toLocaleString("en-US", {
+					weekday: "short",
+					month: "short",
+					day: "numeric",
+					hour: "numeric",
+					minute: "2-digit",
+					timeZone: "America/Los_Angeles",
+				});
+				const et = d.toLocaleTimeString("en-US", {
+					hour: "numeric",
+					minute: "2-digit",
+					timeZone: "America/New_York",
+				});
+				return `${pt} PT / ${et} ET`;
+			} catch {
+				return existingSlotStartAt;
+			}
+		})()
+	: "";
+const initialSlotParam = searchParams.get("slot") || "";
+const initialStartDate = searchParams.get("startDate") || undefined;
+
+const [
+	{ slots: upcomingSlots, liveVerified },
+	{ slots: preMeetingSlots },
+	bookAuth,
+] = await Promise.all([
+	getMultiCalendarAvailableSlots(
+		9,
+		initialTrack === "sponsor-kickoff" ? 15 : 45,
+		initialStartDate,
+	),
+	getMultiCalendarAvailableSlots(6, 15, initialStartDate),
+	verifyPortalRequestAuth({
+		request: Astro.request,
+		url: Astro.url,
+		token: resolvedPortalToken || "book-page",
+		allowedEmails: [],
+	}),
+]);
+
+const showBookFeedbackAnnotator = Boolean(
+	bookAuth.authenticated || existingBooking,
+);
+
+const title = "Book a Podcast and Showcase Session | CodingCat.dev";
 const description =
-	"Schedule your guest appearance on the CodingCat.dev Podcast. Choose your recording slot, complete intake questions, and sign your digital release form.";
+	"Schedule your guest appearance or fast-track sponsored showcase on the CodingCat.dev Podcast. Choose your track, complete intake questions, and sign your E-SIGN digital media release.";
 ---
 
 <BaseLayout title={title} description={description}>
@@ -107,11 +124,14 @@ const description =
 		<!-- Header -->
 		<header class="flex flex-col gap-4">
 			<div class="flex flex-col gap-2">
-				<h1 class="text-3xl font-bold tracking-tight md:text-5xl">
-					{bookingDetails.title}
+				<span class="w-fit rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+					🎙️ CodingCat.dev Studio &amp; Google Calendar Sync
+				</span>
+				<h1 class="mt-2 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white md:text-6xl">
+					podcast <span class="text-[#7C3AED] dark:text-[#C084FC]">recording session.</span>
 				</h1>
-				<p class="text-lg text-muted-foreground">
-					{bookingDetails.description}
+				<p class="font-hand text-2xl font-bold text-[#4C1D95] dark:text-purple-200">
+					Join Alex Patterson for an in-depth conversation exploring AI agents, web engineering, cloud infrastructure, and modern developer tooling.
 				</p>
 			</div>
 
@@ -119,38 +139,236 @@ const description =
 			<div class="flex flex-wrap items-center gap-3 text-xs font-medium">
 				<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card">
 					<span class="text-muted-foreground">Host:</span>
-					<span class="text-foreground font-semibold">{bookingDetails.hostName}</span>
+					<span class="text-foreground font-semibold">Alex Patterson</span>
 				</div>
 				<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card">
 					<span class="text-muted-foreground">Duration:</span>
-					<span class="text-foreground font-semibold">{bookingDetails.durationMinutes} Minutes</span>
+					<span class="text-foreground font-semibold">45 Minutes</span>
 				</div>
 				<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card">
-					<span class="text-muted-foreground">Studio Engine:</span>
-					<span class="text-primary font-semibold">FlipFeeds 4K Local Ingest</span>
+					<span class="text-muted-foreground">Recording Window:</span>
+					<span class="text-primary font-semibold">8:00 AM &ndash; 5:00 PM PT / ET</span>
 				</div>
 				<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card">
-					<span class="text-muted-foreground">Two-Way Sync:</span>
-					<span class="text-foreground font-semibold">Google Calendar &amp; Studio Room</span>
+					<span class="text-muted-foreground">Calendar Sync:</span>
+					<span class="text-foreground font-semibold">Google Calendar Appointment Schedule</span>
 				</div>
 			</div>
+
+			<ExcalidrawDiagram
+				title="Podcast Studio Booking Flow"
+				caption="Live Google Calendar FreeBusy check + E-SIGN release + automatic Google Calendar invite"
+				compact={true}
+				nodes={[
+					{
+						id: "track",
+						badge: "Step 1",
+						label: "Choose Track",
+						sublabel: "Editorial or Fast-Track",
+						color: "green",
+					},
+					{
+						id: "slot",
+						badge: "Step 2",
+						label: "Pick Live Slot",
+						sublabel: "Live Google Calendar sync",
+						color: "blue",
+					},
+					{
+						id: "studio",
+						badge: "Step 3",
+						label: "E-SIGN & Record!",
+						sublabel: "Instant calendar invite",
+						color: "orange",
+					},
+				]}
+				edges={[
+					{ from: "track", to: "slot", label: "check FreeBusy" },
+					{ from: "slot", to: "studio", label: "auto-invite!" },
+				]}
+			/>
 		</header>
 
 		<!-- Interactive Booking & Release Form Container -->
 		<div id="booking-container" class="flex flex-col gap-8">
-			<!-- Step 1: Select Recording Slot -->
+			<!-- Step 0: Select Track (Editorial vs Sponsored Fast-Track) -->
 			<section class="flex flex-col gap-4 p-6 rounded-2xl border border-border bg-card/60 backdrop-blur-xs">
 				<div class="flex items-center justify-between">
 					<h2 class="text-lg font-bold flex items-center gap-2">
 						<span class="flex items-center justify-center size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">1</span>
-						Select an Available Recording Slot
+						Choose Your Session Track
 					</h2>
-					<span class="text-xs text-muted-foreground">All times normalized to UTC</span>
+					<span class="text-xs text-muted-foreground">Editorial vs. Guaranteed Launch Showcase</span>
+				</div>
+
+				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+					<button
+						type="button"
+						data-track="editorial"
+						class={`track-btn p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+							initialTrack === "editorial"
+								? "border-primary bg-primary/5 ring-1 ring-primary"
+								: "border-border bg-card hover:bg-muted/50"
+						}`}
+					>
+						<div class="flex flex-col gap-1">
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+									Editorial Track
+								</span>
+								<span class="text-sm font-bold text-foreground">Free</span>
+							</div>
+							<span class="text-base font-bold text-foreground">
+								Standard Guest Application &amp; Invited Speakers
+							</span>
+							<p class="text-xs text-muted-foreground leading-relaxed">
+								For invited engineering guests, open-source maintainers, and non-promotional architectural deep-dives.
+							</p>
+						</div>
+						<span class="text-xs font-semibold text-primary">
+							Includes Google Calendar booking &amp; E-SIGN release
+						</span>
+					</button>
+
+					<button
+						type="button"
+						data-track="sponsored"
+						class={`track-btn p-4 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+							initialTrack !== "editorial"
+								? "border-primary bg-primary/5 ring-1 ring-primary"
+								: "border-border bg-card hover:bg-muted/50"
+						}`}
+					>
+						<div class="flex flex-col gap-1">
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-mono uppercase tracking-wider text-primary font-semibold">
+									Fast-Track Showcase
+								</span>
+								<span class="text-sm font-bold text-primary">$500</span>
+							</div>
+							<span class="text-base font-bold text-foreground">
+								Sponsored Podcast &amp; Multi-Channel Launch
+							</span>
+							<p class="text-xs text-muted-foreground leading-relaxed">
+								Priority recording slot + 4 vertical Shorts across 7 platforms + host-read callout + canonical blog &amp; Deal Room telemetry.
+							</p>
+						</div>
+						<span class="text-xs font-semibold text-primary">
+							100% upfront (Card/ACH) &middot; or NET 15 / NET 30 invoice
+						</span>
+					</button>
+				</div>
+			</section>
+
+			<!-- Step 1: Select Recording Slot -->
+			<section class="flex flex-col gap-4 p-6 rounded-2xl border border-border bg-card/60 backdrop-blur-xs">
+				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+					<h2 class="text-lg font-bold flex items-center gap-2 flex-wrap">
+						<span class="flex items-center justify-center size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">2</span>
+						{existingBooking ? "Reschedule or Select Preferred Recording Window" : "Select Preferred Recording Window"}
+						{liveVerified && (
+							<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
+								✓ Live Calendar FreeBusy Verified
+							</span>
+						)}
+					</h2>
+					<span id="slot-window-status" class="text-xs text-muted-foreground font-mono">
+						Showing available slots (Pacific Time)
+					</span>
+				</div>
+
+				{existingBooking && (
+					<div class="rounded-xl border border-primary/40 bg-primary/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+						<div class="flex flex-col gap-1">
+							<span class="text-xs font-bold text-primary uppercase font-mono tracking-wider">
+								{existingSlotFormatted
+									? `Current Scheduled Window: ${existingSlotFormatted}`
+									: `Rescheduling Session for ${initialName || initialCompany || "Guest"}`}
+							</span>
+							<span id="selected-slot-banner-text" class="text-xs text-foreground">
+								Tap any time slot below to select your new date &amp; time, then tap <strong>Confirm New Date &amp; Time</strong>.
+							</span>
+						</div>
+						<button
+							type="button"
+							id="btn-quick-reschedule-top"
+							class="shrink-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-extrabold hover:bg-primary/90 transition-all shadow-xs cursor-pointer"
+						>
+							Confirm New Date &amp; Time &rarr;
+						</button>
+					</div>
+				)}
+
+				<!-- Date & Week Range Controls (Schedule Further Out) -->
+				<div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 rounded-xl border border-border bg-muted/30 scroll-mt-24">
+					<div class="flex flex-wrap items-center gap-1.5">
+						<span class="text-xs font-semibold text-muted-foreground mr-1">Jump to:</span>
+						<button
+							type="button"
+							data-jump-offset="0"
+							class="date-jump-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-primary bg-primary/10 text-primary cursor-pointer transition-colors"
+						>
+							Next Available
+						</button>
+						<button
+							type="button"
+							data-jump-offset="7"
+							class="date-jump-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-border bg-background hover:border-primary text-foreground cursor-pointer transition-colors"
+						>
+							+1 Week
+						</button>
+						<button
+							type="button"
+							data-jump-offset="14"
+							class="date-jump-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-border bg-background hover:border-primary text-foreground cursor-pointer transition-colors"
+						>
+							+2 Weeks
+						</button>
+						<button
+							type="button"
+							data-jump-offset="30"
+							class="date-jump-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-border bg-background hover:border-primary text-foreground cursor-pointer transition-colors"
+						>
+							+1 Month
+						</button>
+						<button
+							type="button"
+							data-jump-date="2026-12-07"
+							class="date-jump-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border border-border bg-background hover:border-primary text-foreground cursor-pointer transition-colors"
+						>
+							Post-re:Invent (Dec 7+)
+						</button>
+					</div>
+
+					<div class="flex items-center justify-between sm:justify-start gap-2 w-full md:w-auto">
+						<button
+							type="button"
+							id="btn-prev-week"
+							class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-border bg-background hover:bg-muted text-foreground cursor-pointer transition-colors disabled:opacity-40 shrink-0"
+							title="Previous week"
+						>
+							&larr; Earlier
+						</button>
+						<input
+							type="date"
+							id="slot-date-picker"
+							aria-label="Choose starting date for available recording slots"
+							class="flex-1 sm:flex-initial min-w-[130px] rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+						/>
+						<button
+							type="button"
+							id="btn-next-week"
+							class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-border bg-background hover:bg-muted text-foreground cursor-pointer transition-colors shrink-0"
+							title="Next week"
+						>
+							Later &rarr;
+						</button>
+					</div>
 				</div>
 
 				<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3" id="slot-grid">
 					{
-						bookingDetails.slots.map((slot, index) => (
+						upcomingSlots.map((slot, index) => (
 							<button
 								type="button"
 								data-slot-id={slot.id}
@@ -163,12 +381,55 @@ const description =
 						))
 					}
 				</div>
+
+				<!-- Hybrid Pre-Meeting Toggle (15-min Google Meet) -->
+				<div class="mt-2 rounded-xl border border-border bg-muted/30 p-4 flex flex-col gap-3">
+					<label class="flex items-start gap-2.5 cursor-pointer">
+						<input
+							type="checkbox"
+							id="chk-request-pre-meeting"
+							class="mt-0.5 rounded border-border text-primary focus:ring-primary"
+						/>
+						<div class="flex flex-col gap-0.5">
+							<span class="text-xs font-bold text-foreground">
+								Also add a 15-minute Google Meet Pre-Meeting / Tech Check (Optional)
+							</span>
+							<span class="text-[11px] text-muted-foreground">
+								Pre-meetings automatically generate a Google Meet room on your calendar invite. Your 45-minute recording session uses StreamYard (<code>https://streamyard.com/c4kv26is93</code>) once approved.
+							</span>
+						</div>
+					</label>
+
+					<div id="pre-meeting-slot-container" class="hidden flex-col gap-2 pt-2 border-t border-border/60">
+						<span class="text-xs font-semibold text-foreground">
+							Select 15-Minute Google Meet Pre-Call Slot:
+						</span>
+						<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5" id="pre-meeting-slot-grid">
+							{
+								preMeetingSlots.map((slot, index) => (
+									<button
+										type="button"
+										data-pre-slot-start={slot.startAt}
+										class={`pre-slot-btn p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col gap-0.5 ${
+											index === 0
+												? "border-primary bg-primary/10 ring-1 ring-primary"
+												: "border-border bg-background hover:border-primary"
+										}`}
+									>
+										<span class="font-semibold text-xs text-foreground">{slot.displayDate}</span>
+										<span class="text-[11px] text-muted-foreground font-mono">{slot.displayTime}</span>
+									</button>
+								))
+							}
+						</div>
+					</div>
+				</div>
 			</section>
 
 			<!-- Step 2: Guest Intake Information -->
 			<section class="flex flex-col gap-4 p-6 rounded-2xl border border-border bg-card/60 backdrop-blur-xs">
 				<h2 class="text-lg font-bold flex items-center gap-2">
-					<span class="flex items-center justify-center size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">2</span>
+					<span class="flex items-center justify-center size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">3</span>
 					Guest Interview Intake
 				</h2>
 
@@ -180,6 +441,7 @@ const description =
 						<input
 							type="text"
 							id="guest-name"
+							value={initialName}
 							required
 							placeholder="e.g. Jane Doe"
 							class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
@@ -193,6 +455,7 @@ const description =
 						<input
 							type="email"
 							id="guest-email"
+							value={initialEmail}
 							required
 							placeholder="e.g. jane@example.com"
 							class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
@@ -207,19 +470,20 @@ const description =
 							id="guest-topics"
 							rows="3"
 							required
-							placeholder="What technologies, architectural challenges, or war stories would you like to cover?"
+							placeholder="What technologies, architectural challenges, or live demos would you like to cover?"
 							class="w-full rounded-lg border border-border bg-background p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-						></textarea>
+						>{initialTopics}</textarea>
 					</div>
 
 					<div class="flex flex-col gap-1.5">
 						<label for="guest-url" class="font-semibold text-foreground">
-							Social Handle or Portfolio URL
+							Social Handle or Product URL
 						</label>
 						<input
 							type="url"
 							id="guest-url"
-							placeholder="https://twitter.com/yourhandle"
+							value={initialSocialUrl}
+							placeholder="https://x.com/yourhandle"
 							class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
 						/>
 					</div>
@@ -231,7 +495,8 @@ const description =
 						<input
 							type="text"
 							id="guest-project"
-							placeholder="e.g. Open-source library, startup, or research"
+							value={initialCompany}
+							placeholder="e.g. Open-source library, startup, or engineering team"
 							class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
 						/>
 					</div>
@@ -242,21 +507,21 @@ const description =
 			<section class="flex flex-col gap-4 p-6 rounded-2xl border border-border bg-card/60 backdrop-blur-xs">
 				<div class="flex items-center justify-between">
 					<h2 class="text-lg font-bold flex items-center gap-2">
-						<span class="flex items-center justify-center size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">3</span>
+						<span class="flex items-center justify-center size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">4</span>
 						Digital Appearance &amp; Media Release Agreement
 					</h2>
 					<span class="text-xs font-mono bg-muted text-muted-foreground px-2 py-0.5 rounded">
-						Terms v1.0 · E-SIGN Valid
+						Terms v1.0 &middot; E-SIGN Valid
 					</span>
 				</div>
 
 				<!-- Legal Terms Scrollbox -->
 				<div class="rounded-lg border border-border bg-muted/40 p-3 max-h-32 overflow-y-auto text-xs font-mono text-muted-foreground leading-relaxed">
-					FLIPCORE &amp; CODINGCAT.DEV PODCAST APPEARANCE RELEASE AGREEMENT (v1.0)<br /><br />
-					1. GRANT OF RIGHTS: The Participant grants CodingCat.dev and FlipFeeds the irrevocable, worldwide, perpetual right to record, edit, broadcast, stream, and commercially distribute their voice, video likeness, conversation, and biographical materials across any digital distribution channels.<br /><br />
-					2. CLIPPING &amp; TRANSCRIPTS: The Producer retains sole discretion to create derivative works, short-form clips (TikTok, Shorts, Reels), and word-by-word transcripts.<br /><br />
+					CODINGCAT.DEV PODCAST APPEARANCE RELEASE AGREEMENT (v1.0)<br /><br />
+					1. GRANT OF RIGHTS: The Participant grants CodingCat.dev the irrevocable, worldwide, perpetual right to record, edit, broadcast, stream, and commercially distribute their voice, video likeness, conversation, and biographical materials across any digital distribution channels.<br /><br />
+					2. CLIPPING &amp; TRANSCRIPTS: The Producer retains sole discretion to create derivative works, short-form clips (YouTube Shorts, X, LinkedIn, Bluesky, Threads, Mastodon, TikTok, Reels), and word-by-word transcripts.<br /><br />
 					3. COMMERCIAL &amp; SPONSORSHIP USE: Producer may monetize the show through sponsorships and dynamic ad insertion without financial compensation unless agreed separately.<br /><br />
-					4. ELECTRONIC SIGNATURE VALIDITY: Executing this release electronically carries the full legal force of a handwritten physical signature pursuant to 15 U.S.C. § 7001 (E-SIGN Act).
+					4. ELECTRONIC SIGNATURE VALIDITY: Executing this release electronically carries the full legal force of a handwritten physical signature pursuant to 15 U.S.C. &sect; 7001 (E-SIGN Act).
 				</div>
 
 				<!-- Consent Checkboxes -->
@@ -271,12 +536,17 @@ const description =
 					</label>
 					<label class="flex items-start gap-2 cursor-pointer">
 						<input type="checkbox" id="consent-likeness" checked class="mt-0.5 rounded border-border text-primary focus:ring-primary" />
-						<span class="text-foreground">I grant rights to use my likeness in show promotions and social clips.</span>
+						<span class="text-foreground">I grant rights to use my likeness in show promotions and multi-platform social clips.</span>
 					</label>
 				</div>
 
 				<!-- Signature Pad: Dual Mode Canvas / Typed -->
-				<div class="flex flex-col gap-3">
+				{alreadySigned && (
+					<div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
+						✓ Your E-SIGN Media Release is already signed and on file for {initialName || "this guest"}. Simply pick your preferred 60-minute recording window above and click Confirm below!
+					</div>
+				)}
+				<div class={alreadySigned ? "hidden flex-col gap-3" : "flex flex-col gap-3"}>
 					<div class="flex items-center justify-between">
 						<span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Execute Digital Signature</span>
 						<div class="flex rounded-md border border-border bg-muted p-0.5 text-xs">
@@ -329,10 +599,32 @@ const description =
 						id="btn-confirm-booking"
 						class="w-full sm:w-auto px-8 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
 					>
-						<span>Confirm Session &amp; Sign Release</span>
+						<span>{existingBooking ? "Confirm New Date & Time" : "Confirm Session & Sign Release"}</span>
 					</button>
 				</div>
 			</section>
+		</div>
+
+		<!-- Sticky Mobile / Viewport Action Bar for Selected Slot -->
+		<div
+			id="sticky-slot-confirm-bar"
+			class="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-50 rounded-2xl border-2 border-primary bg-card/95 backdrop-blur-md p-3.5 shadow-2xl flex items-center justify-between gap-3"
+		>
+			<div class="flex flex-col min-w-0">
+				<span class="text-[10px] font-mono font-extrabold uppercase tracking-wider text-primary">
+					{existingBooking ? "Selected New Window" : "Selected Recording Window"}
+				</span>
+				<span id="sticky-selected-slot-label" class="text-xs font-bold text-foreground truncate">
+					{upcomingSlots[0] ? `${upcomingSlots[0].displayDate} · ${upcomingSlots[0].displayTime}` : "Select a time slot above"}
+				</span>
+			</div>
+			<button
+				type="button"
+				id="btn-sticky-confirm-slot"
+				class="shrink-0 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-extrabold hover:bg-primary/90 transition-all shadow-sm cursor-pointer"
+			>
+				{alreadySigned ? "Confirm New Time →" : "Continue & Confirm →"}
+			</button>
 		</div>
 
 		<!-- Step 4: Success View (Initially Hidden) -->
@@ -344,31 +636,38 @@ const description =
 			</div>
 
 			<div class="flex flex-col gap-2">
-				<h2 class="text-2xl font-bold tracking-tight text-foreground">
-					Recording Session Confirmed!
+				<h2 id="confirmed-heading" class="text-2xl font-bold tracking-tight text-foreground">
+					Session Booked &amp; E-SIGN Release Recorded!
 				</h2>
-				<p class="text-sm text-muted-foreground max-w-lg mx-auto">
-					Your technical interview with <strong class="text-foreground">Alex Patterson</strong> has been reserved. Your calendar invite and Studio entry pass have been generated.
+				<p id="confirmed-summary" class="text-sm text-muted-foreground max-w-lg mx-auto">
+					Your E-SIGN appearance release with <strong class="text-foreground">Alex Patterson</strong> has been saved to Sanity and synced with Google Calendar.
 				</p>
 			</div>
 
-			<!-- Studio Entry Link Box -->
+			<!-- Google Calendar Event / Invite Box -->
 			<div class="flex flex-col gap-3 p-5 rounded-xl border border-border bg-muted/50 text-left max-w-lg mx-auto w-full">
-				<span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your Studio Entry Pass</span>
-				<div class="flex items-center justify-between gap-2 bg-background p-2.5 rounded-lg border border-border">
-					<code id="confirmed-studio-link" class="text-xs font-mono text-primary truncate select-all">
-						https://flipfeeds.com/studio?room=srt_codingcatdev_preview
-					</code>
-					<button
-						type="button"
-						id="btn-copy-link"
-						class="text-xs px-2.5 py-1 rounded bg-primary text-primary-foreground font-medium shrink-0"
-					>
-						Copy
-					</button>
-				</div>
-				<p class="text-[11px] text-muted-foreground">
-					Please join 5 minutes before scheduled time using Chrome, Edge, or Brave with headphones enabled.
+				<span id="confirmed-calendar-badge" class="text-xs font-semibold uppercase tracking-wider text-primary">
+					Google Calendar Sync
+				</span>
+				<p id="confirmed-slot-display" class="text-sm font-bold text-foreground"></p>
+				<a
+					id="confirmed-calendar-link"
+					href="/book"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="px-5 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold text-center hover:bg-primary/90 transition-colors"
+				>
+					Add / View Session in Google Calendar &nearr;
+				</a>
+				<a
+					id="confirmed-portal-link"
+					href="/sponsorships"
+					class="hidden px-5 py-3 rounded-xl border border-primary bg-primary/10 text-primary text-sm font-semibold text-center hover:bg-primary/20 transition-colors"
+				>
+					Open Deal Room &amp; Private Sanity Asset Vault &rarr;
+				</a>
+				<p id="confirmed-calendar-note" class="text-[11px] text-muted-foreground">
+					An opaque calendar hold and E-SIGN receipt have been created for your selected window. Once approved, your StreamYard recording studio link (https://streamyard.com/c4kv26is93) is sent automatically.
 				</p>
 			</div>
 
@@ -388,40 +687,267 @@ const description =
 			</div>
 		</div>
 
-		<!-- PodMatch Badge Footer -->
+		<!-- Footer -->
 		<footer class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-border">
 			<div class="flex flex-col gap-1 text-center sm:text-left">
-				<span class="text-xs font-semibold text-foreground">PodMatch Network Certified</span>
-				<span class="text-xs text-muted-foreground">Powered by FlipFeeds Two-Sided Creator &amp; Guest Matching</span>
+				<span class="text-xs font-semibold text-foreground">CodingCat.dev Studio</span>
+				<span class="text-xs text-muted-foreground">Powered by CodingCat.dev &amp; Sanity Content Operating System</span>
 			</div>
-			<PodmatchBadge />
 		</footer>
 	</div>
+	{showBookFeedbackAnnotator && (
+		<PortalFeedbackAnnotator
+			portalToken={resolvedPortalToken || "book-page"}
+			docId={resolvedBookingId}
+			authorName={initialName}
+			authorEmail={bookAuth.verifiedEmail || initialEmail}
+			companyName={initialCompany}
+			pageContext="book"
+		/>
+	)}
 </BaseLayout>
 
-<script is:inline>
-	// Interactive Client Form Logic
+<script is:inline define:vars={{ initialTrack, initialPortalToken: resolvedPortalToken, initialBookingId: resolvedBookingId, alreadySigned, initialSlotParam, initialPreMeetingFor }}>
 	(function () {
-		let selectedSlotId = "slot-1";
-		let selectedSlotStart = "2026-10-15T14:00:00Z";
+		let selectedTrack = initialTrack || "editorial";
+		let selectedSlotStart = initialSlotParam || "";
+		let selectedPreMeetingSlotStart = "";
 		let signatureMode = "draw";
 		let hasDrawn = false;
 		let isDrawing = false;
 
-		// Slot selection
-		const slotButtons = document.querySelectorAll(".slot-btn");
-		slotButtons.forEach((btn) => {
+		const chkPreMeeting = document.getElementById("chk-request-pre-meeting");
+		const preMeetingContainer = document.getElementById("pre-meeting-slot-container");
+		const preSlotButtons = document.querySelectorAll(".pre-slot-btn");
+		if (preSlotButtons.length > 0) {
+			selectedPreMeetingSlotStart = preSlotButtons[0].getAttribute("data-pre-slot-start") || "";
+		}
+		preSlotButtons.forEach((btn) => {
 			btn.addEventListener("click", () => {
-				slotButtons.forEach((b) => {
-					b.classList.remove("border-primary", "bg-primary/5", "ring-1", "ring-primary");
-					b.classList.add("bg-card");
+				preSlotButtons.forEach((b) => {
+					b.classList.remove("border-primary", "bg-primary/10", "ring-1", "ring-primary");
+					b.classList.add("border-border", "bg-background");
 				});
-				btn.classList.add("border-primary", "bg-primary/5", "ring-1", "ring-primary");
-				btn.classList.remove("bg-card");
-				selectedSlotId = btn.getAttribute("data-slot-id") || "";
-				selectedSlotStart = btn.getAttribute("data-slot-start") || "";
+				btn.classList.add("border-primary", "bg-primary/10", "ring-1", "ring-primary");
+				btn.classList.remove("border-border", "bg-background");
+				selectedPreMeetingSlotStart = btn.getAttribute("data-pre-slot-start") || "";
 			});
 		});
+		if (chkPreMeeting && preMeetingContainer) {
+			chkPreMeeting.addEventListener("change", () => {
+				if (chkPreMeeting.checked) {
+					preMeetingContainer.classList.remove("hidden");
+					preMeetingContainer.classList.add("flex");
+				} else {
+					preMeetingContainer.classList.add("hidden");
+					preMeetingContainer.classList.remove("flex");
+				}
+			});
+		}
+
+		// Track selection
+		const trackButtons = document.querySelectorAll(".track-btn");
+		trackButtons.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				trackButtons.forEach((b) => {
+					b.classList.remove("border-primary", "bg-primary/5", "ring-1", "ring-primary");
+					b.classList.add("border-border", "bg-card");
+				});
+				btn.classList.add("border-primary", "bg-primary/5", "ring-1", "ring-primary");
+				btn.classList.remove("border-border", "bg-card");
+				selectedTrack = btn.getAttribute("data-track") || "editorial";
+			});
+		});
+
+		// Slot selection & dynamic date-range fetching
+		const slotGrid = document.getElementById("slot-grid");
+		const datePicker = document.getElementById("slot-date-picker");
+		const btnPrevWeek = document.getElementById("btn-prev-week");
+		const btnNextWeek = document.getElementById("btn-next-week");
+		const jumpButtons = document.querySelectorAll(".date-jump-btn");
+		const slotWindowStatus = document.getElementById("slot-window-status");
+
+		function toYmd(d) {
+			return d.toISOString().slice(0, 10);
+		}
+
+		const minDateObj = new Date(Date.now() + 24 * 60 * 60 * 1000);
+		const maxDateObj = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000);
+		const initialSlotDateYmd = (() => {
+			const firstBtn = document.querySelector(".slot-btn");
+			const firstStart = firstBtn ? firstBtn.getAttribute("data-slot-start") : "";
+			return firstStart ? firstStart.slice(0, 10) : "";
+		})();
+		let currentStartDate = initialSlotDateYmd || toYmd(minDateObj);
+
+		if (datePicker && datePicker instanceof HTMLInputElement) {
+			datePicker.min = toYmd(minDateObj);
+			datePicker.max = toYmd(maxDateObj);
+			datePicker.value = currentStartDate;
+		}
+
+		const selectedSlotBannerText = document.getElementById("selected-slot-banner-text");
+		const stickySlotBar = document.getElementById("sticky-slot-confirm-bar");
+		const stickySlotLabel = document.getElementById("sticky-selected-slot-label");
+		const btnStickyConfirm = document.getElementById("btn-sticky-confirm-slot");
+		const btnQuickRescheduleTop = document.getElementById("btn-quick-reschedule-top");
+
+		function updateSelectedSlotUi(btnEl) {
+			if (!btnEl) return;
+			const dateSpan = btnEl.querySelector("span:first-child");
+			const timeSpan = btnEl.querySelector("span:last-child");
+			const label =
+				dateSpan && timeSpan
+					? `${dateSpan.textContent.trim()} · ${timeSpan.textContent.trim()}`
+					: btnEl.getAttribute("data-slot-start") || "";
+			if (stickySlotLabel && label) {
+				stickySlotLabel.textContent = label;
+			}
+			if (selectedSlotBannerText && label) {
+				selectedSlotBannerText.innerHTML = `Selected new window: <strong class="text-primary font-mono">${label}</strong>. Tap <strong>Confirm New Date &amp; Time</strong> to save.`;
+			}
+		}
+
+		function bindSlotButtons() {
+			const slotButtons = document.querySelectorAll(".slot-btn");
+			if (slotButtons.length > 0 && !selectedSlotStart) {
+				selectedSlotStart = slotButtons[0].getAttribute("data-slot-start") || "";
+				updateSelectedSlotUi(slotButtons[0]);
+			}
+			slotButtons.forEach((btn) => {
+				btn.addEventListener("click", () => {
+					slotButtons.forEach((b) => {
+						b.classList.remove("border-primary", "bg-primary/5", "ring-1", "ring-primary");
+						b.classList.add("bg-card");
+					});
+					btn.classList.add("border-primary", "bg-primary/5", "ring-1", "ring-primary");
+					btn.classList.remove("bg-card");
+					selectedSlotStart = btn.getAttribute("data-slot-start") || "";
+					updateSelectedSlotUi(btn);
+				});
+			});
+		}
+
+		bindSlotButtons();
+
+		async function loadSlotsForDate(startDateYmd) {
+			if (!slotGrid) return;
+			currentStartDate = startDateYmd;
+			if (datePicker && datePicker instanceof HTMLInputElement) {
+				datePicker.value = startDateYmd;
+			}
+			if (slotWindowStatus) {
+				slotWindowStatus.textContent = `Checking availability from ${startDateYmd}...`;
+			}
+			slotGrid.classList.add("opacity-60", "pointer-events-none");
+
+			try {
+				const res = await fetch(
+					`/api/calendar/freebusy?startDate=${encodeURIComponent(startDateYmd)}&limit=9`,
+				);
+				const data = await res.json();
+				const slots = Array.isArray(data.slots) ? data.slots : [];
+
+				if (slots.length === 0) {
+					slotGrid.innerHTML =
+						'<div class="col-span-full p-4 rounded-xl border border-border bg-card text-xs text-muted-foreground text-center">No open windows found in that week. Try clicking <strong>Later &rarr;</strong> or picking another date.</div>';
+				} else {
+					const firstAvailableDate = (slots[0].startAt || "").slice(0, 10);
+					if (firstAvailableDate) {
+						currentStartDate = firstAvailableDate;
+						if (datePicker && datePicker instanceof HTMLInputElement) {
+							datePicker.value = firstAvailableDate;
+						}
+					}
+					selectedSlotStart = slots[0].startAt || "";
+					slotGrid.innerHTML = slots
+						.map(
+							(slot, idx) => `
+							<button
+								type="button"
+								data-slot-id="${slot.id}"
+								data-slot-start="${slot.startAt}"
+								class="slot-btn p-3 rounded-xl border text-left transition-all hover:border-primary cursor-pointer flex flex-col gap-1 ${
+									idx === 0
+										? "border-primary bg-primary/5 ring-1 ring-primary"
+										: "border-border bg-card hover:bg-muted/50"
+								}"
+							>
+								<span class="font-semibold text-sm text-foreground">${slot.displayDate}</span>
+								<span class="text-xs text-muted-foreground font-mono">${slot.displayTime}</span>
+							</button>
+						`,
+						)
+						.join("");
+					bindSlotButtons();
+					const firstBtn = slotGrid.querySelector(".slot-btn");
+					if (firstBtn) updateSelectedSlotUi(firstBtn);
+				}
+
+				if (slotWindowStatus) {
+					slotWindowStatus.textContent = `Showing available slots from ${startDateYmd} (Pacific Time)`;
+				}
+			} catch {
+				if (slotWindowStatus) {
+					slotWindowStatus.textContent = "Could not refresh calendar slots. Try again.";
+				}
+			} finally {
+				slotGrid.classList.remove("opacity-60", "pointer-events-none");
+			}
+		}
+
+		jumpButtons.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				jumpButtons.forEach((b) => {
+					b.classList.remove("border-primary", "bg-primary/10", "text-primary", "font-semibold");
+					b.classList.add("border-border", "bg-background", "text-foreground", "font-medium");
+				});
+				btn.classList.add("border-primary", "bg-primary/10", "text-primary", "font-semibold");
+				btn.classList.remove("border-border", "bg-background", "text-foreground", "font-medium");
+
+				const explicitDate = btn.getAttribute("data-jump-date");
+				if (explicitDate) {
+					loadSlotsForDate(explicitDate);
+					return;
+				}
+				const offsetDays = Number(btn.getAttribute("data-jump-offset") || "0");
+				const baseMs = offsetDays === 0 ? minDateObj.getTime() : new Date(`${initialSlotDateYmd || toYmd(minDateObj)}T12:00:00Z`).getTime();
+				const target = new Date(baseMs + offsetDays * 24 * 60 * 60 * 1000);
+				loadSlotsForDate(toYmd(target));
+			});
+		});
+
+		if (datePicker && datePicker instanceof HTMLInputElement) {
+			datePicker.addEventListener("change", () => {
+				if (datePicker.value) {
+					loadSlotsForDate(datePicker.value);
+				}
+			});
+		}
+
+		if (btnPrevWeek) {
+			btnPrevWeek.addEventListener("click", () => {
+				const cur = new Date(`${currentStartDate}T12:00:00Z`);
+				const prev = new Date(
+					Math.max(minDateObj.getTime(), cur.getTime() - 7 * 24 * 60 * 60 * 1000),
+				);
+				loadSlotsForDate(toYmd(prev));
+			});
+		}
+
+		if (btnNextWeek) {
+			btnNextWeek.addEventListener("click", () => {
+				const lastBtn = slotGrid ? slotGrid.querySelector(".slot-btn:last-of-type") : null;
+				const lastStart = lastBtn ? lastBtn.getAttribute("data-slot-start") : "";
+				const baseIso = lastStart ? `${lastStart.slice(0, 10)}T12:00:00Z` : `${currentStartDate}T12:00:00Z`;
+				const cur = new Date(baseIso);
+				const stepMs = lastStart ? 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+				const next = new Date(
+					Math.min(maxDateObj.getTime(), cur.getTime() + stepMs),
+				);
+				loadSlotsForDate(toYmd(next));
+			});
+		}
 
 		// Mode Toggling (Draw vs Type)
 		const btnDraw = document.getElementById("btn-mode-draw");
@@ -532,8 +1058,7 @@ const description =
 		const formError = document.getElementById("form-error");
 		const bookingContainer = document.getElementById("booking-container");
 		const confirmedCard = document.getElementById("booking-confirmed-card");
-		const confirmedLink = document.getElementById("confirmed-studio-link");
-		const btnCopy = document.getElementById("btn-copy-link");
+		const confirmedCalLink = document.getElementById("confirmed-calendar-link");
 
 		if (btnConfirm) {
 			btnConfirm.addEventListener("click", async () => {
@@ -544,6 +1069,10 @@ const description =
 				const email = emailInput ? emailInput.value.trim() : "";
 				const topicsInput = document.getElementById("guest-topics");
 				const topics = topicsInput ? topicsInput.value.trim() : "";
+				const urlInput = document.getElementById("guest-url");
+				const socialUrl = urlInput ? urlInput.value.trim() : "";
+				const projectInput = document.getElementById("guest-project");
+				const company = projectInput ? projectInput.value.trim() : "";
 
 				const chkRecording = document.getElementById("consent-recording");
 				const chkCommercial = document.getElementById("consent-commercial");
@@ -570,39 +1099,174 @@ const description =
 					return;
 				}
 
-				if (signatureMode === "draw" && !hasDrawn) {
-					showError("Please provide your freehand signature on the canvas pad.");
-					return;
-				}
-				if (signatureMode === "type") {
-					const typedVal = typedInput ? typedInput.value.trim() : "";
-					if (!typedVal) {
-						showError("Please type your name to sign the release.");
-						return;
+				let signatureData = name;
+				if (!alreadySigned) {
+					if (signatureMode === "draw") {
+						if (!hasDrawn) {
+							showError("Please provide your freehand signature on the canvas pad.");
+							return;
+						}
+						if (canvas && canvas instanceof HTMLCanvasElement) {
+							signatureData = canvas.toDataURL("image/png");
+						}
+					} else {
+						const typedVal = typedInput ? typedInput.value.trim() : "";
+						if (!typedVal) {
+							showError("Please type your name to sign the release.");
+							return;
+						}
+						signatureData = typedVal;
 					}
 				}
 
-				// Execute confirmation
 				btnConfirm.setAttribute("disabled", "true");
-				btnConfirm.textContent = "Reserving Studio & Generating Pass...";
+				btnConfirm.textContent = "Saving E-SIGN Release & Booking...";
 
 				try {
-					// Simulate Studio token generation & API dispatch
-					await new Promise((r) => setTimeout(r, 600));
+					const wantsPreMeeting = Boolean(chkPreMeeting && chkPreMeeting.checked);
+					const res = await fetch("/api/booking", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({
+							bookingId: initialBookingId || undefined,
+							portalToken: initialPortalToken || undefined,
+							preMeetingForBookingId: initialPreMeetingFor || undefined,
+							guestName: name,
+							guestEmail: email,
+							company,
+							socialUrl,
+							track: selectedTrack,
+							slotStartAt: selectedSlotStart,
+							requestPreMeeting: wantsPreMeeting,
+							preMeetingSlotStartAt: wantsPreMeeting ? selectedPreMeetingSlotStart : undefined,
+							topics,
+							...(alreadySigned ? {} : { signatureMode, signatureData }),
+							consentRecording: chkRecording ? chkRecording.checked : true,
+							consentCommercial: chkCommercial ? chkCommercial.checked : true,
+							consentLikeness: chkLikeness ? chkLikeness.checked : true,
+						}),
+					});
 
-					const roomId = "srt_codingcatdev_" + (selectedSlotId ? selectedSlotId.replace(/-/g, '_') + '_' : '') + Math.random().toString(36).substring(2, 8);
-					const studioUrl = "https://flipfeeds.com/studio?room=" + roomId + "&at=" + encodeURIComponent(selectedSlotStart);
+					const data = await res.json();
+					if (res.ok && data.success) {
+						if (stickySlotBar) stickySlotBar.classList.add("hidden");
+						const confirmedHeading = document.getElementById("confirmed-heading");
+						const confirmedSummary = document.getElementById("confirmed-summary");
+						const confirmedSlotDisplay = document.getElementById("confirmed-slot-display");
+						const confirmedBadge = document.getElementById("confirmed-calendar-badge");
+						const confirmedNote = document.getElementById("confirmed-calendar-note");
+						const confirmedPortalLink = document.getElementById("confirmed-portal-link");
 
-					if (confirmedLink) confirmedLink.textContent = studioUrl;
-					if (bookingContainer) bookingContainer.classList.add("hidden");
-					if (confirmedCard) confirmedCard.classList.remove("hidden");
+						if (confirmedSlotDisplay && selectedSlotStart) {
+							try {
+								confirmedSlotDisplay.textContent = `Scheduled Window: ${new Date(selectedSlotStart).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" })}`;
+							} catch {
+								confirmedSlotDisplay.textContent = `Scheduled Window: ${selectedSlotStart}`;
+							}
+						}
 
-					window.scrollTo({ top: 0, behavior: "smooth" });
-				} catch (err) {
+						if (data.calendarInviteSent) {
+							if (confirmedHeading) {
+								confirmedHeading.textContent = "Google Calendar Invite Sent & E-SIGN Release Recorded!";
+							}
+							if (confirmedBadge) {
+								confirmedBadge.textContent = "✓ Confirmed Google Calendar Invite Sent";
+							}
+							if (confirmedNote) {
+								confirmedNote.textContent = `A confirmed Google Calendar invitation has been sent to ${email} and placed on Alex Patterson's studio calendar.`;
+							}
+						} else if (data.calendarEventStatus === "tentative") {
+							if (confirmedHeading) {
+								confirmedHeading.textContent = "Editorial Hold Created & E-SIGN Release Recorded!";
+							}
+							if (confirmedBadge) {
+								confirmedBadge.textContent = "✓ Tentative Studio Calendar Hold Created";
+							}
+							if (confirmedNote) {
+								confirmedNote.textContent = "Your requested time is held on Alex Patterson's studio calendar pending editorial review. Use the button above to add a hold to your own Google Calendar.";
+							}
+						}
+
+						if (confirmedSummary && data.message) {
+							confirmedSummary.textContent = data.message;
+						}
+
+						const calHref = data.calendarEventUrl || data.addToCalendarUrl || data.appointmentScheduleUrl;
+						if (confirmedCalLink && calHref) {
+							confirmedCalLink.setAttribute("href", calHref);
+						}
+
+						if (data.portalUrl && confirmedPortalLink) {
+							confirmedPortalLink.setAttribute("href", `${data.portalUrl}#vault`);
+							confirmedPortalLink.classList.remove("hidden");
+						}
+
+						if (bookingContainer) bookingContainer.classList.add("hidden");
+						if (confirmedCard) {
+							confirmedCard.classList.remove("hidden");
+							confirmedCard.classList.add("flex");
+						}
+						window.scrollTo({ top: 0, behavior: "smooth" });
+					} else {
+						showError(data.message || "Failed to save booking session. Please try again.");
+						btnConfirm.removeAttribute("disabled");
+						btnConfirm.textContent = alreadySigned ? "Confirm New Date & Time" : "Confirm Session & Sign Release";
+						if (btnStickyConfirm) {
+							btnStickyConfirm.removeAttribute("disabled");
+							btnStickyConfirm.textContent = alreadySigned ? "Confirm New Time →" : "Continue & Confirm →";
+						}
+						if (btnQuickRescheduleTop) {
+							btnQuickRescheduleTop.removeAttribute("disabled");
+							btnQuickRescheduleTop.textContent = "Confirm New Date & Time →";
+						}
+					}
+				} catch {
 					showError("Failed to reserve booking session. Please try again.");
 					btnConfirm.removeAttribute("disabled");
-					btnConfirm.textContent = "Confirm Session & Sign Release";
+					btnConfirm.textContent = alreadySigned ? "Confirm New Date & Time" : "Confirm Session & Sign Release";
+					if (btnStickyConfirm) {
+						btnStickyConfirm.removeAttribute("disabled");
+						btnStickyConfirm.textContent = alreadySigned ? "Confirm New Time →" : "Continue & Confirm →";
+					}
+					if (btnQuickRescheduleTop) {
+						btnQuickRescheduleTop.removeAttribute("disabled");
+						btnQuickRescheduleTop.textContent = "Confirm New Date & Time →";
+					}
 				}
+			});
+		}
+
+		function triggerQuickOrScrollSubmit(sourceBtn) {
+			if (!btnConfirm) return;
+			const name = guestNameInput ? guestNameInput.value.trim() : "";
+			const emailInput = document.getElementById("guest-email");
+			const email = emailInput ? emailInput.value.trim() : "";
+			const topicsInput = document.getElementById("guest-topics");
+			const topics = topicsInput ? topicsInput.value.trim() : "";
+
+			if (alreadySigned && name && email && email.includes("@") && topics) {
+				if (sourceBtn) {
+					sourceBtn.setAttribute("disabled", "true");
+					sourceBtn.textContent = "Updating Calendar...";
+				}
+				btnConfirm.click();
+			} else {
+				btnConfirm.scrollIntoView({ behavior: "smooth", block: "center" });
+				if (!alreadySigned) {
+					const sigBox = document.getElementById("canvas-container");
+					if (sigBox) sigBox.scrollIntoView({ behavior: "smooth", block: "center" });
+				}
+			}
+		}
+
+		if (btnStickyConfirm) {
+			btnStickyConfirm.addEventListener("click", () => {
+				triggerQuickOrScrollSubmit(btnStickyConfirm);
+			});
+		}
+		if (btnQuickRescheduleTop) {
+			btnQuickRescheduleTop.addEventListener("click", () => {
+				triggerQuickOrScrollSubmit(btnQuickRescheduleTop);
 			});
 		}
 
@@ -611,17 +1275,6 @@ const description =
 			formError.textContent = msg;
 			formError.classList.remove("hidden");
 			formError.scrollIntoView({ behavior: "smooth", block: "center" });
-		}
-
-		if (btnCopy && confirmedLink) {
-			btnCopy.addEventListener("click", () => {
-				navigator.clipboard.writeText(confirmedLink.textContent || "").then(() => {
-					btnCopy.textContent = "Copied!";
-					setTimeout(() => {
-						btnCopy.textContent = "Copy";
-					}, 2000);
-				});
-			});
 		}
 	})();
 </script>

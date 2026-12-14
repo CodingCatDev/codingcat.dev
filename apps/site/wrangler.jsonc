@@ -10,7 +10,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": { "enabled": true, "head_sampling_rate": 1 },
   "workers_dev": true,
+  "preview_urls": true,
   "ai": { "binding": "AI" },
+  "send_email": [{ "name": "EMAIL" }],
   // Uncomment after clicking "Enable Analytics Engine" once at:
   // https://dash.cloudflare.com/c46bd0f3b9ed47b8692cca098030edbf/workers/analytics-engine
   // "analytics_engine_datasets": [
@@ -34,10 +36,12 @@
   ],
   "vars": {
     "ENVIRONMENT": "dev",
+    // Decision routing toggle: "clairic" (default) or "gemini-decision-2-eap" (v1beta/decisions via @google/genai, allowlisted GCP project 379125899149 + GEMINI_API_KEY secret)
+    "AJ_DECISION_PROVIDER": "clairic",
     "PUBLIC_SANITY_PROJECT_ID": "hfh83o0w",
     "PUBLIC_SANITY_DATASET": "dev",
     "PUBLIC_SANITY_API_VERSION": "2025-09-30",
-    "PUBLIC_SANITY_STUDIO_URL": "https://codingcat-dev.sanity.studio/dev",
+    "PUBLIC_SANITY_STUDIO_URL": "https://codingcat-dev.sanity.studio",
     "SITE_URL": "https://dev.codingcat.dev",
     "FLIPCORE_API_URL": "https://api.flipfeeds.dev",
     "PUBLIC_FLIPCORE_WEB_URL": "https://flipfeeds.dev"
@@ -57,6 +61,7 @@
         }
       ],
       "ai": { "binding": "AI" },
+      "send_email": [{ "name": "EMAIL" }],
       "d1_databases": [
         {
           "binding": "DB",
@@ -73,10 +78,11 @@
       "observability": { "enabled": true, "head_sampling_rate": 1 },
       "vars": {
         "ENVIRONMENT": "production",
+        "AJ_DECISION_PROVIDER": "clairic",
         "PUBLIC_SANITY_PROJECT_ID": "hfh83o0w",
         "PUBLIC_SANITY_DATASET": "production",
         "PUBLIC_SANITY_API_VERSION": "2025-09-30",
-        "PUBLIC_SANITY_STUDIO_URL": "https://codingcat-dev.sanity.studio/production",
+        "PUBLIC_SANITY_STUDIO_URL": "https://codingcat-prod.sanity.studio",
         "SITE_URL": "https://codingcat.dev",
         "FLIPCORE_API_URL": "https://api.flipfeeds.com",
         "PUBLIC_FLIPCORE_WEB_URL": "https://flipfeeds.com"

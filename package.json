@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "pnpm --filter @codingcatdev/site dev",
     "dev:studio": "pnpm --filter @codingcatdev/sanity dev",
+    "dev:ops": "pnpm --filter @codingcatdev/ops dev",
     "build": "pnpm --filter @codingcatdev/site build",
     "build:studio": "pnpm --filter @codingcatdev/sanity build",
+    "build:ops": "pnpm --filter @codingcatdev/ops build",
     "deploy:studio": "pnpm --filter @codingcatdev/sanity deploy",
     "deploy:blueprints": "sanity blueprints deploy",
     "blueprints:deploy": "sanity blueprints deploy",
@@ -18,7 +20,8 @@
     "typegen": "pnpm --filter @codingcatdev/sanity typegen",
     "build:production": "pnpm --filter @codingcatdev/site build:production",
     "preview": "pnpm --filter @codingcatdev/site preview",
-    "test:e2e": "pnpm --filter @codingcatdev/site test:e2e"
+    "test:e2e": "pnpm --filter @codingcatdev/site test:e2e",
+    "test:ui": "pnpm --filter @codingcatdev/site test:ui"
   },
   "devDependencies": {
     "@portabletext/markdown": "^2.5.0",
@@ -26,7 +29,21 @@
     "@sanity/client": "^8.9.0",
     "@sanity/functions": "^1.8.1",
     "@sanity/image-url": "^2.1.1",
-    "sanity": "^6.9.2"
+    "sanity": "^6.20.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@sanity/runtime-cli": "17.16.0",
+      "@codemirror/state": "6.7.6",
+      "@codemirror/view": "6.43.15",
+      "@codemirror/language": "6.13.1",
+      "@codemirror/autocomplete": "6.20.3",
+      "@codemirror/commands": "6.11.1",
+      "@codemirror/lint": "6.9.7",
+      "@codemirror/search": "6.7.2",
+      "@uiw/react-codemirror": "4.25.12",
+      "@uiw/codemirror-extensions-basic-setup": "4.25.12"
+    }
   },
   "packageManager": "pnpm@10.34.1"
 }

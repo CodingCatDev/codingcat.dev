@@ -1,4 +1,17 @@
 import { absoluteUrl, SITE_NAME } from "./site";
+import { youtubeId } from "./youtube";
+
+function cleanDescription(
+	desc?: string | null,
+	fallback?: string | null,
+): string | undefined {
+	const trimmed = desc?.trim();
+	if (trimmed && trimmed.toLowerCase() !== "fix me") {
+		return trimmed;
+	}
+	const fb = fallback?.trim();
+	return fb && fb.toLowerCase() !== "fix me" ? fb : undefined;
+}
 
 /**
  * JSON-LD builders, ported from the Next app's lib/structured-data.ts.
@@ -49,6 +62,14 @@ export function websiteSchema(origin: string): Node {
 		name: SITE_NAME,
 		url: origin,
 		publisher: { "@id": orgId(origin) },
+		potentialAction: {
+			"@type": "SearchAction",
+			target: {
+				"@type": "EntryPoint",
+				urlTemplate: `${origin}/search?q={search_term_string}`,
+			},
+			"query-input": "required name=search_term_string",
+		},
 	};
 }
 
@@ -97,7 +118,7 @@ export function articleSchema(
 		"@type": content.articleType ?? "TechArticle",
 		"@id": `${url}#article`,
 		headline: content.title ?? undefined,
-		description: content.excerpt ?? undefined,
+		description: cleanDescription(content.excerpt, content.title),
 		...(content.imageUrl ? { image: content.imageUrl } : {}),
 		...(content.date ? { datePublished: content.date } : {}),
 		...(content._updatedAt ? { dateModified: content._updatedAt } : {}),
@@ -176,6 +197,7 @@ export function videoObjectSchema(
 		thumbnailUrl?: string;
 		youtubeUrl?: string | null;
 		durationSeconds?: number | null;
+		transcript?: string | null;
 	},
 	path: string,
 ): Node | null {
@@ -203,18 +225,27 @@ export function videoObjectSchema(
 		durationIso = d;
 	}
 
+	const ytId = youtubeId(video.youtubeUrl);
+	const resolvedThumb =
+		video.thumbnailUrl ||
+		(ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : undefined);
+	const embedUrl = ytId
+		? `https://www.youtube.com/embed/${ytId}?rel=0`
+		: video.youtubeUrl
+				.replace("watch?v=", "embed/")
+				.replace("youtu.be/", "www.youtube.com/embed/");
+
 	return {
 		"@type": "VideoObject",
 		"@id": `${url}#video`,
 		name: video.title ?? undefined,
-		description: video.description ?? undefined,
-		...(video.thumbnailUrl ? { thumbnailUrl: [video.thumbnailUrl] } : {}),
+		description: cleanDescription(video.description, video.title),
+		...(resolvedThumb ? { thumbnailUrl: [resolvedThumb] } : {}),
 		...(video.uploadDate ? { uploadDate: video.uploadDate } : {}),
 		...(durationIso ? { duration: durationIso } : {}),
+		...(video.transcript ? { transcript: video.transcript } : {}),
 		contentUrl: video.youtubeUrl,
-		embedUrl: video.youtubeUrl
-			.replace("watch?v=", "embed/")
-			.replace("youtu.be/", "www.youtube.com/embed/"),
+		embedUrl,
 	};
 }
 
@@ -310,6 +341,7 @@ interface PodcastEpisodeInput {
 	season?: number | null;
 	episode?: number | null;
 	audioUrl?: string | null;
+	transcript?: string | null;
 }
 
 export function podcastEpisodeSchema(
@@ -323,7 +355,7 @@ export function podcastEpisodeSchema(
 		"@id": `${url}#episode`,
 		url,
 		name: content.title ?? undefined,
-		description: content.excerpt ?? undefined,
+		description: cleanDescription(content.excerpt, content.title),
 		...(content.date ? { datePublished: content.date } : {}),
 		...(content.imageUrl ? { image: content.imageUrl } : {}),
 		...(content.season ? { seasonNumber: content.season } : {}),
@@ -336,6 +368,7 @@ export function podcastEpisodeSchema(
 					},
 				}
 			: {}),
+		...(content.transcript ? { transcript: content.transcript } : {}),
 		partOfSeries: {
 			"@type": "PodcastSeries",
 			name: "CodingCat.dev Podcast",
