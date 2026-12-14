@@ -199,10 +199,37 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 			class="flex min-h-5 max-w-4xl flex-wrap items-center justify-between gap-2 font-mono text-xs font-bold text-[#2A1155]/70 dark:text-slate-400"
 		>
 			<span id="search-count-text"></span>
-			<div class="flex items-center gap-2">
+			<div class="flex flex-wrap items-center gap-2">
+				<div
+					id="search-decision-toggle"
+					role="group"
+					aria-label="Decision model"
+					class="inline-flex items-center rounded-full border border-[#2A1155]/30 bg-white p-0.5 dark:border-white/25 dark:bg-[#131B2E]"
+				>
+					<button
+						type="button"
+						class="search-decision-pill cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[10px] font-extrabold transition-colors bg-[#7C3AED] text-white"
+						data-decision-provider="clairic"
+						aria-pressed="true"
+					>
+						Clairic
+					</button>
+					<button
+						type="button"
+						class="search-decision-pill cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[10px] font-extrabold transition-colors text-[#2A1155] dark:text-slate-300"
+						data-decision-provider="gemini-decision-2-eap"
+						aria-pressed="false"
+					>
+						Decision 2
+					</button>
+				</div>
 				<span
 					id="search-clairic-pill"
 					class="hidden rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#7C3AED] dark:bg-purple-950/80 dark:text-purple-200"
+				></span>
+				<span
+					id="search-latency-compare"
+					class="hidden rounded-full border border-emerald-600/30 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
 				></span>
 				<span id="search-powered-by" class="text-[11px]">
 					Sanity Semantic Search · Clairic
@@ -345,11 +372,18 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 		semantic: boolean;
 		extraction?: {
 			model: string;
-			source: "clairic" | "fastpath";
+			source:
+				| "clairic"
+				| "gemini-decision-2-eap"
+				| "gemini-decision-1"
+				| "gemini-decisions"
+				| "fastpath";
 			intent: string;
 			contentType?: string;
-			searchQuery: string;
+			searchQuery: string | null;
 			latencyMs: number;
+			clairicError?: string;
+			geminiDecisionError?: string;
 		};
 	}
 
@@ -358,7 +392,83 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 	const statusCount = document.getElementById("search-count-text");
 	const askAgentBtn = document.getElementById("search-mode-ai-btn");
 	const askAgentQuerySpan = document.getElementById("search-ask-agent-query");
+	const STORAGE_DECISION_PROVIDER_KEY = "cc_aj_decision_provider";
+	type DecisionProviderChoice = "clairic" | "gemini-decision-2-eap";
 	const clairicPill = document.getElementById("search-clairic-pill");
+	const searchPoweredBy = document.getElementById("search-powered-by");
+	const searchLatencyCompare = document.getElementById("search-latency-compare");
+	const searchDecisionPills = document.querySelectorAll<HTMLButtonElement>("#search-decision-toggle .search-decision-pill");
+	const searchProviderLatencies: Partial<Record<DecisionProviderChoice, number>> = {};
+
+	function normalizeDecisionChoice(raw: string | null | undefined): DecisionProviderChoice {
+		return raw === "gemini-decision-2-eap" ? "gemini-decision-2-eap" : "clairic";
+	}
+
+	function loadDecisionChoice(): DecisionProviderChoice {
+		try {
+			return normalizeDecisionChoice(localStorage.getItem(STORAGE_DECISION_PROVIDER_KEY));
+		} catch {
+			return "clairic";
+		}
+	}
+
+	let activeDecisionProvider: DecisionProviderChoice = loadDecisionChoice();
+
+	function formatSearchProviderLabel(source: string): string {
+		if (source === "gemini-decision-2-eap") return "Decision 2 EAP";
+		if (source === "gemini-decision-1") return "Decision 1";
+		if (source === "fastpath") return "Fastpath";
+		return "Clairic";
+	}
+
+	function syncSearchDecisionToggleUI(choice: DecisionProviderChoice) {
+		activeDecisionProvider = choice;
+		searchDecisionPills.forEach((btn) => {
+			const isSelected = btn.getAttribute("data-decision-provider") === choice;
+			btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+			btn.classList.toggle("bg-[#7C3AED]", isSelected);
+			btn.classList.toggle("text-white", isSelected);
+			btn.classList.toggle("text-[#2A1155]", !isSelected);
+			btn.classList.toggle("dark:text-slate-300", !isSelected);
+		});
+		if (searchPoweredBy) {
+			searchPoweredBy.textContent =
+				choice === "gemini-decision-2-eap"
+					? "Sanity Semantic Search · Gemini Decision 2 EAP"
+					: "Sanity Semantic Search · Clairic";
+		}
+	}
+
+	syncSearchDecisionToggleUI(activeDecisionProvider);
+
+	searchDecisionPills.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const next = normalizeDecisionChoice(btn.getAttribute("data-decision-provider"));
+			syncSearchDecisionToggleUI(next);
+			try {
+				localStorage.setItem(STORAGE_DECISION_PROVIDER_KEY, next);
+			} catch {}
+			window.dispatchEvent(
+				new CustomEvent("aj-decision-provider-change", {
+					detail: { provider: next },
+				}),
+			);
+			if (currentQuery.trim().length >= 2) {
+				performSearch(currentQuery, selectedType);
+			}
+		});
+	});
+
+	window.addEventListener("aj-decision-provider-change", (e: Event) => {
+		const detail = (e as CustomEvent<{ provider?: string }>).detail;
+		syncSearchDecisionToggleUI(normalizeDecisionChoice(detail?.provider));
+	});
+
+	window.addEventListener("storage", (e: StorageEvent) => {
+		if (e.key === STORAGE_DECISION_PROVIDER_KEY) {
+			syncSearchDecisionToggleUI(normalizeDecisionChoice(e.newValue));
+		}
+	});
 
 	const stateReady = document.getElementById("state-ready");
 	const stateLoading = document.getElementById("state-loading");
@@ -522,9 +632,13 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 		showState("loading");
 
 		try {
-			const endpoint = `/api/search?q=${encodeURIComponent(trimmed)}&type=${encodeURIComponent(type)}`;
+			const requestedProvider = activeDecisionProvider;
+			const endpoint = `/api/search?q=${encodeURIComponent(trimmed)}&type=${encodeURIComponent(type)}&decisionProvider=${encodeURIComponent(requestedProvider)}`;
 			const res = await fetch(endpoint, {
 				signal: currentAbortController.signal,
+				headers: {
+					"X-AJ-Decision-Provider": requestedProvider,
+				},
 			});
 
 			if (!res.ok) {
@@ -535,11 +649,23 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 			const hits = data.hits || [];
 
 			if (clairicPill && data.extraction) {
-				const detailText = `${data.extraction.source}: ${data.extraction.intent} (${data.extraction.latencyMs}ms)`;
-				clairicPill.title = detailText;
+				const fallbackMsg = data.extraction.geminiDecisionError || data.extraction.clairicError || "";
+				const providerLabel = formatSearchProviderLabel(data.extraction.source);
+				const fallbackTag = fallbackMsg ? " · fallback" : "";
+				const detailText = `${providerLabel} · ${data.extraction.latencyMs}ms · ${data.extraction.intent}${fallbackTag}`;
+				clairicPill.title = fallbackMsg ? `${data.extraction.model}: ${fallbackMsg}` : `${data.extraction.model} (${data.extraction.latencyMs}ms)`;
 				clairicPill.setAttribute("aria-label", detailText);
-				clairicPill.innerHTML = `<span aria-hidden="true">⚡</span><span class="hidden sm:inline"> ${detailText}</span>`;
+				clairicPill.innerHTML = `<span aria-hidden="true">⚡</span><span> ${detailText}</span>`;
 				clairicPill.classList.remove("hidden");
+				searchProviderLatencies[requestedProvider] = data.extraction.latencyMs;
+				if (
+					searchLatencyCompare &&
+					typeof searchProviderLatencies.clairic === "number" &&
+					typeof searchProviderLatencies["gemini-decision-2-eap"] === "number"
+				) {
+					searchLatencyCompare.textContent = `Clairic ${searchProviderLatencies.clairic}ms vs D2 ${searchProviderLatencies["gemini-decision-2-eap"]}ms`;
+					searchLatencyCompare.classList.remove("hidden");
+				}
 			}
 
 			if (hits.length === 0) {

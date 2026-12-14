@@ -197,7 +197,7 @@
 				<div id="modal-recently-viewed-list" class="flex flex-col gap-0.5"></div>
 			</div>
 
-			<!-- SEARCH SUGGESTIONS -->
+			<!-- Quick Topic Suggestions -->
 			<div class="flex flex-col gap-1">
 				<div class="px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
 					SEARCH SUGGESTIONS
@@ -205,15 +205,16 @@
 				<div class="flex flex-col gap-0.5">
 					{
 						[
-							{ label: "Latest podcast episodes", query: "latest podcast" },
-							{ label: "Sanity Content Lake & Studio", query: "Sanity" },
-							{ label: "Cloudflare Workers & AI", query: "Cloudflare" },
-							{ label: "Astro & Modern Web", query: "Astro" },
+							{ tag: "Sanity", label: "Sanity CMS & GROQ" },
+							{ tag: "Firebase", label: "Firebase & Firestore" },
+							{ tag: "Astro", label: "Astro & Cloudflare Workers" },
+							{ tag: "Svelte", label: "Svelte & SvelteKit" },
+							{ tag: "MCP", label: "Model Context Protocol (MCP)" },
 						].map((item) => (
 							<button
 								type="button"
 								class="modal-tag-suggestion flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-foreground/90 hover:bg-accent hover:text-foreground transition-colors cursor-pointer"
-								data-tag={item.query}
+								data-tag={item.tag}
 							>
 								<svg
 									class="size-3.5 shrink-0 text-muted-foreground"
@@ -250,12 +251,38 @@
 		></ul>
 	</div>
 
-	<!-- Footer with Keyboard Hints -->
-	<div class="flex items-center justify-between gap-2 border-t border-border px-4 py-2 text-[11px] text-muted-foreground bg-muted/20">
-		<div class="flex items-center gap-3">
-			<span><kbd class="font-mono bg-muted text-foreground px-1 py-0.5 rounded border border-border">↑</kbd> <kbd class="font-mono bg-muted text-foreground px-1 py-0.5 rounded border border-border">↓</kbd> navigate</span>
-			<span><kbd class="font-mono bg-muted text-foreground px-1 py-0.5 rounded border border-border">↵</kbd> select</span>
-			<span><kbd class="font-mono bg-muted text-foreground px-1 py-0.5 rounded border border-border">esc</kbd> close</span>
+	<!-- Footer with Decision Model Toggle & Keyboard Hints -->
+	<div class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-[11px] text-muted-foreground bg-muted/20">
+		<div class="flex items-center gap-2.5">
+			<div
+				id="modal-decision-toggle"
+				role="group"
+				aria-label="Decision model"
+				class="inline-flex items-center rounded-full border border-border bg-background/80 p-0.5 shrink-0"
+			>
+				<button
+					type="button"
+					class="modal-decision-pill rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer bg-primary text-primary-foreground"
+					data-decision-provider="clairic"
+					aria-pressed="true"
+				>
+					Clairic
+				</button>
+				<button
+					type="button"
+					class="modal-decision-pill rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
+					data-decision-provider="gemini-decision-2-eap"
+					aria-pressed="false"
+				>
+					Decision 2
+				</button>
+			</div>
+			<span id="modal-latency-compare" class="hidden font-mono text-[10px] font-semibold text-primary"></span>
+			<div class="hidden sm:flex items-center gap-3">
+				<span><kbd class="font-mono bg-muted text-foreground px-1 py-0.5 rounded border border-border">↑</kbd> <kbd class="font-mono bg-muted text-foreground px-1 py-0.5 rounded border border-border">↓</kbd> navigate</span>
+				<span><kbd class="font-mono bg-muted text-foreground px-1 py-0.5 rounded border border-border">↵</kbd> select</span>
+				<span><kbd class="font-mono bg-muted text-foreground px-1 py-0.5 rounded border border-border">esc</kbd> close</span>
+			</div>
 		</div>
 		<span id="modal-results-count" class="font-mono text-[11px]"></span>
 	</div>
@@ -282,9 +309,16 @@
 		intent: string;
 		contentType: string;
 		searchQuery: string | null;
-		source: "clairic" | "fastpath";
+		source:
+			| "clairic"
+			| "gemini-decision-2-eap"
+			| "gemini-decision-1"
+			| "gemini-decisions"
+			| "fastpath";
 		confidence: number;
 		latencyMs: number;
+		clairicError?: string;
+		geminiDecisionError?: string;
 	}
 
 	interface ApiResponse {
@@ -310,6 +344,8 @@
 
 	const STORAGE_RECENT_ASKS_KEY = "cc_aj_recent_asks";
 	const STORAGE_RECENT_VIEWED_KEY = "cc_recently_viewed";
+	const STORAGE_DECISION_PROVIDER_KEY = "cc_aj_decision_provider";
+	type DecisionProviderChoice = "clairic" | "gemini-decision-2-eap";
 
 	const modal = document.getElementById("search-modal") as HTMLDialogElement | null;
 	const form = document.getElementById("search-modal-form") as HTMLFormElement | null;
@@ -321,6 +357,44 @@
 	const askAgentQuerySpan = document.getElementById("modal-ask-agent-query");
 	const filterBar = document.getElementById("modal-filter-bar");
 	const clairicBadge = document.getElementById("modal-clairic-badge");
+	const modalLatencyCompare = document.getElementById("modal-latency-compare");
+	const modalDecisionPills = document.querySelectorAll<HTMLButtonElement>("#modal-decision-toggle .modal-decision-pill");
+	const modalProviderLatencies: Partial<Record<DecisionProviderChoice, number>> = {};
+
+	function normalizeDecisionChoice(raw: string | null | undefined): DecisionProviderChoice {
+		return raw === "gemini-decision-2-eap" ? "gemini-decision-2-eap" : "clairic";
+	}
+
+	function loadDecisionChoice(): DecisionProviderChoice {
+		try {
+			return normalizeDecisionChoice(localStorage.getItem(STORAGE_DECISION_PROVIDER_KEY));
+		} catch {
+			return "clairic";
+		}
+	}
+
+	let activeDecisionProvider: DecisionProviderChoice = loadDecisionChoice();
+
+	function formatModalProviderLabel(source: string): string {
+		if (source === "gemini-decision-2-eap") return "Decision 2 EAP";
+		if (source === "gemini-decision-1") return "Decision 1";
+		if (source === "fastpath") return "Fastpath";
+		return "Clairic";
+	}
+
+	function syncModalDecisionToggleUI(choice: DecisionProviderChoice) {
+		activeDecisionProvider = choice;
+		modalDecisionPills.forEach((btn) => {
+			const isSelected = btn.getAttribute("data-decision-provider") === choice;
+			btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+			btn.classList.toggle("bg-primary", isSelected);
+			btn.classList.toggle("text-primary-foreground", isSelected);
+			btn.classList.toggle("text-muted-foreground", !isSelected);
+			btn.classList.toggle("hover:text-foreground", !isSelected);
+		});
+	}
+
+	syncModalDecisionToggleUI(activeDecisionProvider);
 	const initialView = document.getElementById("modal-state-initial");
 	const emptyView = document.getElementById("modal-state-empty");
 	const emptyMsg = document.getElementById("modal-empty-msg");
@@ -639,69 +713,90 @@
 			const badge = getBadgeClasses(hit.type);
 			const li = document.createElement("li");
 			li.setAttribute("role", "option");
-			li.id = `search-item-${idx}`;
+
 			const isExternal = hit.href.startsWith("http");
+			const a = document.createElement("a");
+			a.href = hit.href;
+			if (isExternal) {
+				a.target = "_blank";
+				a.rel = "noopener noreferrer";
+			}
+			a.className =
+				"search-result-item flex items-center justify-between gap-3 rounded-lg px-3 py-2 border border-transparent hover:bg-accent transition-colors no-underline group";
+			a.dataset.navIndex = String(idx + 1);
 
 			const thumbHtml = hit.thumbnailUrl
 				? `
-				<div class="relative shrink-0 w-16 aspect-video rounded overflow-hidden border border-border bg-black">
-					<img src="${escapeHtml(hit.thumbnailUrl)}" alt="" loading="lazy" class="h-full w-full object-cover" />
-					${hit.duration ? `<span class="absolute bottom-0.5 right-0.5 rounded bg-black/80 px-1 text-[9px] font-mono text-white">${escapeHtml(hit.duration)}</span>` : ""}
-				</div>
-			`
+					<div class="relative shrink-0 w-16 aspect-video rounded-md overflow-hidden border border-border bg-black">
+						<img src="${escapeHtml(hit.thumbnailUrl)}" alt="" loading="lazy" class="h-full w-full object-cover" />
+						${hit.duration ? `<span class="absolute bottom-0.5 right-0.5 rounded bg-black/80 px-1 text-[8px] font-mono text-white">${escapeHtml(hit.duration)}</span>` : ""}
+					</div>
+				`
 				: "";
 
-			li.innerHTML = `
-				<a
-					href="${hit.href}"
-					${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""}
-					data-index="${idx + 1}"
-					class="search-result-item flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-accent transition-colors focus:bg-accent focus:outline-none cursor-pointer border border-transparent"
-				>
+			const ytBadgeHtml = hit.youtubeUrl
+				? `<span class="shrink-0 rounded-full border border-red-500/20 bg-red-500/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-red-600 dark:text-red-400">▶ YT</span>`
+				: "";
+
+			a.innerHTML = `
+				<div class="flex items-center gap-2.5 min-w-0 flex-1">
 					${thumbHtml}
-					<div class="flex min-w-0 flex-1 flex-col gap-1">
-						<div class="flex items-center justify-between gap-2">
-							<span class="font-medium text-sm line-clamp-1 text-foreground">${escapeHtml(hit.title)}</span>
-							<div class="flex shrink-0 items-center gap-1.5">
-								${hit.youtubeUrl && hit.type !== "youtube" ? `<span class="inline-flex items-center rounded-full border border-red-500/20 bg-red-500/10 px-1.5 py-0.5 text-[9px] font-mono font-semibold text-red-600 dark:text-red-400">▶ YT</span>` : ""}
-								<span class="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badge.badgeClass}">
-									${badge.label}
-								</span>
-							</div>
+					<div class="min-w-0 flex-1">
+						<div class="flex items-center gap-1.5 min-w-0">
+							<span class="shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider ${badge.badgeClass}">
+								${escapeHtml(badge.label)}
+							</span>
+							${ytBadgeHtml}
+							<span class="truncate text-sm font-medium text-foreground group-hover:text-primary">
+								${escapeHtml(hit.title)}
+							</span>
 						</div>
-						${hit.excerpt ? `<p class="text-xs text-muted-foreground line-clamp-1">${escapeHtml(hit.excerpt)}</p>` : ""}
+						${hit.excerpt ? `<p class="text-xs text-muted-foreground truncate mt-0.5 pl-0.5">${escapeHtml(hit.excerpt)}</p>` : ""}
 					</div>
-				</a>
+				</div>
+				<span class="shrink-0 font-mono text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+					↵
+				</span>
 			`;
 
+			a.addEventListener("mouseenter", () => highlightActive(idx + 1));
+			a.addEventListener("click", (e) => {
+				if (isExternal) {
+					closeModal();
+					return;
+				}
+				const win = window as unknown as {
+					navigateWithDrawer?: (url: string) => Promise<boolean>;
+				};
+				if (win.navigateWithDrawer) {
+					e.preventDefault();
+					closeModal();
+					win.navigateWithDrawer(hit.href);
+				} else {
+					closeModal();
+				}
+			});
+
+			li.appendChild(a);
 			resultsList.appendChild(li);
 		});
 
-		resultsList.classList.remove("hidden");
-		resultsList.classList.add("flex");
 		initialView?.classList.add("hidden");
 		emptyView?.classList.add("hidden");
-		emptyView?.classList.remove("flex");
-		highlightActive(0);
+		resultsList.classList.remove("hidden");
+		resultsList.classList.add("flex");
+		highlightActive(1);
 	}
 
-	async function performSearch(q: string, type: string) {
-		const trimmed = q.trim();
-		if (askAgentQuerySpan) {
-			askAgentQuerySpan.textContent = trimmed ? `: "${trimmed}"` : "";
-		}
-
+	async function performSearch(query: string, type: string) {
+		const trimmed = query.trim();
 		if (!trimmed || trimmed.length < 2) {
-			resultsList?.classList.add("hidden");
-			resultsList?.classList.remove("flex");
-			emptyView?.classList.add("hidden");
-			emptyView?.classList.remove("flex");
 			filterBar?.classList.add("hidden");
 			filterBar?.classList.remove("flex");
+			resultsList?.classList.add("hidden");
+			emptyView?.classList.add("hidden");
 			initialView?.classList.remove("hidden");
-			clairicBadge?.classList.add("hidden");
 			if (countView) countView.textContent = "";
-			if (spinner) spinner.classList.add("hidden");
 			currentHits = [];
 			highlightActive(0);
 			return;
@@ -716,10 +811,14 @@
 		if (spinner) spinner.classList.remove("hidden");
 
 		try {
+			const requestedProvider = activeDecisionProvider;
 			const res = await fetch(
-				`/api/search?q=${encodeURIComponent(trimmed)}&type=${encodeURIComponent(type)}`,
+				`/api/search?q=${encodeURIComponent(trimmed)}&type=${encodeURIComponent(type)}&decisionProvider=${encodeURIComponent(requestedProvider)}`,
 				{
 					signal: abortController.signal,
+					headers: {
+						"X-AJ-Decision-Provider": requestedProvider,
+					},
 				},
 			);
 
@@ -731,10 +830,22 @@
 			if (clairicBadge) {
 				if (data.extraction) {
 					clairicBadge.classList.remove("hidden");
-					const detailText = `${data.extraction.source}: ${data.extraction.intent} (${data.extraction.latencyMs}ms)`;
-					clairicBadge.title = detailText;
+					const fallbackMsg = data.extraction.geminiDecisionError || data.extraction.clairicError || "";
+					const providerLabel = formatModalProviderLabel(data.extraction.source);
+					const fallbackTag = fallbackMsg ? " · fallback" : "";
+					const detailText = `${providerLabel} · ${data.extraction.latencyMs}ms · ${data.extraction.intent}${fallbackTag}`;
+					clairicBadge.title = fallbackMsg ? `${data.extraction.model}: ${fallbackMsg}` : `${data.extraction.model} (${data.extraction.latencyMs}ms)`;
 					clairicBadge.setAttribute("aria-label", detailText);
-					clairicBadge.innerHTML = `<span aria-hidden="true">⚡</span><span class="hidden sm:inline"> ${escapeHtml(detailText)}</span>`;
+					clairicBadge.innerHTML = `<span aria-hidden="true">⚡</span><span> ${escapeHtml(detailText)}</span>`;
+					modalProviderLatencies[requestedProvider] = data.extraction.latencyMs;
+					if (
+						modalLatencyCompare &&
+						typeof modalProviderLatencies.clairic === "number" &&
+						typeof modalProviderLatencies["gemini-decision-2-eap"] === "number"
+					) {
+						modalLatencyCompare.textContent = `Clairic ${modalProviderLatencies.clairic}ms vs D2 ${modalProviderLatencies["gemini-decision-2-eap"]}ms`;
+						modalLatencyCompare.classList.remove("hidden");
+					}
 				} else {
 					clairicBadge.classList.add("hidden");
 				}
@@ -779,6 +890,35 @@
 	}
 
 	input?.addEventListener("input", handleInput);
+
+	modalDecisionPills.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const next = normalizeDecisionChoice(btn.getAttribute("data-decision-provider"));
+			syncModalDecisionToggleUI(next);
+			try {
+				localStorage.setItem(STORAGE_DECISION_PROVIDER_KEY, next);
+			} catch {}
+			window.dispatchEvent(
+				new CustomEvent("aj-decision-provider-change", {
+					detail: { provider: next },
+				}),
+			);
+			if (input && input.value.trim().length >= 2) {
+				performSearch(input.value, currentType);
+			}
+		});
+	});
+
+	window.addEventListener("aj-decision-provider-change", (e: Event) => {
+		const detail = (e as CustomEvent<{ provider?: string }>).detail;
+		syncModalDecisionToggleUI(normalizeDecisionChoice(detail?.provider));
+	});
+
+	window.addEventListener("storage", (e: StorageEvent) => {
+		if (e.key === STORAGE_DECISION_PROVIDER_KEY) {
+			syncModalDecisionToggleUI(normalizeDecisionChoice(e.newValue));
+		}
+	});
 
 	clearBtn?.addEventListener("click", () => {
 		if (input) {

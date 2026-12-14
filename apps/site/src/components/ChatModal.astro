@@ -63,6 +63,15 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 		</div>
 	</header>
 
+	<!-- Decision Latency & Model Comparison Bar -->
+	<div
+		id="aj-chat-latency-bar"
+		class="hidden items-center justify-between gap-2 border-b border-border/70 bg-muted/30 px-4 py-1.5 font-mono text-[10px] text-muted-foreground shrink-0"
+	>
+		<span id="aj-chat-latency-active" class="truncate text-foreground"></span>
+		<span id="aj-chat-latency-compare" class="hidden shrink-0 font-semibold text-primary"></span>
+	</div>
+
 	<!-- Messages Container -->
 	<div
 		id="ai-chat-messages"
@@ -84,7 +93,7 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 				</div>
 				<div>
 					<div class="font-semibold text-sm text-foreground">Agent AJ</div>
-					<p class="text-[11px] text-muted-foreground">Sanity Content Lake • Cloudflare Clairic</p>
+					<p id="aj-agent-provider-subtitle" class="text-[11px] text-muted-foreground">Sanity Content Lake • Cloudflare Clairic</p>
 				</div>
 			</div>
 			<p class="text-sm text-muted-foreground leading-relaxed">
@@ -141,10 +150,35 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 				toolparamdescription="Natural language question for Agent AJ"
 			></textarea>
 		</div>
-		<div class="flex items-center justify-between px-0.5">
-			<span class="font-mono text-[11px] text-muted-foreground">
-				Enter to send, Shift+Enter for a new line
-			</span>
+		<div class="flex items-center justify-between gap-2 px-0.5">
+			<div class="flex items-center gap-2 min-w-0">
+				<div
+					id="aj-chat-decision-toggle"
+					role="group"
+					aria-label="Decision model"
+					class="inline-flex items-center rounded-full border border-border bg-muted/50 p-0.5 shrink-0"
+				>
+					<button
+						type="button"
+						class="aj-decision-pill rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer bg-primary text-primary-foreground"
+						data-decision-provider="clairic"
+						aria-pressed="true"
+					>
+						Clairic
+					</button>
+					<button
+						type="button"
+						class="aj-decision-pill rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
+						data-decision-provider="gemini-decision-2-eap"
+						aria-pressed="false"
+					>
+						Decision 2
+					</button>
+				</div>
+				<span class="hidden sm:inline truncate font-mono text-[10px] text-muted-foreground">
+					Enter to send, Shift+Enter for newline
+				</span>
+			</div>
 			<button
 				type="submit"
 				id="ai-chat-send-btn"
@@ -591,6 +625,111 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 
 	closeBtn?.addEventListener("click", () => setDrawerOpen(false));
 
+	const STORAGE_DECISION_PROVIDER_KEY = "cc_aj_decision_provider";
+	type DecisionProviderChoice = "clairic" | "gemini-decision-2-eap";
+	const providerSubtitle = document.getElementById("aj-agent-provider-subtitle");
+	const latencyBar = document.getElementById("aj-chat-latency-bar");
+	const latencyActiveEl = document.getElementById("aj-chat-latency-active");
+	const latencyCompareEl = document.getElementById("aj-chat-latency-compare");
+	const decisionPills = document.querySelectorAll<HTMLButtonElement>("#aj-chat-decision-toggle .aj-decision-pill");
+	const providerLatencies: Partial<Record<DecisionProviderChoice, { ms: number; source: string; model: string; fallback?: string }>> = {};
+
+	function normalizeDecisionChoice(raw: string | null | undefined): DecisionProviderChoice {
+		return raw === "gemini-decision-2-eap" ? "gemini-decision-2-eap" : "clairic";
+	}
+
+	function loadDecisionChoice(): DecisionProviderChoice {
+		try {
+			return normalizeDecisionChoice(localStorage.getItem(STORAGE_DECISION_PROVIDER_KEY));
+		} catch {
+			return "clairic";
+		}
+	}
+
+	let activeDecisionProvider: DecisionProviderChoice = loadDecisionChoice();
+
+	function formatProviderLabel(source: string): string {
+		if (source === "gemini-decision-2-eap") return "Decision 2 EAP";
+		if (source === "gemini-decision-1") return "Decision 1";
+		if (source === "fastpath") return "Fastpath";
+		return "Clairic";
+	}
+
+	function syncDecisionToggleUI(choice: DecisionProviderChoice) {
+		activeDecisionProvider = choice;
+		decisionPills.forEach((btn) => {
+			const isSelected = btn.getAttribute("data-decision-provider") === choice;
+			btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+			btn.classList.toggle("bg-primary", isSelected);
+			btn.classList.toggle("text-primary-foreground", isSelected);
+			btn.classList.toggle("text-muted-foreground", !isSelected);
+			btn.classList.toggle("hover:text-foreground", !isSelected);
+		});
+		if (providerSubtitle) {
+			providerSubtitle.textContent =
+				choice === "gemini-decision-2-eap"
+					? "Sanity Content Lake • Gemini Decision 2 EAP"
+					: "Sanity Content Lake • Cloudflare Clairic";
+		}
+	}
+
+	function setDecisionChoice(choice: DecisionProviderChoice, broadcast = true) {
+		syncDecisionToggleUI(choice);
+		try {
+			localStorage.setItem(STORAGE_DECISION_PROVIDER_KEY, choice);
+		} catch {}
+		if (broadcast) {
+			window.dispatchEvent(
+				new CustomEvent("aj-decision-provider-change", {
+					detail: { provider: choice },
+				}),
+			);
+		}
+	}
+
+	syncDecisionToggleUI(activeDecisionProvider);
+
+	decisionPills.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const next = normalizeDecisionChoice(btn.getAttribute("data-decision-provider"));
+			setDecisionChoice(next, true);
+		});
+	});
+
+	window.addEventListener("aj-decision-provider-change", (e: Event) => {
+		const detail = (e as CustomEvent<{ provider?: string }>).detail;
+		syncDecisionToggleUI(normalizeDecisionChoice(detail?.provider));
+	});
+
+	window.addEventListener("storage", (e: StorageEvent) => {
+		if (e.key === STORAGE_DECISION_PROVIDER_KEY) {
+			syncDecisionToggleUI(normalizeDecisionChoice(e.newValue));
+		}
+	});
+
+	function updateChatLatencyBar(
+		requested: DecisionProviderChoice,
+		source: string,
+		model: string,
+		intent: string,
+		latencyMs: number,
+		fallback?: string,
+	) {
+		providerLatencies[requested] = { ms: latencyMs, source, model, fallback };
+		if (latencyBar && latencyActiveEl) {
+			const label = formatProviderLabel(source);
+			const fallbackNote = fallback ? " (fallback)" : "";
+			latencyActiveEl.textContent = `${label}${fallbackNote} · ${latencyMs}ms · ${intent}`;
+			latencyActiveEl.title = fallback ? `${model}: ${fallback}` : model;
+			latencyBar.classList.remove("hidden");
+			latencyBar.classList.add("flex");
+		}
+		if (latencyCompareEl && providerLatencies.clairic && providerLatencies["gemini-decision-2-eap"]) {
+			latencyCompareEl.textContent = `Clairic ${providerLatencies.clairic.ms}ms vs D2 ${providerLatencies["gemini-decision-2-eap"].ms}ms`;
+			latencyCompareEl.classList.remove("hidden");
+		}
+	}
+
 	newChatBtn?.addEventListener("click", () => {
 		storedMessages = [];
 		saveStoredMessages();
@@ -603,6 +742,8 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 		}
 		welcomeContainer?.classList.remove("hidden");
 		headerTelemetryPill?.classList.add("hidden");
+		latencyBar?.classList.add("hidden");
+		latencyBar?.classList.remove("flex");
 		input?.focus();
 	});
 
@@ -957,7 +1098,7 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 		const cleanDetail = rawTelemetry.replace(/^⚡\s*/, "").trim();
 		el.title = cleanDetail;
 		el.setAttribute("aria-label", cleanDetail);
-		el.innerHTML = `<span aria-hidden="true">⚡</span><span class="hidden sm:inline"> ${escapeHtml(cleanDetail)}</span>`;
+		el.innerHTML = `<span aria-hidden="true">⚡</span><span> ${escapeHtml(cleanDetail)}</span>`;
 		el.classList.remove("hidden");
 	}
 
@@ -1065,20 +1206,40 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 		let telemetryLabel = "";
 
 		try {
+			const requestedProvider = activeDecisionProvider;
 			const res = await fetch("/api/chat", {
 				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ prompt }),
+				headers: {
+					"Content-Type": "application/json",
+					"X-AJ-Decision-Provider": requestedProvider,
+				},
+				body: JSON.stringify({
+					prompt,
+					decisionProvider: requestedProvider,
+				}),
 			});
 
 			const extSource = res.headers.get("x-aj-extraction-source");
+			const extModel = res.headers.get("x-aj-extraction-model") || extSource || requestedProvider;
 			const extIntent = res.headers.get("x-aj-intent");
 			const extLatency = res.headers.get("x-aj-extraction-latency-ms");
+			const extFallback = res.headers.get("x-aj-extraction-fallback") || "";
 			if (extSource && extIntent) {
-				telemetryLabel = `⚡ ${extSource}: ${extIntent} (${extLatency ?? "0"}ms)`;
+				const latencyNum = Number.parseInt(extLatency ?? "0", 10) || 0;
+				const sourceLabel = formatProviderLabel(extSource);
+				const fallbackSuffix = extFallback ? " · fallback" : "";
+				telemetryLabel = `⚡ ${sourceLabel} · ${latencyNum}ms · ${extIntent}${fallbackSuffix}`;
 				assistantEntry.telemetry = telemetryLabel;
 				renderTelemetryBadge(telemetryEl, telemetryLabel);
 				renderTelemetryBadge(headerTelemetryPill, telemetryLabel);
+				updateChatLatencyBar(
+					requestedProvider,
+					extSource,
+					extModel,
+					extIntent,
+					latencyNum,
+					extFallback || undefined,
+				);
 			}
 
 			if (!res.ok) {
