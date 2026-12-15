@@ -36,7 +36,7 @@
   ],
   "vars": {
     "ENVIRONMENT": "dev",
-    // Decision routing toggle: "clairic" (default) or "gemini-decision-2-eap" (v1beta/decisions via @google/genai, allowlisted GCP project 379125899149 + GEMINI_API_KEY secret)
+    // Decision routing toggle: "clairic" (default) or "gemini-decision-2" (v1beta/decisions via @google/genai + GEMINI_API_KEY secret)
     "AJ_DECISION_PROVIDER": "clairic",
     "PUBLIC_SANITY_PROJECT_ID": "hfh83o0w",
     "PUBLIC_SANITY_DATASET": "dev",

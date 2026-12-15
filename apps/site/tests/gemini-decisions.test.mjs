@@ -7,7 +7,7 @@ import { loadModule } from "./helpers.mjs";
 const readSource = (relPath) =>
 	readFileSync(resolve(import.meta.dirname, "..", relPath), "utf8");
 
-describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => {
+describe("Gemini Decision 2 Toggle & v1beta/decisions Control Plane", () => {
 	const chatModule = loadModule("src/pages/api/chat.ts");
 	const decisionsLib = loadModule("src/lib/gemini-decisions.ts");
 
@@ -15,29 +15,32 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 		const cfg = chatModule.resolveDecisionConfig({});
 		assert.equal(cfg.provider, "clairic");
 		assert.equal(cfg.activeModel, "@cf/cloudflare/clairic");
-		assert.equal(
-			chatModule.GEMINI_DECISION_2_EAP_MODEL_ID,
-			"gemini-decision-2-eap",
-		);
+		assert.equal(chatModule.GEMINI_DECISION_2_MODEL_ID, "gemini-decision-2");
 		assert.equal(chatModule.GEMINI_DECISIONS_API_VERSION, "v1beta");
 	});
 
-	it("2. Switches cleanly via AJ_DECISION_PROVIDER, USE_GEMINI_DECISION_2_EAP, and supports drop-in model ID swap + confidence retuning", () => {
-		const eapCfg = chatModule.resolveDecisionConfig({
-			AJ_DECISION_PROVIDER: "gemini-decision-2-eap",
-			GEMINI_API_KEY: "test-project-379125899149-key",
+	it("2. Switches cleanly via AJ_DECISION_PROVIDER, USE_GEMINI_DECISION_2, legacy EAP alias, and supports drop-in model ID swap + confidence retuning", () => {
+		const gaCfg = chatModule.resolveDecisionConfig({
+			AJ_DECISION_PROVIDER: "gemini-decision-2",
+			GEMINI_API_KEY: "test-gemini-ga-key",
 			GEMINI_DECISION_CONFIDENCE_THRESHOLD: "0.35",
 		});
-		assert.equal(eapCfg.provider, "gemini-decisions");
-		assert.equal(eapCfg.activeModel, "gemini-decision-2-eap");
-		assert.equal(eapCfg.confidenceThreshold, 0.35);
+		assert.equal(gaCfg.provider, "gemini-decisions");
+		assert.equal(gaCfg.activeModel, "gemini-decision-2");
+		assert.equal(gaCfg.confidenceThreshold, 0.35);
 
 		const boolFlagCfg = chatModule.resolveDecisionConfig({
 			AJ_DECISION_PROVIDER: "clairic",
-			USE_GEMINI_DECISION_2_EAP: "true",
+			USE_GEMINI_DECISION_2: "true",
 		});
 		assert.equal(boolFlagCfg.provider, "gemini-decisions");
-		assert.equal(boolFlagCfg.activeModel, "gemini-decision-2-eap");
+		assert.equal(boolFlagCfg.activeModel, "gemini-decision-2");
+
+		const legacyEapAliasCfg = chatModule.resolveDecisionConfig({
+			AJ_DECISION_PROVIDER: "gemini-decision-2-eap",
+		});
+		assert.equal(legacyEapAliasCfg.provider, "gemini-decisions");
+		assert.equal(legacyEapAliasCfg.activeModel, "gemini-decision-2");
 
 		const modelSwapCfg = chatModule.resolveDecisionConfig({
 			AJ_DECISION_PROVIDER: "gemini-decisions",
@@ -49,14 +52,14 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 
 	it("3. Allows per-request decisionProvider override in dev while locking production to server configuration", async () => {
 		const req = new Request(
-			"https://dev.codingcat.dev/api/chat?decisionProvider=gemini-decision-2-eap",
+			"https://dev.codingcat.dev/api/chat?decisionProvider=gemini-decision-2",
 		);
 		const devCfg = chatModule.resolveDecisionConfig(
 			{ ENVIRONMENT: "dev", AJ_DECISION_PROVIDER: "clairic" },
 			{ request: req },
 		);
 		assert.equal(devCfg.provider, "gemini-decisions");
-		assert.equal(devCfg.activeModel, "gemini-decision-2-eap");
+		assert.equal(devCfg.activeModel, "gemini-decision-2");
 
 		const prodCfg = chatModule.resolveDecisionConfig(
 			{ ENVIRONMENT: "production", AJ_DECISION_PROVIDER: "clairic" },
@@ -69,18 +72,18 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 			{
 				ENVIRONMENT: "production",
 				AJ_DECISION_PROVIDER: "clairic",
-				GEMINI_API_KEY: "test-project-379125899149-key",
+				GEMINI_API_KEY: "test-gemini-ga-key",
 			},
 			{ request: req },
 		);
 		assert.equal(prodWithKeyCfg.provider, "gemini-decisions");
-		assert.equal(prodWithKeyCfg.activeModel, "gemini-decision-2-eap");
+		assert.equal(prodWithKeyCfg.activeModel, "gemini-decision-2");
 
 		const statusRes = await chatModule.GET({ request: req });
 		assert.equal(statusRes.status, 200);
 		const statusData = await statusRes.json();
 		assert.equal(statusData.decisionProvider, "gemini-decisions");
-		assert.equal(statusData.extractionModel, "gemini-decision-2-eap");
+		assert.equal(statusData.extractionModel, "gemini-decision-2");
 		assert.equal(statusData.decisionsApiVersion, "v1beta");
 	});
 
@@ -131,8 +134,8 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 		const gated = await decisionsLib.extractIntentWithGeminiDecision(
 			"Find me 4 podcast episodes about Sanity CMS",
 			{
-				apiKey: "test-key-379125899149",
-				model: "gemini-decision-2-eap",
+				apiKey: "test-gemini-ga-key",
+				model: "gemini-decision-2",
 				confidenceThreshold: 0.5,
 				fetchImpl: mockFetch,
 			},
@@ -141,8 +144,8 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 			capturedUrl,
 			"https://generativelanguage.googleapis.com/v1beta/decisions",
 		);
-		assert.equal(capturedHeaders["x-goog-api-key"], "test-key-379125899149");
-		assert.equal(capturedBody.model, "gemini-decision-2-eap");
+		assert.equal(capturedHeaders["x-goog-api-key"], "test-gemini-ga-key");
+		assert.equal(capturedBody.model, "gemini-decision-2");
 		assert.equal(
 			capturedBody.input,
 			"Find me 4 podcast episodes about Sanity CMS",
@@ -152,18 +155,18 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 		assert.equal(gated.source, "fastpath");
 		assert.ok(gated.geminiDecisionError.includes("below threshold"));
 
-		// Retuned threshold (0.35) accepts the 0.42 Gemini Decision 2 EAP classification
+		// Retuned threshold (0.35) accepts the 0.42 Gemini Decision 2 classification
 		const accepted = await decisionsLib.extractIntentWithGeminiDecision(
 			"Find me 4 podcast episodes about Sanity CMS",
 			{
-				apiKey: "test-key-379125899149",
-				model: "gemini-decision-2-eap",
+				apiKey: "test-gemini-ga-key",
+				model: "gemini-decision-2",
 				confidenceThreshold: 0.35,
 				fetchImpl: mockFetch,
 			},
 		);
-		assert.equal(accepted.source, "gemini-decision-2-eap");
-		assert.equal(accepted.model, "gemini-decision-2-eap");
+		assert.equal(accepted.source, "gemini-decision-2");
+		assert.equal(accepted.model, "gemini-decision-2");
 		assert.equal(accepted.intent, "topic_search");
 		assert.equal(accepted.contentType, "podcast");
 		assert.equal(accepted.searchQuery, "Sanity CMS");
@@ -177,7 +180,7 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 			decisions: {
 				async create(params) {
 					sdkCalled = true;
-					assert.equal(params.model, "gemini-decision-2-eap");
+					assert.equal(params.model, "gemini-decision-2");
 					return {
 						answers: {
 							in_scope: { type: "noul", noul: 0.99, confidence: 0.99 },
@@ -203,19 +206,19 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 		const sdkRes = await decisionsLib.extractAgentDecision(
 			"What courses are available on CodingCat.dev?",
 			{
-				cfEnv: { AJ_DECISION_PROVIDER: "gemini-decision-2-eap" },
+				cfEnv: { AJ_DECISION_PROVIDER: "gemini-decision-2" },
 				geminiClient: mockGenAiSdkClient,
 			},
 		);
 		assert.equal(sdkCalled, true);
-		assert.equal(sdkRes.extracted.source, "gemini-decision-2-eap");
+		assert.equal(sdkRes.extracted.source, "gemini-decision-2");
 		assert.equal(sdkRes.extracted.intent, "recent_content");
 		assert.equal(sdkRes.extracted.contentType, "course");
 
 		const noKeyFallback = await decisionsLib.extractAgentDecision(
 			"What is the latest podcast episode?",
 			{
-				cfEnv: { AJ_DECISION_PROVIDER: "gemini-decision-2-eap" },
+				cfEnv: { AJ_DECISION_PROVIDER: "gemini-decision-2" },
 			},
 		);
 		assert.equal(noKeyFallback.extracted.source, "fastpath");
@@ -232,9 +235,7 @@ describe("Gemini Decision 2 EAP Toggle & v1beta/decisions Control Plane", () => 
 		assert.ok(chatModalSource.includes('id="aj-chat-decision-toggle"'));
 		assert.ok(chatModalSource.includes('data-decision-provider="clairic"'));
 		assert.ok(
-			chatModalSource.includes(
-				'data-decision-provider="gemini-decision-2-eap"',
-			),
+			chatModalSource.includes('data-decision-provider="gemini-decision-2"'),
 		);
 		assert.ok(chatModalSource.includes('id="aj-chat-latency-bar"'));
 		assert.ok(chatModalSource.includes('id="aj-chat-latency-compare"'));
