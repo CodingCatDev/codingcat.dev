@@ -9,6 +9,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { ContentListItem } from "@/lib/content";
 import { resolvePartnerUrl, SPONSOR_SOCIALS_BY_SLUG } from "@/lib/partner-links";
 import { sponsorQueryWithRelated } from "@/lib/sanity/queries";
+import { isProfileIndexable, plainTextLength } from "@/lib/seo-indexability";
 import { breadcrumbSchema } from "@/lib/structured-data";
 
 const { sanity } = Astro.locals;
@@ -43,6 +44,10 @@ const sponsorSocials = {
 	...(slug ? SPONSOR_SOCIALS_BY_SLUG[slug] : undefined),
 	...(sponsor.socials ?? {}),
 };
+const sponsorIndexable = isProfileIndexable({
+	refCount: allRelatedPodcasts.length + allRelatedPosts.length,
+	bodyCharCount: plainTextLength(sponsor.content),
+});
 ---
 
 <BaseLayout
@@ -56,6 +61,7 @@ const sponsorSocials = {
 		image: ogCardImageUrl,
 	}}
 	canonical={path}
+	robots={!sponsorIndexable ? "noindex, follow" : undefined}
 	schema={[
 		breadcrumbSchema(origin, [
 			{ name: "Sponsors", path: "/sponsors/page/1" },

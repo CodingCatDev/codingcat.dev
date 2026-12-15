@@ -57,38 +57,55 @@ const isExtraActiveTopic = Boolean(
 	}
 
 	{/* "All" Reset Pill */}
-	<a
-		href={allHref}
-		data-topic-pill={basePath ? "" : undefined}
-		data-topic-title={basePath ? allLabel : undefined}
-		aria-current={!activeSlug ? "true" : undefined}
-		class:list={[
-			"topic-filter-pill inline-flex items-center gap-1.5 rounded-full border-2 border-[#2A1155] px-3 py-1 font-display text-xs font-black transition-all hover:-translate-y-0.5 shadow-sketch-sm",
-			!activeSlug
-				? "bg-[#7C3AED] text-white dark:border-white/50"
-				: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B132E] dark:text-slate-100 dark:hover:bg-purple-950/60",
-		]}
-	>
-		<span>{allLabel}</span>
-	</a>
+	{
+		basePath ? (
+			<button
+				type="button"
+				data-topic-pill=""
+				data-topic-title={allLabel}
+				aria-current={!activeSlug ? "true" : undefined}
+				class:list={[
+					"topic-filter-pill inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#2A1155] px-3 py-1 font-display text-xs font-black transition-all hover:-translate-y-0.5 shadow-sketch-sm",
+					!activeSlug
+						? "bg-[#7C3AED] text-white dark:border-white/50"
+						: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B132E] dark:text-slate-100 dark:hover:bg-purple-950/60",
+				]}
+			>
+				<span>{allLabel}</span>
+			</button>
+		) : (
+			<a
+				href={allHref}
+				aria-current={!activeSlug ? "true" : undefined}
+				class:list={[
+					"topic-filter-pill inline-flex items-center gap-1.5 rounded-full border-2 border-[#2A1155] px-3 py-1 font-display text-xs font-black transition-all hover:-translate-y-0.5 shadow-sketch-sm",
+					!activeSlug
+						? "bg-[#7C3AED] text-white dark:border-white/50"
+						: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B132E] dark:text-slate-100 dark:hover:bg-purple-950/60",
+				]}
+			>
+				<span>{allLabel}</span>
+			</a>
+		)
+	}
 
 	{/* 6 Core Quick-Filter Pills (visible on sm+ screens to keep mobile 1-row clean) */}
 	<div class="hidden flex-wrap items-center gap-1.5 md:flex">
 		{
 			QUICK_FILTER_TOPICS.map((topic) => {
 				const isActive = activeSlug === topic.slug;
-				const pillHref = basePath
-					? `${basePath}?topic=${topic.slug}`
-					: `/topic/${topic.slug}`;
+				const QuickEl = basePath ? "button" : "a";
 				return (
-					<a
-						href={pillHref}
+					<QuickEl
+						type={basePath ? "button" : undefined}
+						href={basePath ? undefined : `/topic/${topic.slug}`}
 						data-topic-pill={basePath ? topic.slug : undefined}
 						data-topic-title={topic.title}
 						data-topic-hub={`/topic/${topic.slug}`}
 						aria-current={isActive ? "true" : undefined}
 						class:list={[
 							"topic-filter-pill inline-flex items-center gap-1.5 rounded-full border-2 border-[#2A1155] px-3 py-1 font-display text-xs font-black transition-all hover:-translate-y-0.5 shadow-sketch-sm",
+							basePath && "cursor-pointer",
 							isActive
 								? "bg-[#7C3AED] text-white dark:border-white/50"
 								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B1326] dark:text-slate-100 dark:hover:bg-purple-950/60",
@@ -122,7 +139,7 @@ const isExtraActiveTopic = Boolean(
 							</span>
 						)}
 						<span>{topic.title}</span>
-					</a>
+					</QuickEl>
 				);
 			})
 		}
@@ -231,12 +248,11 @@ const isExtraActiveTopic = Boolean(
 					TOPICS.map((topic) => {
 						const isActive = activeSlug === topic.slug;
 						const showInitially = Boolean(topic.featured || isActive);
-						const pillHref = basePath
-							? `${basePath}?topic=${topic.slug}`
-							: `/topic/${topic.slug}`;
+						const PopoverPillEl = basePath ? "button" : "a";
 						return (
-							<a
-								href={pillHref}
+							<PopoverPillEl
+								type={basePath ? "button" : undefined}
+								href={basePath ? undefined : `/topic/${topic.slug}`}
 								data-topic-pill={basePath ? topic.slug : undefined}
 								data-topic-slug={topic.slug}
 								data-topic-title={topic.title}
@@ -247,6 +263,7 @@ const isExtraActiveTopic = Boolean(
 								aria-current={isActive ? "true" : undefined}
 								class:list={[
 									"topic-filter-pill inline-flex items-center gap-1.5 rounded-full border border-[#2A1155] px-2.5 py-1 font-display text-xs font-bold transition-all hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25",
+									basePath && "cursor-pointer",
 									isActive
 										? "bg-[#7C3AED] text-white dark:border-white/50"
 										: "bg-white text-[#2A1155] dark:bg-[#0B1326] dark:text-slate-100 dark:hover:bg-purple-950/60",
@@ -281,7 +298,7 @@ const isExtraActiveTopic = Boolean(
 									</span>
 								)}
 								<span>{topic.title}</span>
-							</a>
+							</PopoverPillEl>
 						);
 					})
 				}

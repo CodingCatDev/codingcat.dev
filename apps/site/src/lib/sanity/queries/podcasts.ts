@@ -17,6 +17,10 @@ export const podcastQuery =
   ${podcastFields}
 }`);
 
+export const podcastSlugCaseInsensitiveQuery = defineQuery(
+	`*[_type == "podcast" && defined(slug.current) && lower(slug.current) == lower($slug)][0]{ "slug": slug.current }`,
+);
+
 export const latestPodcastQuery =
 	defineQuery(`*[_type == "podcast" && defined(slug.current)] | order(date desc, _updatedAt desc) [0] {
   ${baseFieldsNoContent},

@@ -1,9 +1,176 @@
 import { defineMiddleware } from "astro:middleware";
 import { env } from "cloudflare:workers";
 import { trackEdgeRequest } from "@/lib/analytics";
+import { classifyFirebaseArchiveSlug } from "@/lib/firebase-archive-redirects";
 import { htmlToMarkdown } from "@/lib/html-to-markdown";
 import { createSanityContext, PREVIEW_COOKIE } from "@/lib/sanity/context";
 import { resolveSiteUrl } from "@/lib/site";
+import { getTopicBySlug } from "@/lib/topics";
+
+const NON_SLUG_LISTING_SEGMENTS = new Set([
+	"page",
+	"rss.xml",
+	"rss.json",
+	"llms.txt",
+	"index.md",
+]);
+
+function resolveLegacyRedirect(pathname: string): string | null {
+	const cleanPath =
+		pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : pathname;
+
+	if (cleanPath.startsWith("/page/")) {
+		const pageSlug = cleanPath.slice("/page/".length);
+		if (pageSlug) {
+			if (pageSlug === "privacy-policy") {
+				return "/privacy";
+			}
+			if (pageSlug === "docs") {
+				return "/developers";
+			}
+			return `/${pageSlug}`;
+		}
+	}
+	if (/^\/podcast\/[^/]+\/rss\.xml$/.test(cleanPath)) {
+		return "/podcasts/rss.xml";
+	}
+	if (
+		cleanPath.startsWith("/cgi/go/") ||
+		cleanPath === "/books" ||
+		cleanPath === "/guest/columns.html" ||
+		cleanPath === "/guest/Pictures" ||
+		cleanPath === "/guest/bw-mariel-auto.jpg" ||
+		cleanPath === "/guest/dot-plan.txt"
+	) {
+		return "/guest/randal-schwartz";
+	}
+
+	if (cleanPath.startsWith("/post/") && !cleanPath.endsWith(".md")) {
+		const slug = cleanPath.slice("/post/".length);
+		if (slug && !slug.includes("/")) {
+			const fbDest = classifyFirebaseArchiveSlug(slug);
+			if (fbDest) {
+				return fbDest;
+			}
+		}
+	}
+
+	if (cleanPath.startsWith("/posts/") && !cleanPath.endsWith(".md")) {
+		const rest = cleanPath.slice("/posts/".length);
+		if (rest && !rest.includes("/")) {
+			const fbDest = classifyFirebaseArchiveSlug(rest);
+			return fbDest ?? `/post/${rest}`;
+		}
+	}
+
+	if (cleanPath.startsWith("/course/intro-to-svelte/lesson/")) {
+		const lessonSlug = cleanPath.slice(
+			"/course/intro-to-svelte/lesson/".length,
+		);
+		if (lessonSlug && !lessonSlug.includes("/")) {
+			return `/course/svelte/lesson/${lessonSlug}`;
+		}
+	}
+
+	if (cleanPath.startsWith("/courses/") && !cleanPath.endsWith(".md")) {
+		const rest = cleanPath.slice("/courses/".length);
+		if (rest && rest !== "rss.xml" && !rest.includes("/")) {
+			return `/course/${rest}`;
+		}
+	}
+
+	const legacyCourseLessonMatch = cleanPath.match(
+		/^\/course\/([^/]+)\/([^/]+)$/,
+	);
+	if (legacyCourseLessonMatch) {
+		const [, cSlug, lSlug] = legacyCourseLessonMatch;
+		if (lSlug === "lesson") {
+			return `/course/${cSlug}`;
+		}
+		if (!lSlug.endsWith(".md")) {
+			return `/course/${cSlug}/lesson/${lSlug}`;
+		}
+	}
+
+	if (cleanPath.startsWith("/podcasts/") && !cleanPath.endsWith(".md")) {
+		const rest = cleanPath.slice("/podcasts/".length);
+		if (
+			rest &&
+			!rest.startsWith("page/") &&
+			!NON_SLUG_LISTING_SEGMENTS.has(rest) &&
+			!rest.includes("/")
+		) {
+			return `/podcast/${rest}`;
+		}
+	}
+
+	if (cleanPath.startsWith("/blog/") && !cleanPath.endsWith(".md")) {
+		const rest = cleanPath.slice("/blog/".length);
+		if (
+			rest &&
+			!rest.startsWith("page/") &&
+			!NON_SLUG_LISTING_SEGMENTS.has(rest) &&
+			!rest.includes("/")
+		) {
+			const fbDest = classifyFirebaseArchiveSlug(rest);
+			return fbDest ?? `/post/${rest}`;
+		}
+	}
+
+	if (cleanPath.startsWith("/authors/") && !cleanPath.endsWith(".md")) {
+		const rest = cleanPath.slice("/authors/".length);
+		if (
+			rest &&
+			rest !== "page" &&
+			!rest.startsWith("page/") &&
+			!rest.includes("/")
+		) {
+			return `/author/${rest}`;
+		}
+	}
+
+	if (cleanPath.startsWith("/guests/") && !cleanPath.endsWith(".md")) {
+		const rest = cleanPath.slice("/guests/".length);
+		if (
+			rest &&
+			rest !== "page" &&
+			!rest.startsWith("page/") &&
+			!rest.includes("/")
+		) {
+			return `/guest/${rest}`;
+		}
+	}
+
+	if (cleanPath.startsWith("/sponsors/") && !cleanPath.endsWith(".md")) {
+		const rest = cleanPath.slice("/sponsors/".length);
+		if (
+			rest &&
+			rest !== "page" &&
+			!rest.startsWith("page/") &&
+			!rest.includes("/")
+		) {
+			return `/sponsor/${rest}`;
+		}
+	}
+
+	if (cleanPath.startsWith("/tag/") || cleanPath.startsWith("/category/")) {
+		const rawTag = cleanPath.startsWith("/tag/")
+			? cleanPath.slice("/tag/".length)
+			: cleanPath.slice("/category/".length);
+		if (rawTag && !rawTag.includes("/")) {
+			let decoded = rawTag;
+			try {
+				decoded = decodeURIComponent(rawTag);
+			} catch {
+				// Keep rawTag if malformed URI encoding
+			}
+			const topic = getTopicBySlug(decoded);
+			return topic ? `/topic/${topic.slug}` : "/topics";
+		}
+	}
+
+	return null;
+}
 
 /**
  * Bindings and vars come from `cloudflare:workers`, not `locals.runtime.env`:
@@ -19,6 +186,35 @@ import { resolveSiteUrl } from "@/lib/site";
  */
 export const onRequest = defineMiddleware(async (context, next) => {
 	const startTime = performance.now();
+
+	// Canonical host redirect: www.codingcat.dev -> codingcat.dev (single-hop 301)
+	if (context.url.hostname.toLowerCase() === "www.codingcat.dev") {
+		const reqPath = context.url.pathname;
+		const reqMethod = context.request.method.toUpperCase();
+		const normalizedPath =
+			reqPath.length > 1 &&
+			reqPath.endsWith("/") &&
+			!reqPath.startsWith("/api/") &&
+			!reqPath.startsWith("/ingest/") &&
+			!reqPath.startsWith("/oauth") &&
+			!reqPath.startsWith("/.well-known/")
+				? reqPath.replace(/\/+$/, "") || "/"
+				: reqPath;
+		const legacyDest =
+			reqMethod === "GET" || reqMethod === "HEAD"
+				? resolveLegacyRedirect(normalizedPath)
+				: null;
+		const destPath = legacyDest ?? `${normalizedPath}${context.url.search}`;
+		const target = new URL(destPath, "https://codingcat.dev");
+		return new Response(null, {
+			status: 301,
+			headers: {
+				Location: target.toString(),
+				"Cache-Control": "public, max-age=3600, s-maxage=86400",
+			},
+		});
+	}
+
 	// `Astro.site` is baked in at build time, but SITE_URL is a per-environment
 	// wrangler var and CI builds once for both. Without this, the dev Worker
 	// would emit canonical and og:url values pointing at production.
@@ -35,29 +231,26 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const origin = context.locals.siteUrl.origin;
 	const pathname = context.url.pathname;
+	const method = context.request.method.toUpperCase();
+	const isNavMethod = method === "GET" || method === "HEAD";
 
 	// Legacy & broken path 301 recovery for Google Search Console validation
-	if (pathname.startsWith("/page/")) {
-		const pageSlug = pathname.slice("/page/".length).replace(/\/+$/, "");
-		if (pageSlug) {
-			const dest = pageSlug === "privacy-policy" ? "/privacy" : `/${pageSlug}`;
-			return context.redirect(dest, 301);
+	if (isNavMethod) {
+		const legacyDest = resolveLegacyRedirect(pathname);
+		if (legacyDest) {
+			return context.redirect(legacyDest, 301);
 		}
-	}
-	if (/^\/podcast\/[^/]+\/rss\.xml\/?$/.test(pathname)) {
-		return context.redirect("/podcasts/rss.xml", 301);
-	}
-	if (
-		pathname.startsWith("/cgi/go/") ||
-		pathname === "/books" ||
-		pathname === "/books/" ||
-		pathname === "/guest/columns.html" ||
-		pathname === "/guest/Pictures" ||
-		pathname === "/guest/Pictures/" ||
-		pathname === "/guest/bw-mariel-auto.jpg" ||
-		pathname === "/guest/dot-plan.txt"
-	) {
-		return context.redirect("/guest/randal-schwartz", 301);
+		if (
+			pathname.length > 1 &&
+			pathname.endsWith("/") &&
+			!pathname.startsWith("/api/") &&
+			!pathname.startsWith("/ingest/") &&
+			!pathname.startsWith("/oauth") &&
+			!pathname.startsWith("/.well-known/")
+		) {
+			const stripped = pathname.replace(/\/+$/, "") || "/";
+			return context.redirect(`${stripped}${context.url.search}`, 301);
+		}
 	}
 
 	const isDedicatedMarkdownEndpoint =
@@ -103,6 +296,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		});
 	}
 
+	const contentType = response.headers.get("content-type") || "";
 	if (
 		context.locals.sanity.preview.enabled ||
 		origin !== "https://codingcat.dev"
@@ -113,6 +307,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			response.headers.set("Cache-Control", "no-store, private");
 		}
 		response.headers.set("X-Robots-Tag", "noindex, nofollow");
+	} else if (
+		response.status === 200 &&
+		contentType.includes("text/html") &&
+		!response.headers.has("Cache-Control") &&
+		!pathname.startsWith("/portal/") &&
+		!pathname.startsWith("/guest-portal/") &&
+		!pathname.startsWith("/oauth") &&
+		!pathname.startsWith("/sign-in") &&
+		!pathname.startsWith("/book") &&
+		!pathname.startsWith("/api/")
+	) {
+		response.headers.set(
+			"Cache-Control",
+			"public, max-age=60, s-maxage=3600, stale-while-revalidate=86400",
+		);
 	}
 
 	// Security & Trust Headers
@@ -139,10 +348,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		"Link",
 		`<${origin}/.well-known/api-catalog>; rel="api-catalog", <${origin}/.well-known/mcp/server-card.json>; rel="mcp-server-card", <${origin}/.well-known/agent-skills/index.json>; rel="agent-skills", <${origin}/.well-known/ai-catalog.json>; rel="ai-catalog", <${origin}/.well-known/poppy.json>; rel="poppy", <${origin}/.well-known/oauth-protected-resource>; rel="oauth-protected-resource", <${origin}/.well-known/oauth-authorization-server>; rel="oauth-authorization-server", <${origin}/llms.txt>; rel="llms-txt", <${origin}/auth.md>; rel="auth-md", <${origin}/AGENTS.md>; rel="agent-guide", <${origin}/pricing.md>; rel="pricing"`,
 	);
-	response.headers.append("Vary", "Accept");
+	const existingVary = response.headers.get("Vary") || "";
+	if (!/\baccept\b/i.test(existingVary)) {
+		response.headers.append("Vary", "Accept");
+	}
 
 	// Content negotiation: transform HTML to clean Markdown when requested
-	const contentType = response.headers.get("content-type") || "";
 	if (
 		wantsMarkdown &&
 		contentType.includes("text/html") &&

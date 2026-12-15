@@ -81,6 +81,7 @@ const matchedPodcasts = ((allPodcasts ?? []) as ContentListItem[]).filter(
 const INITIAL_BATCH = 8;
 const posts = matchedPosts.slice(0, INITIAL_BATCH);
 const podcasts = matchedPodcasts.slice(0, INITIAL_BATCH);
+const totalMatched = courses.length + matchedPosts.length + matchedPodcasts.length;
 const partnerHref = topic.partnerUrl
 	? resolvePartnerUrl(topic.partnerUrl)
 	: undefined;
@@ -90,6 +91,7 @@ const partnerHref = topic.partnerUrl
 	title={`${topic.title} Courses, Podcasts & Blog Posts | CodingCat.dev`}
 	description={topic.description}
 	canonical={`/topic/${topic.slug}`}
+	robots={totalMatched < 3 ? "noindex, follow" : undefined}
 >
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<Breadcrumbs
@@ -138,18 +140,19 @@ const partnerHref = topic.partnerUrl
 						</a>
 					)}
 					<a
-						href={`/courses?topic=${encodeURIComponent(topic.slug)}`}
+						href="/courses"
 						class="tactile-btn px-5 py-3 text-sm"
 					>
-						<span>Filter {topic.title} Courses</span>
+						<span>Browse Courses</span>
 						<span class="text-[#86EFAC]">&rarr;</span>
 					</a>
-					<a
-						href={`/search?q=${encodeURIComponent(topic.title)}`}
-						class="tactile-btn-secondary px-5 py-3 text-sm font-extrabold"
+					<button
+						type="button"
+						data-open-search-query={topic.title}
+						class="tactile-btn-secondary cursor-pointer px-5 py-3 text-sm font-extrabold"
 					>
 						Search All {topic.title} Content
-					</a>
+					</button>
 				</div>
 			</div>
 
@@ -207,8 +210,8 @@ const partnerHref = topic.partnerUrl
 			<section class="my-12">
 				<SectionHeader
 					title={`${topic.title} Courses`}
-					href={`/courses?topic=${topic.slug}`}
-					linkText="Filter on Courses Page"
+					href="/courses"
+					linkText="Browse All Courses"
 				/>
 				<ContentGrid items={courses} priorityCount={0} />
 			</section>
@@ -261,3 +264,20 @@ const partnerHref = topic.partnerUrl
 		)
 	}
 </BaseLayout>
+
+<script is:inline>
+	(function () {
+		if (window.__ccTopicSearchBtnBound) return;
+		window.__ccTopicSearchBtnBound = true;
+		document.addEventListener("click", function (ev) {
+			var target = ev.target;
+			if (!(target instanceof Element)) return;
+			var btn = target.closest("[data-open-search-query]");
+			if (!btn) return;
+			var q = btn.getAttribute("data-open-search-query") || "";
+			if (typeof window.openSearchModal === "function") {
+				window.openSearchModal(q);
+			}
+		});
+	})();
+</script>

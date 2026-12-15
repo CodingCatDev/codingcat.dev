@@ -3,6 +3,11 @@ import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import PortableTextContent from "@/components/portable-text/PortableTextContent.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { pageQuery } from "@/lib/sanity/queries";
+import {
+	EXCLUDED_PAGE_SLUGS,
+	MIN_PAGE_BODY_CHARS,
+	plainTextLength,
+} from "@/lib/seo-indexability";
 import { breadcrumbSchema } from "@/lib/structured-data";
 
 const { sanity } = Astro.locals;
@@ -13,6 +18,9 @@ if (!page?._id) {
 	return new Response(null, { status: 404 });
 }
 
+const isLowValuePage =
+	EXCLUDED_PAGE_SLUGS.has(slug ?? "") ||
+	plainTextLength(page.content) < MIN_PAGE_BODY_CHARS;
 const path = `/${slug}`;
 const origin = Astro.locals.siteUrl.origin;
 const ogSocialImage = page.ogImage
@@ -38,6 +46,7 @@ const ogCardImageUrl = sanity
 		image: ogCardImageUrl,
 	}}
 	canonical={path}
+	robots={isLowValuePage ? "noindex, follow" : undefined}
 	schema={[breadcrumbSchema(origin, [{ name: page.title, path }])]}
 >
 	<Breadcrumbs links={[{ title: page.title }]} />

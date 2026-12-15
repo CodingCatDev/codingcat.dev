@@ -4,10 +4,12 @@ import Avatar from "@/components/Avatar.astro";
 import CoverImage from "@/components/CoverImage.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import InfiniteContentGrid from "@/components/InfiniteContentGrid.astro";
+import Pagination from "@/components/Pagination.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import TagPills from "@/components/TagPills.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { ContentListItem } from "@/lib/content";
+import { PAGE_SIZE } from "@/lib/pagination";
 import {
 	latestPodcastQuery,
 	morePodcastQuery,
@@ -26,10 +28,12 @@ const [hero, rawTotalCount] = await Promise.all([
 ]);
 
 const INITIAL_BATCH = 8;
+const totalCountNum = typeof rawTotalCount === "number" ? rawTotalCount : 0;
+const totalPages = Math.max(1, Math.ceil(totalCountNum / PAGE_SIZE));
 let more: ContentListItem[] = [];
 let totalRemaining = Math.max(
 	0,
-	(typeof rawTotalCount === "number" ? rawTotalCount : 0) - (hero?._id ? 1 : 0),
+	totalCountNum - (hero?._id ? 1 : 0),
 );
 
 if (topicDef) {
@@ -75,7 +79,11 @@ const people = [
 		type: "Podcast",
 		image: ogCardImageUrl,
 	}}
+	canonical="/podcasts"
 >
+	<Fragment slot="head">
+		{!topicDef && totalPages > 1 && <link rel="next" href="/podcasts/page/2" />}
+	</Fragment>
 	<section class="py-8 md:py-12">
 		<div class="mb-6 flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
 			<div>
@@ -266,6 +274,7 @@ const people = [
 				nounPlural="episodes"
 				fallbackHref="/podcasts/page/1"
 			/>
+			{!topicDef && <Pagination base="podcasts" page={1} totalPages={totalPages} />}
 		</aside>
 	</section>
 </BaseLayout>

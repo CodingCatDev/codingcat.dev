@@ -93,7 +93,6 @@ Allow: /
 
 Host: ${origin}
 Sitemap: ${origin}/sitemap.xml
-Sitemap: ${origin}/sitemap-index.xml
 `
 		: `User-Agent: *
 Disallow: /

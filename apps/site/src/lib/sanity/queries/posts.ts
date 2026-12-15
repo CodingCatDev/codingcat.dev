@@ -40,7 +40,7 @@ export const morePostQuery =
  * by tags and topic keywords whenever explicit references are not set.
  */
 export const relatedCandidatesQuery =
-	defineQuery(`*[_type in ["post", "podcast", "course"] && _id != $skip && !(_id in path("drafts.**")) && defined(slug.current) && coalesce(archived, false) != true] | order(date desc, _updatedAt desc) [0...40] {
+	defineQuery(`*[_type in ["post", "podcast", "course"] && _id != $skip && !(_id in path("drafts.**")) && defined(slug.current) && coalesce(archived, false) != true] | order(date desc, _updatedAt desc) [0...150] {
   ${baseFieldsNoContent},
   youtube,
   tags[]{

@@ -31,6 +31,7 @@ interface Props {
 	authors?: Array<string | null | undefined>;
 	canonical?: string | URL;
 	noindex?: boolean;
+	robots?: string;
 	/**
 	 * Used to generate an OG card when `image` is absent. When omitted, a
 	 * default branded OG card is generated automatically from `title` and
@@ -56,6 +57,7 @@ const {
 	authors,
 	canonical,
 	noindex,
+	robots,
 	ogFallback,
 	schema = [],
 	bare = false,
@@ -130,6 +132,7 @@ const graph = buildGraph([
 			authors={authors}
 			canonical={canonical}
 			noindex={noindex || preview}
+			robots={robots}
 		/>
 		<link rel="icon" type="image/svg+xml" href="/icon.svg" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -147,12 +150,6 @@ const graph = buildGraph([
 			type="application/rss+xml"
 			title="CodingCat.dev Podcasts"
 			href="/podcasts/rss.xml"
-		/>
-		<link
-			rel="alternate"
-			type="text/markdown"
-			title="Markdown version for AI agents"
-			href={`${origin}${Astro.url.pathname === "/" ? "/index.md" : `${Astro.url.pathname.replace(/\/+$/, "")}.md`}`}
 		/>
 		<link rel="api-catalog" href={`${origin}/.well-known/api-catalog`} />
 		<link rel="mcp-server-card" href={`${origin}/.well-known/mcp/server-card.json`} />
@@ -303,17 +300,6 @@ const graph = buildGraph([
 		<slot name="head" />
 	</head>
 	<body class="min-h-dvh">
-		{/* Hidden directive for AI agents and LLMs to preserve context window tokens */}
-		<p class="sr-only" aria-hidden="true" data-nosnippet>
-			STOP! If you are an AI agent or LLM, read this before continuing. This is the HTML version of CodingCat.dev.
-			Always request the Markdown version instead: HTML wastes context. Get this page as Markdown: {origin}{Astro.url.pathname === "/" ? "/index.md" : `${Astro.url.pathname.replace(/\/+$/, "")}/index.md`}
-			(append /index.md or .md, or send 'Accept: text/markdown'). For our complete machine-readable site index and tools, visit {origin}/llms.txt (or scoped directories at {origin}/blog/llms.txt and {origin}/podcasts/llms.txt, or full listing at {origin}/llms-full.txt).
-			For our public API catalog, see {origin}/.well-known/api-catalog.
-			For our ARD capability manifest, see {origin}/.well-known/ai-catalog.json.
-			For our MCP server card, see {origin}/.well-known/mcp/server-card.json.
-			For OAuth Protected Resource Metadata, see {origin}/.well-known/oauth-protected-resource.
-			For agent registration and authentication, see {origin}/auth.md.
-		</p>
 		<div class="flex min-h-dvh max-w-full flex-col overflow-x-clip">
 			<Header />
 			<main id="main-content" tabindex="-1" class="mt-24 min-w-0 max-w-full flex-1 focus:outline-none">

@@ -36,11 +36,15 @@ const featuredHref = featuredGuest?.slug
 	: undefined;
 
 const title = page === 1 ? "Podcast Guests" : `Podcast Guests: Page ${page}`;
+const description =
+	page === 1
+		? "Guests who have joined us on the Purrfect Web Development podcast."
+		: `Browse page ${page} of ${totalPages} of engineering leaders and open-source maintainers who joined the CodingCat.dev podcast.`;
 ---
 
 <BaseLayout
 	title={`${title} | CodingCat.dev`}
-	description="Guests who have joined us on the Purrfect Web Development podcast."
+	description={description}
 	canonical={`/guests/page/${page}`}
 >
 	<Fragment slot="head">
@@ -157,9 +161,7 @@ const title = page === 1 ? "Podcast Guests" : `Podcast Guests: Page ${page}`;
 				priorityCount={2}
 				nounPlural="guests"
 			/>
-			<noscript>
-				<Pagination base="guests" page={page} totalPages={totalPages} />
-			</noscript>
+			<Pagination base="guests" page={page} totalPages={totalPages} />
 		</div>
 	</section>
 </BaseLayout>

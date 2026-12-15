@@ -37,11 +37,15 @@ const featuredHref = featuredAuthor?.slug
 	: undefined;
 
 const title = page === 1 ? "Authors" : `Authors: Page ${page}`;
+const description =
+	page === 1
+		? "The engineers and educators writing tutorials and blog posts on CodingCat.dev."
+		: `Browse page ${page} of ${totalPages} of CodingCat.dev authors and developer educators.`;
 ---
 
 <BaseLayout
 	title={`${title} | CodingCat.dev`}
-	description="The engineers and educators writing tutorials and blog posts on CodingCat.dev."
+	description={description}
 	canonical={`/authors/page/${page}`}
 >
 	<Fragment slot="head">
@@ -151,9 +155,7 @@ const title = page === 1 ? "Authors" : `Authors: Page ${page}`;
 				priorityCount={2}
 				nounPlural="authors"
 			/>
-			<noscript>
-				<Pagination base="authors" page={page} totalPages={totalPages} />
-			</noscript>
+			<Pagination base="authors" page={page} totalPages={totalPages} />
 		</div>
 	</section>
 </BaseLayout>

@@ -30,6 +30,10 @@ const posts = await sanity.loadQuery(morePostQuery, {
 });
 
 const title = page === 1 ? "Blog" : `Blog: Page ${page}`;
+const description =
+	page === 1
+		? "Purrfect web development tutorials, articles, and guides."
+		: `Browse page ${page} of ${totalPages} of CodingCat.dev web development blog posts, architecture guides, and tutorials.`;
 const ogCardImageUrl = sanity
 	.urlForImage(posts[0]?.coverImage ?? undefined)
 	?.width(640)
@@ -40,14 +44,15 @@ const ogCardImageUrl = sanity
 
 <BaseLayout
 	title={`${title} | CodingCat.dev`}
-	description="Purrfect web development tutorials, articles, and guides."
+	description={description}
 	ogFallback={{
 		title,
 		subtitle: "Purrfect web development tutorials, articles, and guides.",
 		type: "Blog",
 		image: ogCardImageUrl,
 	}}
-	canonical={`/blog/page/${page}`}
+	canonical={page === 1 ? "/blog" : `/blog/page/${page}`}
+	robots={page === 1 ? "noindex, follow" : undefined}
 >
 	<Fragment slot="head">
 		{page > 1 && <link rel="prev" href={`/blog/page/${page - 1}`} />}
@@ -75,8 +80,6 @@ const ogCardImageUrl = sanity
 			priorityCount={2}
 			nounPlural="blog posts"
 		/>
-		<noscript>
-			<Pagination base="blog" page={page} totalPages={totalPages} />
-		</noscript>
+		<Pagination base="blog" page={page} totalPages={totalPages} />
 	</div>
 </BaseLayout>
