@@ -4,6 +4,7 @@ import { stegaClean } from "@sanity/client/stega";
 import type { Props as PtProps } from "astro-portabletext/types";
 import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro";
+import KiroCrewPlayground from "@/components/KiroCrewPlayground.astro";
 import { normalizeLanguage } from "@/lib/code-languages";
 
 type CodeNode = {
@@ -28,6 +29,7 @@ const { node } = Astro.props;
  */
 const rawCode = stegaClean(node.code) ?? "";
 const rawLang = (stegaClean(node.language) ?? "").toLowerCase().trim();
+const isKiroPlayground = rawLang === "kiro-playground";
 const isDiagram = rawLang === "mermaid" || rawLang === "excalidraw";
 const isMath = rawLang === "math" || rawLang === "latex" || rawLang === "tex";
 const language = normalizeLanguage(rawLang);
@@ -68,7 +70,11 @@ if (isDiagram && !diagramTitle) {
 ---
 
 {
-	rawCode && isDiagram ? (
+	isKiroPlayground ? (
+		<KiroCrewPlayground
+			title={explicitFilename || "Interactive Lab: Try AWS Kiro Specs & Kiro Crew Semantic Memory"}
+		/>
+	) : rawCode && isDiagram ? (
 		<ExcalidrawDiagram
 			title={diagramTitle || "Interactive Chalkboard Diagram"}
 			rawCode={rawCode}

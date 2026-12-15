@@ -1,0 +1,27 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { Props as PtProps } from "astro-portabletext/types";
+import SwarmSimulator from "@/components/SwarmSimulator.astro";
+
+type SwarmSimulatorNode = {
+	_type: "swarmSimulator";
+	title?: string;
+	subtitle?: string;
+	command?: string;
+	ajNote?: string;
+};
+
+type Props = PtProps<SwarmSimulatorNode>;
+
+const { node } = Astro.props;
+---
+
+<SwarmSimulator
+	title={stegaClean(node.title) || "Interactive Antigravity /swarm Simulator"}
+	subtitle={stegaClean(node.subtitle) ||
+		"Step through a live Gemini 4 Neon Coordinator, parallel Hydrogen Workers in isolated git worktrees, and a Verifier reject/pass loop."}
+	command={stegaClean(node.command) ||
+		"/swarm Add a typed /api/bookmarks endpoint with Astro parser, Zod validation, and integration tests"}
+	ajNote={stegaClean(node.ajNote) ||
+		"Click any agent card or message board row to inspect its git worktree, thinking level, and live token cost."}
+/>

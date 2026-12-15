@@ -15,6 +15,8 @@ import codesandbox from "../custom/codesandbox";
 import html from "../custom/html";
 import twitter from "../custom/twitter-embed";
 import quote from "../custom/quote";
+import swarmSimulator from "../custom/swarmSimulator";
+import nanoBananaStudio from "../custom/nanoBananaStudio";
 import tierList from "../custom/tierList";
 import youtube from "../custom/youtube";
 import youtubeShorts from "../custom/youtube-shorts";
@@ -132,6 +134,8 @@ const baseType = defineType({
 				defineArrayMember(githubGistEmbed),
 				defineArrayMember(html),
 				defineArrayMember(quote),
+				defineArrayMember(swarmSimulator),
+				defineArrayMember(nanoBananaStudio),
 				defineArrayMember(tierList),
 				defineArrayMember({ type: "table" }),
 			],
