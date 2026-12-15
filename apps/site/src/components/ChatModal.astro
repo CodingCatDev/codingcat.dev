@@ -169,7 +169,7 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 					<button
 						type="button"
 						class="aj-decision-pill rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
-						data-decision-provider="gemini-decision-2-eap"
+						data-decision-provider="gemini-decision-2"
 						aria-pressed="false"
 					>
 						Decision 2
@@ -626,7 +626,7 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 	closeBtn?.addEventListener("click", () => setDrawerOpen(false));
 
 	const STORAGE_DECISION_PROVIDER_KEY = "cc_aj_decision_provider";
-	type DecisionProviderChoice = "clairic" | "gemini-decision-2-eap";
+	type DecisionProviderChoice = "clairic" | "gemini-decision-2";
 	const providerSubtitle = document.getElementById("aj-agent-provider-subtitle");
 	const latencyBar = document.getElementById("aj-chat-latency-bar");
 	const latencyActiveEl = document.getElementById("aj-chat-latency-active");
@@ -635,7 +635,7 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 	const providerLatencies: Partial<Record<DecisionProviderChoice, { ms: number; source: string; model: string; fallback?: string }>> = {};
 
 	function normalizeDecisionChoice(raw: string | null | undefined): DecisionProviderChoice {
-		return raw === "gemini-decision-2-eap" ? "gemini-decision-2-eap" : "clairic";
+		return raw === "gemini-decision-2" || raw === "gemini-decision-2-eap" ? "gemini-decision-2" : "clairic";
 	}
 
 	function loadDecisionChoice(): DecisionProviderChoice {
@@ -649,7 +649,7 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 	let activeDecisionProvider: DecisionProviderChoice = loadDecisionChoice();
 
 	function formatProviderLabel(source: string): string {
-		if (source === "gemini-decision-2-eap") return "Decision 2 EAP";
+		if (source === "gemini-decision-2") return "Decision 2";
 		if (source === "gemini-decision-1") return "Decision 1";
 		if (source === "fastpath") return "Fastpath";
 		return "Clairic";
@@ -667,8 +667,8 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 		});
 		if (providerSubtitle) {
 			providerSubtitle.textContent =
-				choice === "gemini-decision-2-eap"
-					? "Sanity Content Lake • Gemini Decision 2 EAP"
+				choice === "gemini-decision-2"
+					? "Sanity Content Lake • Gemini Decision 2"
 					: "Sanity Content Lake • Cloudflare Clairic";
 		}
 	}
@@ -724,8 +724,8 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 			latencyBar.classList.remove("hidden");
 			latencyBar.classList.add("flex");
 		}
-		if (latencyCompareEl && providerLatencies.clairic && providerLatencies["gemini-decision-2-eap"]) {
-			latencyCompareEl.textContent = `Clairic ${providerLatencies.clairic.ms}ms vs D2 ${providerLatencies["gemini-decision-2-eap"].ms}ms`;
+		if (latencyCompareEl && providerLatencies.clairic && providerLatencies["gemini-decision-2"]) {
+			latencyCompareEl.textContent = `Clairic ${providerLatencies.clairic.ms}ms vs D2 ${providerLatencies["gemini-decision-2"].ms}ms`;
 			latencyCompareEl.classList.remove("hidden");
 		}
 	}
