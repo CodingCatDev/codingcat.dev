@@ -14,6 +14,7 @@ const TIERS = [
 		files: [
 			path.resolve(__dirname, "tier1-features.test.mjs"),
 			path.resolve(__dirname, "gemini-decisions.test.mjs"),
+			path.resolve(__dirname, "sponsorship-portal.test.mjs"),
 		],
 		areas: [
 			"Public content routes (/, /blog, /post/:slug, /podcasts, /podcast/:slug, /authors, /guests, /sponsors, /[slug], /404, /search, /sponsorships)",
