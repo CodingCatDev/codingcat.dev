@@ -249,10 +249,20 @@ describe("Gemini Decision 2 Toggle & v1beta/decisions Control Plane", () => {
 		assert.ok(searchModalSource.includes("decisionProvider="));
 		assert.ok(searchModalSource.includes("X-AJ-Decision-Provider"));
 
+		const searchPlaygroundSource = readSource(
+			"src/components/SearchPlayground.astro",
+		);
+		assert.ok(searchPlaygroundSource.includes("search-decision-toggle"));
+		assert.ok(searchPlaygroundSource.includes("search-latency-compare"));
+		assert.ok(searchPlaygroundSource.includes("decisionProvider="));
+		assert.ok(!searchPlaygroundSource.includes("opacity-75"));
+
 		const searchPageSource = readSource("src/pages/search.astro");
-		assert.ok(searchPageSource.includes('id="search-decision-toggle"'));
-		assert.ok(searchPageSource.includes('id="search-latency-compare"'));
-		assert.ok(searchPageSource.includes("decisionProvider="));
+		assert.ok(searchPageSource.includes("SearchPlayground"));
 		assert.ok(!searchPageSource.includes("opacity-75"));
+
+		const postSlugSource = readSource("src/pages/post/[slug].astro");
+		assert.ok(postSlugSource.includes("SearchPlayground"));
+		assert.ok(postSlugSource.includes("gemini-decisions-api-vs-jev-vs-clef"));
 	});
 });
