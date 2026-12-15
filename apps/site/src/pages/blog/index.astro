@@ -4,10 +4,12 @@ import Avatar from "@/components/Avatar.astro";
 import CoverImage from "@/components/CoverImage.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import InfiniteContentGrid from "@/components/InfiniteContentGrid.astro";
+import Pagination from "@/components/Pagination.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import TagPills from "@/components/TagPills.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { ContentListItem } from "@/lib/content";
+import { PAGE_SIZE } from "@/lib/pagination";
 import {
 	latestPostQuery,
 	morePostQuery,
@@ -26,10 +28,12 @@ const [hero, rawTotalCount] = await Promise.all([
 ]);
 
 const INITIAL_BATCH = 8;
+const totalCountNum = typeof rawTotalCount === "number" ? rawTotalCount : 0;
+const totalPages = Math.max(1, Math.ceil(totalCountNum / PAGE_SIZE));
 let more: ContentListItem[] = [];
 let totalRemaining = Math.max(
 	0,
-	(typeof rawTotalCount === "number" ? rawTotalCount : 0) - (hero?._id ? 1 : 0),
+	totalCountNum - (hero?._id ? 1 : 0),
 );
 
 if (topicDef) {
@@ -69,7 +73,11 @@ const ogCardImageUrl = sanity
 		type: "Blog",
 		image: ogCardImageUrl,
 	}}
+	canonical="/blog"
 >
+	<Fragment slot="head">
+		{!topicDef && totalPages > 1 && <link rel="next" href="/blog/page/2" />}
+	</Fragment>
 	<section class="py-8 md:py-12">
 		<div class="mb-6 flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
 			<div>
@@ -205,6 +213,7 @@ const ogCardImageUrl = sanity
 				nounPlural="blog posts"
 				fallbackHref="/blog/page/1"
 			/>
+			{!topicDef && <Pagination base="blog" page={1} totalPages={totalPages} />}
 		</aside>
 	</section>
 </BaseLayout>

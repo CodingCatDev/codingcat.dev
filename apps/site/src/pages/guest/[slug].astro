@@ -10,6 +10,7 @@ import UserSocials from "@/components/UserSocials.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { ContentListItem } from "@/lib/content";
 import { guestQueryWithRelated } from "@/lib/sanity/queries";
+import { isProfileIndexable, plainTextLength } from "@/lib/seo-indexability";
 import { breadcrumbSchema, personSchema } from "@/lib/structured-data";
 
 const { sanity } = Astro.locals;
@@ -55,6 +56,10 @@ const relatedPosts = (person.related?.post ?? []) as ContentListItem[];
 const relatedPodcasts = (person.related?.podcast ?? []) as ContentListItem[];
 const totalPodcasts = counts.podcasts ?? relatedPodcasts.length;
 const totalPosts = counts.posts ?? relatedPosts.length;
+const guestIndexable = isProfileIndexable({
+	refCount: totalPodcasts + totalPosts,
+	bodyCharCount: plainTextLength(person.content),
+});
 ---
 
 <BaseLayout
@@ -68,6 +73,7 @@ const totalPosts = counts.posts ?? relatedPosts.length;
 		avatar: avatarUrl,
 	}}
 	canonical={path}
+	robots={!guestIndexable ? "noindex, follow" : undefined}
 	schema={[
 		personSchema(
 			origin,

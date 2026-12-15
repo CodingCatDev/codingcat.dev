@@ -5,7 +5,6 @@
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
 import CoverMedia from "@/components/CoverMedia.astro";
-import ExcalidrawBlueprintCard from "@/components/ExcalidrawBlueprintCard.astro";
 import PortableTextContent from "@/components/portable-text/PortableTextContent.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import TagPills from "@/components/TagPills.astro";
@@ -17,6 +16,7 @@ import {
 } from "@/lib/related-content";
 import { courseQuery, relatedCandidatesQuery } from "@/lib/sanity/queries";
 import type { CoverImage as CoverImageType } from "@/lib/sanity/types.gen";
+import { isLessonIndexable, plainTextLength } from "@/lib/seo-indexability";
 import { matchTopicsForText } from "@/lib/topics";
 
 interface CourseLesson {
@@ -45,6 +45,7 @@ interface CourseDetail {
 	_id: string;
 	title: string;
 	slug?: string | null;
+	archived?: boolean | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
 	videoCloudinary?: { asset?: { _ref?: string } } | null;
@@ -149,6 +150,24 @@ const lessonCover = currentLesson.coverImage ?? course.coverImage;
 const ogSocialImage = lessonCover
 	? sanity.resolveOpenGraphImage(lessonCover, 1200, 630)
 	: undefined;
+const lessonIndexable = isLessonIndexable(
+	{
+		slug,
+		archived: course.archived,
+		hasVideo: Boolean(course.youtube || course.videoCloudinary?.asset?._ref),
+		hasAnyLessonVideo: indexedLessons.some((entry) =>
+			Boolean(
+				entry.lesson.youtube || entry.lesson.videoCloudinary?.asset?._ref,
+			),
+		),
+	},
+	{
+		hasVideo: Boolean(
+			currentLesson.youtube || currentLesson.videoCloudinary?.asset?._ref,
+		),
+		bodyCharCount: plainTextLength(sanitizedLessonContent),
+	},
+);
 ---
 
 <BaseLayout
@@ -161,6 +180,7 @@ const ogSocialImage = lessonCover
 		type: "Blog",
 	}}
 	canonical={`/course/${slug}/lesson/${lessonSlug}`}
+	robots={!lessonIndexable ? "noindex, follow" : undefined}
 >
 	<Breadcrumbs
 		links={[
@@ -309,12 +329,6 @@ const ogSocialImage = lessonCover
 						)
 					)
 				}
-
-				<ExcalidrawBlueprintCard
-					title={`${course.title}: ${lessonTitle}`}
-					kind="course"
-					tags={[currentEntry.sectionTitle, course.title]}
-				/>
 
 				<!-- Bottom Prev / Next Lesson Cards -->
 				<nav

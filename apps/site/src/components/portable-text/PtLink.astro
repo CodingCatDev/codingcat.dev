@@ -13,9 +13,11 @@ const { node } = Astro.props;
 
 // stegaClean: href is an attribute — zero-width characters break the URL.
 const rawHref = stegaClean(node.markDef.href) || "#";
-const normalizedHref = rawHref.startsWith("https://codingcat.dev/")
-	? rawHref.replace("https://codingcat.dev", "")
-	: rawHref;
+const domainNormalized = rawHref.replace(
+	/^https?:\/\/(?:www\.)?codingcat\.dev(?=\/|$)/i,
+	"",
+);
+const normalizedHref = domainNormalized === "" ? "/" : domainNormalized;
 const href = resolvePartnerUrl(normalizedHref) || "#";
 
 // Matches the Next behaviour: anything not starting with "/" is off-site.

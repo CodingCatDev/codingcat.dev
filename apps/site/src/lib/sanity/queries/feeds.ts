@@ -28,11 +28,36 @@ export const rssAllQuery =
 }`);
 
 export const sitemapQuery =
-	defineQuery(`*[_type in ["author", "course", "guest", "page", "podcast", "post", "sponsor"] && defined(slug.current)] | order(_type asc) | order(_updatedAt desc) {
+	defineQuery(`*[_type in ["author", "course", "guest", "newsletter", "page", "podcast", "post", "sponsor"] && defined(slug.current) && (_type != "course" || coalesce(archived, false) != true)] | order(_type asc) | order(_updatedAt desc) {
   _type,
   _updatedAt,
   "slug": slug.current,
+  title,
+  excerpt,
+  tags[]{
+    label,
+    value
+  },
+  _type in ["guest", "sponsor", "page"] => {
+    "bodyCharCount": coalesce(length(pt::text(content)), 0),
+    "refCount": select(
+      _type in ["guest", "sponsor"] => count(*[_type in ["post", "podcast", "course"] && references(^._id) && defined(slug.current)]),
+      1
+    )
+  },
   _type == "course" => {
-    "lessonSlugs": sections[].lesson[]->slug.current
+    archived,
+    "hasVideo": defined(youtube) || defined(videoCloudinary),
+    "lessonEntries": sections[].lesson[]->{
+      "slug": slug.current,
+      title,
+      excerpt,
+      tags[]{
+        label,
+        value
+      },
+      "hasVideo": defined(youtube) || defined(videoCloudinary),
+      "bodyCharCount": coalesce(length(pt::text(content)), 0)
+    }
   }
 }`);

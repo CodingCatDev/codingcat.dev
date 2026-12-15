@@ -14,6 +14,25 @@ interface Props {
 
 const { picks } = Astro.props;
 
+function sanitizePickUrl(raw: string | undefined | null): string {
+	if (!raw) return "";
+	let cleaned = raw.trim();
+	const mdMatch = cleaned.match(/^\[[^\]]+\]\((https?:\/\/[^)\s]+)\)$/i);
+	if (mdMatch) {
+		cleaned = mdMatch[1];
+	}
+	if (/^hhttps?:\/\//i.test(cleaned)) {
+		cleaned = cleaned.replace(/^h(https?:\/\/)/i, "$1");
+	}
+	if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(cleaned)) {
+		cleaned = `https://${cleaned}`;
+	}
+	if (!/^https?:\/\//i.test(cleaned)) {
+		return "";
+	}
+	return resolvePartnerUrl(cleaned);
+}
+
 const grouped = new Map<string, Pick[]>();
 for (const pick of picks ?? []) {
 	const author = pick?.user?.title;
@@ -47,7 +66,7 @@ const sorted = [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b));
 						<ul class="space-y-2">
 							{items.map((pick) => {
 								const rawSite = stegaClean(pick.site);
-								const site = rawSite ? resolvePartnerUrl(rawSite) : "";
+								const site = sanitizePickUrl(rawSite);
 								return (
 									<li>
 										{site ? (

@@ -30,11 +30,15 @@ const items = await sanity.loadQuery(moreSponsorQuery, {
 });
 
 const title = page === 1 ? "Sponsors" : `Sponsors: Page ${page}`;
+const description =
+	page === 1
+		? "The partners and sponsors who support CodingCat.dev."
+		: `Browse page ${page} of ${totalPages} of partners and developer tool sponsors supporting CodingCat.dev.`;
 ---
 
 <BaseLayout
 	title={`${title} | CodingCat.dev`}
-	description="The partners and sponsors who support CodingCat.dev."
+	description={description}
 	canonical={`/sponsors/page/${page}`}
 >
 	<Fragment slot="head">
@@ -93,9 +97,7 @@ const title = page === 1 ? "Sponsors" : `Sponsors: Page ${page}`;
 				priorityCount={2}
 				nounPlural="sponsors"
 			/>
-			<noscript>
-				<Pagination base="sponsors" page={page} totalPages={totalPages} />
-			</noscript>
+			<Pagination base="sponsors" page={page} totalPages={totalPages} />
 		</div>
 	</section>
 </BaseLayout>

@@ -3,7 +3,6 @@ import Avatar from "@/components/Avatar.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
 import CoverMedia from "@/components/CoverMedia.astro";
-import ExcalidrawBlueprintCard from "@/components/ExcalidrawBlueprintCard.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import PodcastListen from "@/components/PodcastListen.astro";
 import PodcastPicks from "@/components/PodcastPicks.astro";
@@ -21,7 +20,11 @@ import {
 	resolveRelatedContentList,
 	resolveRelatedVideo,
 } from "@/lib/related-content";
-import { podcastQuery, relatedCandidatesQuery } from "@/lib/sanity/queries";
+import {
+	podcastQuery,
+	podcastSlugCaseInsensitiveQuery,
+	relatedCandidatesQuery,
+} from "@/lib/sanity/queries";
 import { getSanityServerClient } from "@/lib/sanity/write-client";
 import {
 	articleSchema,
@@ -46,6 +49,14 @@ if (!podcast?._id && slug && wantsDraftPreview) {
 		podcast = (await client.fetch(podcastQuery, { slug })) as typeof podcast;
 	} catch {
 		// Fall through to 404 if draft fetch fails
+	}
+}
+if (!podcast?._id && slug) {
+	const ciMatch = await sanity.fetchPublished(podcastSlugCaseInsensitiveQuery, {
+		slug,
+	});
+	if (ciMatch?.slug && ciMatch.slug !== slug) {
+		return Astro.redirect(`/podcast/${encodeURI(ciMatch.slug)}`, 301);
 	}
 }
 if (!podcast?._id) {
@@ -77,8 +88,7 @@ const ogCardImageUrl = sanity
 const authors = podcast.author ?? [];
 const guests = podcast.guest ?? [];
 const audioUrl = podcast.spotify?.enclosures?.at(0)?.url;
-const transcriptText =
-	podcast.transcript?.fullText || podcast.transcript?.summary || undefined;
+const transcriptText = podcast.transcript?.summary || undefined;
 const matchedTopics = matchTopicsForText(
 	`${podcast.title ?? ""} ${podcast.excerpt ?? ""}`,
 );
@@ -303,12 +313,6 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 				</section>
 			)
 		}
-
-		<ExcalidrawBlueprintCard
-			title={podcast.title}
-			kind="podcast"
-			tags={guests.map((g) => g.title)}
-		/>
 
 		{
 			!podcast.youtube && resolvedRelatedVideo && (

@@ -128,7 +128,7 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 		});
 
-		it("1.6 Route resolution contract check: /search and /sponsorships exist as dedicated routes", () => {
+		it("1.6 Route resolution contract check: /search is noindex and /sponsorships exists as dedicated route", () => {
 			const searchPageExists = fs.existsSync(
 				path.resolve(SRC_DIR, "pages/search.astro"),
 			);
@@ -138,13 +138,22 @@ describe("Tier 1 - Feature Coverage", () => {
 			assert.ok(searchPageExists, "search.astro exists");
 			assert.ok(sponsorshipsPageExists, "sponsorships.astro exists");
 
+			const searchSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/search.astro"),
+				"utf-8",
+			);
+			assert.ok(
+				searchSrc.includes('robots="noindex, follow"'),
+				"search.astro must emit noindex, follow",
+			);
+
 			const sitemapSrc = fs.readFileSync(
 				path.resolve(SRC_DIR, "pages/sitemap.xml.ts"),
 				"utf-8",
 			);
 			assert.ok(
-				sitemapSrc.includes("/search"),
-				"sitemap.xml.ts advertises /search route",
+				!sitemapSrc.includes('"/search"'),
+				"sitemap.xml.ts must exclude /search",
 			);
 		});
 
@@ -550,7 +559,7 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 		});
 
-		it("3.3 Sitemap root and /search entries have correct priority and changefreq", async () => {
+		it("3.3 Sitemap includes canonical root and /newsletter, excludes /search", async () => {
 			const mockSanity = createMockSanityContext({
 				fetchPublished: async () => [],
 			});
@@ -563,24 +572,24 @@ describe("Tier 1 - Feature Coverage", () => {
 			const xml = await res.text();
 
 			assert.ok(
-				xml.includes("<loc>https://codingcat.dev</loc>"),
-				"Root URL must be present",
+				xml.includes("<loc>https://codingcat.dev/</loc>"),
+				"Canonical root URL with trailing slash must be present",
 			);
 			assert.ok(
 				xml.includes("<priority>1</priority>"),
 				"Root URL priority must be 1",
 			);
 			assert.ok(
-				xml.includes("<loc>https://codingcat.dev/search</loc>"),
-				"/search must be present",
+				xml.includes("<loc>https://codingcat.dev/newsletter</loc>"),
+				"/newsletter must be present",
 			);
 			assert.ok(
-				xml.includes("<priority>0.1</priority>"),
-				"/search priority must be 0.1",
+				!xml.includes("<loc>https://codingcat.dev/search</loc>"),
+				"/search must be excluded from sitemap",
 			);
 			assert.ok(
 				xml.includes("<changefreq>daily</changefreq>"),
-				"/search changefreq must be daily",
+				"Homepage changefreq must be daily",
 			);
 		});
 
@@ -2593,6 +2602,344 @@ describe("Tier 1 - Feature Coverage", () => {
 				headerSrc.includes('variant="desktop-pill"'),
 				"Desktop nav links must use the desktop-pill variant",
 			);
+		});
+	});
+
+	// ── 18. SEO & GSC Indexing Hygiene ────────────────────────────────────
+	describe("SEO & GSC Indexing Hygiene", () => {
+		const archiveRedirects = loadModule(
+			"src/lib/firebase-archive-redirects.ts",
+		);
+		const seoIndexability = loadModule("src/lib/seo-indexability.ts");
+		const sitemapModule = loadModule("src/pages/sitemap.xml.ts");
+
+		it("18.1 classifyFirebaseArchiveSlug routes 2025/2026 Firebase archive slugs to the 4 hubs and ignores non-archive slugs", () => {
+			assert.equal(
+				archiveRedirects.classifyFirebaseArchiveSlug(
+					"firebase-2025-gemini-ai-logic-update",
+				),
+				archiveRedirects.HUB_AI,
+			);
+			assert.equal(
+				archiveRedirects.classifyFirebaseArchiveSlug(
+					"firebase-2026-dataconnect-sql-schema",
+				),
+				archiveRedirects.HUB_DATA,
+			);
+			assert.equal(
+				archiveRedirects.classifyFirebaseArchiveSlug(
+					"firebase-2025-apphosting-nextjs-adapters",
+				),
+				archiveRedirects.HUB_HOSTING,
+			);
+			assert.equal(
+				archiveRedirects.classifyFirebaseArchiveSlug(
+					"firebase-2026-remote-config-ab-testing",
+				),
+				archiveRedirects.HUB_PLATFORM,
+			);
+			assert.equal(
+				archiveRedirects.classifyFirebaseArchiveSlug(
+					"firebase-2026-unmapped-misc-update",
+				),
+				archiveRedirects.HUB_PLATFORM,
+			);
+			for (const hubSlug of archiveRedirects.FIREBASE_HUB_SLUGS) {
+				assert.equal(
+					archiveRedirects.classifyFirebaseArchiveSlug(hubSlug),
+					null,
+					`Consolidated hub slug ${hubSlug} must not classify as archive`,
+				);
+			}
+			assert.equal(
+				archiveRedirects.classifyFirebaseArchiveSlug("intro-to-svelte"),
+				null,
+			);
+		});
+
+		it("18.2 seo-indexability gates archived/video-less courses, thin lessons, and sparse profiles", () => {
+			assert.equal(
+				seoIndexability.isCourseIndexable({
+					slug: "archived-course",
+					archived: true,
+					hasVideo: true,
+					hasAnyLessonVideo: true,
+				}),
+				false,
+			);
+			assert.equal(
+				seoIndexability.isCourseIndexable({
+					slug: "video-course",
+					archived: false,
+					hasVideo: false,
+					hasAnyLessonVideo: true,
+				}),
+				true,
+			);
+			assert.equal(
+				seoIndexability.isCourseIndexable({
+					slug: "intro-to-solid-js",
+					archived: false,
+					hasVideo: false,
+					hasAnyLessonVideo: false,
+				}),
+				true,
+			);
+			assert.equal(
+				seoIndexability.isCourseIndexable({
+					slug: "templated-nov-course",
+					archived: false,
+					hasVideo: false,
+					hasAnyLessonVideo: false,
+				}),
+				false,
+			);
+
+			const activeCourse = {
+				slug: "video-course",
+				archived: false,
+				hasVideo: true,
+			};
+			assert.equal(
+				seoIndexability.isLessonIndexable(activeCourse, {
+					hasVideo: false,
+					bodyCharCount: 80,
+				}),
+				false,
+			);
+			assert.equal(
+				seoIndexability.isLessonIndexable(activeCourse, {
+					hasVideo: false,
+					bodyCharCount: 150,
+				}),
+				true,
+			);
+			assert.equal(
+				seoIndexability.isLessonIndexable(
+					{ slug: "thin-course", archived: false, hasVideo: false },
+					{ hasVideo: false, bodyCharCount: 900 },
+				),
+				false,
+			);
+
+			assert.equal(
+				seoIndexability.isProfileIndexable({ refCount: 0, bodyCharCount: 800 }),
+				false,
+			);
+			assert.equal(
+				seoIndexability.isProfileIndexable({ refCount: 3, bodyCharCount: 250 }),
+				false,
+			);
+			assert.equal(
+				seoIndexability.isProfileIndexable({ refCount: 2, bodyCharCount: 450 }),
+				true,
+			);
+
+			assert.equal(seoIndexability.plainTextLength(null), 0);
+			assert.equal(
+				seoIndexability.plainTextLength([
+					{ _type: "block", children: [{ text: "Hello " }, { text: "world" }] },
+				]),
+				11,
+			);
+		});
+
+		it("18.3 sitemap.xml.ts filters excluded pages, archive posts, sparse profiles, non-indexable courses, and thin topics", async () => {
+			const mockSanity = createMockSanityContext({
+				fetchPublished: async () => [
+					{
+						_type: "page",
+						slug: "pro",
+						bodyCharCount: 500,
+						_updatedAt: "2026-08-01T00:00:00.000Z",
+					},
+					{
+						_type: "page",
+						slug: "stub-page",
+						bodyCharCount: 40,
+						_updatedAt: "2026-08-01T00:00:00.000Z",
+					},
+					{
+						_type: "page",
+						slug: "substantial-page",
+						bodyCharCount: 500,
+						_updatedAt: "2026-08-01T00:00:00.000Z",
+					},
+					{
+						_type: "post",
+						slug: "firebase-2025-old-release-notes",
+						title: "Cloudflare Old",
+						_updatedAt: "2026-08-02T00:00:00.000Z",
+					},
+					{
+						_type: "post",
+						slug: "cloudflare-workers-one",
+						title: "Cloudflare Workers One",
+						_updatedAt: "2026-08-02T00:00:00.000Z",
+					},
+					{
+						_type: "post",
+						slug: "cloudflare-workers-two",
+						title: "Cloudflare Workers Two",
+						_updatedAt: "2026-08-02T00:00:00.000Z",
+					},
+					{
+						_type: "post",
+						slug: "cloudflare-workers-three",
+						title: "Cloudflare Workers Three",
+						_updatedAt: "2026-08-02T00:00:00.000Z",
+					},
+					{
+						_type: "newsletter",
+						slug: "weekly-issue-42",
+						_updatedAt: "2026-08-03T00:00:00.000Z",
+					},
+					{
+						_type: "guest",
+						slug: "thin-guest",
+						refCount: 0,
+						bodyCharCount: 1000,
+						_updatedAt: "2026-08-03T00:00:00.000Z",
+					},
+					{
+						_type: "guest",
+						slug: "rich-guest",
+						refCount: 2,
+						bodyCharCount: 500,
+						_updatedAt: "2026-08-03T00:00:00.000Z",
+					},
+					{
+						_type: "course",
+						slug: "empty-course",
+						archived: false,
+						hasVideo: false,
+						lessonEntries: [
+							{ slug: "empty-lesson", hasVideo: false, bodyCharCount: 400 },
+						],
+						_updatedAt: "2026-08-04T00:00:00.000Z",
+					},
+					{
+						_type: "course",
+						slug: "good-course",
+						archived: false,
+						hasVideo: true,
+						lessonEntries: [
+							{ slug: "video-lesson", hasVideo: true, bodyCharCount: 20 },
+							{ slug: "stub-lesson", hasVideo: false, bodyCharCount: 50 },
+						],
+						_updatedAt: "2026-08-04T00:00:00.000Z",
+					},
+				],
+			});
+
+			const res = await sitemapModule.GET({
+				locals: {
+					sanity: mockSanity,
+					siteUrl: new URL("https://codingcat.dev"),
+				},
+			});
+			const xml = await res.text();
+
+			assert.ok(!xml.includes("https://codingcat.dev/pro<"));
+			assert.ok(!xml.includes("https://codingcat.dev/stub-page<"));
+			assert.ok(xml.includes("https://codingcat.dev/substantial-page"));
+			assert.ok(!xml.includes("firebase-2025-old-release-notes"));
+			assert.ok(
+				xml.includes("https://codingcat.dev/newsletter/weekly-issue-42"),
+			);
+			assert.ok(!xml.includes("https://codingcat.dev/guest/thin-guest"));
+			assert.ok(xml.includes("https://codingcat.dev/guest/rich-guest"));
+			assert.ok(!xml.includes("https://codingcat.dev/course/empty-course"));
+			assert.ok(xml.includes("https://codingcat.dev/course/good-course"));
+			assert.ok(
+				xml.includes(
+					"https://codingcat.dev/course/good-course/lesson/video-lesson",
+				),
+			);
+			assert.ok(
+				!xml.includes(
+					"https://codingcat.dev/course/good-course/lesson/stub-lesson",
+				),
+			);
+			assert.ok(xml.includes("https://codingcat.dev/topic/cloudflare"));
+		});
+
+		it("18.4 SocialMeta, BaseLayout, middleware, AjHeadphones, and detail templates enforce canonical, no-bloat, and redirect contracts", () => {
+			const socialMetaSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/SocialMeta.astro"),
+				"utf-8",
+			);
+			assert.ok(socialMetaSrc.includes("robots?: string"));
+			assert.ok(socialMetaSrc.includes("normalizedCanonical"));
+
+			const baseLayoutSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "layouts/BaseLayout.astro"),
+				"utf-8",
+			);
+			assert.ok(
+				!/<link[^>]*rel=["']alternate["'][^>]*type=["']text\/markdown["']/i.test(
+					baseLayoutSrc,
+				),
+				"BaseLayout must not emit rel=alternate type=text/markdown",
+			);
+			assert.ok(!baseLayoutSrc.includes("STOP! If you are an AI agent"));
+
+			const middlewareSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "middleware.ts"),
+				"utf-8",
+			);
+			assert.ok(middlewareSrc.includes("resolveLegacyRedirect"));
+			assert.ok(middlewareSrc.includes("classifyFirebaseArchiveSlug"));
+			assert.ok(middlewareSrc.includes("www.codingcat.dev"));
+			assert.ok(
+				middlewareSrc.includes(
+					"public, max-age=60, s-maxage=3600, stale-while-revalidate=86400",
+				),
+			);
+
+			const wranglerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "../wrangler.jsonc"),
+				"utf-8",
+			);
+			assert.ok(wranglerSrc.includes('"www.codingcat.dev/*"'));
+
+			const ajSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/icons/AjHeadphones.astro"),
+				"utf-8",
+			);
+			assert.ok(ajSrc.includes('src="/icon.svg"'));
+			assert.ok(!ajSrc.includes("<svg"));
+
+			const postSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/post/[slug].astro"),
+				"utf-8",
+			);
+			assert.ok(!postSrc.includes("ExcalidrawBlueprintCard"));
+			assert.ok(!postSrc.includes("transcript?.fullText"));
+
+			const podcastSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/podcast/[slug].astro"),
+				"utf-8",
+			);
+			assert.ok(!podcastSrc.includes("ExcalidrawBlueprintCard"));
+			assert.ok(!podcastSrc.includes("transcript?.fullText"));
+
+			const pageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/[slug].astro"),
+				"utf-8",
+			);
+			assert.ok(pageSrc.includes("EXCLUDED_PAGE_SLUGS"));
+			assert.ok(
+				pageSrc.includes(
+					'robots={isLowValuePage ? "noindex, follow" : undefined}',
+				),
+			);
+
+			const topicStripSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/TopicFilterStrip.astro"),
+				"utf-8",
+			);
+			assert.ok(!topicStripSrc.includes("?topic="));
 		});
 	});
 });

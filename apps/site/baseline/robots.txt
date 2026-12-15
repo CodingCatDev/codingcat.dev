@@ -72,4 +72,3 @@ Allow: /
 
 Host: https://codingcat.dev
 Sitemap: https://codingcat.dev/sitemap.xml
-Sitemap: https://codingcat.dev/sitemap-index.xml

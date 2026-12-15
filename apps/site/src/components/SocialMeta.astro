@@ -20,6 +20,7 @@ interface Props {
 	authors?: Array<string | null | undefined>;
 	canonical?: string | URL;
 	noindex?: boolean;
+	robots?: string;
 }
 
 const {
@@ -35,6 +36,7 @@ const {
 	authors = [],
 	canonical = Astro.url,
 	noindex = false,
+	robots,
 } = Astro.props;
 
 function cleanMetaText(value: string | null | undefined): string | undefined {
@@ -48,10 +50,14 @@ function cleanMetaText(value: string | null | undefined): string | undefined {
 // Per-request, not `Astro.site`: the origin differs between the dev and
 // production Workers but the build is shared.
 const site = Astro.locals.siteUrl;
-const canonicalUrl = new URL(
-	stegaClean(typeof canonical === "string" ? canonical : canonical.pathname),
-	site,
-).href;
+const rawCanonical = stegaClean(
+	typeof canonical === "string" ? canonical : canonical.pathname,
+);
+const normalizedCanonical =
+	rawCanonical.length > 1 && !/^https?:\/\//.test(rawCanonical)
+		? rawCanonical.replace(/\/+$/, "") || "/"
+		: rawCanonical;
+const canonicalUrl = new URL(normalizedCanonical, site).href;
 
 const cleanTitle = cleanMetaText(title) ?? SITE_NAME;
 const cleanOgTitle = cleanMetaText(ogTitle) ?? cleanTitle;
@@ -76,7 +82,9 @@ const primaryAuthor = cleanAuthors[0] ?? "Alex Patterson";
 <meta name="author" content={primaryAuthor} />
 <meta name="theme-color" content="#7C3AED" />
 <link rel="canonical" href={canonicalUrl} />
-{noindex && <meta name="robots" content="noindex, nofollow" />}
+{(noindex || robots) && (
+	<meta name="robots" content={noindex ? "noindex, nofollow" : robots} />
+)}
 
 <meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:locale" content="en_US" />
