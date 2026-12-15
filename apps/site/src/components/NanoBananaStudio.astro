@@ -1,0 +1,2491 @@
+---
+import AjMascot from "@/components/AjMascot.astro";
+
+interface Props {
+	title?: string;
+	subtitle?: string;
+	ajNote?: string;
+	repoUrl?: string;
+}
+
+const {
+	title = "Interactive Nano Banana 3 Layer & SVG Studio",
+	subtitle = "Inspect 3-to-6 registered RGBA layers in 3D, swap Layer 0 backgrounds, live-edit layered SVG text, test alpha < 16 threshold cleanup, paint binary hard masks, or run live with your own Gemini API key.",
+	ajNote = "Start in Instant Demo Mode at $0 cost, then toggle Live API Mode (BYOK) to run real gemini-nano-banana-3 calls against your own scene.",
+	repoUrl = "https://github.com/CodingCatDev/nano-banana-3-layers-starter",
+} = Astro.props;
+
+const instanceId = `nb3-studio-${Math.random().toString(36).slice(2, 9)}`;
+const assetBase = "/images/posts/nano-banana-3-layers";
+---
+
+<section
+	class="nb3-studio-root not-prose my-10 rounded-3xl border-2 border-[#2A1155] dark:border-white/15 bg-[#FAF9FC] dark:bg-[#0B1326] shadow-[4px_5px_0_#2A1155] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden relative"
+	data-nb3-studio={instanceId}
+	data-asset-base={assetBase}
+	aria-label={title}
+>
+	{/* Top Brand Accent Bar */}
+	<div
+		class="h-1.5 w-full bg-gradient-to-r from-[#7C3AED] via-[#38BDF8] to-[#C5E86C]"
+		aria-hidden="true"
+	></div>
+
+	{/* Studio Header & Mode Switcher */}
+	<div class="p-4 sm:p-6 border-b border-[#2A1155]/15 dark:border-white/10 bg-white/90 dark:bg-[#131B2E]/95">
+		<div class="flex flex-wrap items-start justify-between gap-4">
+			<div class="space-y-1.5 max-w-2xl">
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wide uppercase bg-[#2A1155] text-white dark:bg-white/10 dark:text-[#C5E86C] border border-[#C5E86C]/40">
+						Nano Banana 3 Studio
+					</span>
+					<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-[#EDE9FE] text-[#4C1D95] dark:bg-purple-950/70 dark:text-purple-200 border border-[#7C3AED]/30">
+						gemini-nano-banana-3
+					</span>
+				</div>
+				<h3 class="text-xl sm:text-2xl font-black tracking-tight text-[#2A1155] dark:text-white font-display">
+					{title}
+				</h3>
+				<p class="text-sm text-[#2A1155]/80 dark:text-slate-300 leading-relaxed">
+					{subtitle}
+				</p>
+			</div>
+
+			{/* Mode Switcher + Repo Link */}
+			<div class="flex flex-col items-stretch sm:items-end gap-2">
+				<div class="inline-flex rounded-xl border-2 border-[#2A1155]/20 dark:border-white/15 bg-[#FAF9FC] dark:bg-[#060E20] p-1">
+					<button
+						type="button"
+						data-nb3-mode="demo"
+						aria-pressed="true"
+						class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition cursor-pointer bg-[#7C3AED] text-white shadow-sm"
+					>
+						Instant Demo ($0)
+					</button>
+					<button
+						type="button"
+						data-nb3-mode="byok"
+						aria-pressed="false"
+						class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition cursor-pointer text-[#2A1155] dark:text-slate-300 hover:text-[#7C3AED]"
+					>
+						Live API (BYOK)
+					</button>
+				</div>
+				<a
+					href={repoUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-flex items-center justify-center gap-1.5 font-mono text-xs font-bold text-[#7C3AED] dark:text-[#C084FC] hover:underline"
+				>
+					<span>Starter Repo: CodingCatDev/nano-banana-3-layers-starter ↗</span>
+				</a>
+			</div>
+		</div>
+
+		{/* BYOK API Key Drawer (shown when Live API Mode is selected) */}
+		<div
+			data-nb3-byok-bar
+			hidden
+			class="mt-4 p-3.5 rounded-2xl border-2 border-[#7C3AED]/35 bg-[#EDE9FE]/55 dark:bg-[#060E20] dark:border-[#C084FC]/35"
+		>
+			<div class="flex flex-wrap items-center gap-3">
+				<label
+					for={`${instanceId}-api-key`}
+					class="font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 shrink-0"
+				>
+					Paid-Tier Gemini API Key:
+				</label>
+				<input
+					id={`${instanceId}-api-key`}
+					data-nb3-api-key
+					type="password"
+					autocomplete="off"
+					spellcheck="false"
+					placeholder="AIza... (kept in browser memory only, sent via stateless /api/nano-banana-3 relay)"
+					class="flex-1 min-w-[220px] px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-white dark:bg-[#131B2E] font-mono text-xs text-[#2A1155] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]"
+				/>
+				<button
+					type="button"
+					data-nb3-clear-key
+					class="px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-white dark:bg-[#131B2E] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] cursor-pointer"
+				>
+					Clear Key
+				</button>
+			</div>
+			<p class="mt-2 text-xs text-[#2A1155]/75 dark:text-slate-400">
+				Calls route through CodingCat.dev's stateless CORS relay (<code class="font-mono">/api/nano-banana-3</code> -> <code class="font-mono">POST /v1beta/interactions</code>). Your key is never stored or logged, and paid-tier billing goes directly to your own GCP project.
+			</p>
+		</div>
+
+		{/* Live API Status Banner */}
+		<div
+			data-nb3-status
+			aria-live="polite"
+			class="mt-3 hidden px-3.5 py-2 rounded-xl border font-mono text-xs"
+		></div>
+	</div>
+
+	{/* Single-Row Scrollable Accessible Tablist */}
+	<div class="border-b border-[#2A1155]/15 dark:border-white/10 bg-[#FAF9FC] dark:bg-[#0D1528]">
+		<div
+			class="nb3-tablist flex overflow-x-auto px-3 sm:px-5 gap-1"
+			role="tablist"
+			aria-label="Nano Banana 3 capabilities"
+		>
+			<button
+				type="button"
+				role="tab"
+				id={`${instanceId}-tab-layers`}
+				data-nb3-tab="layers"
+				aria-selected="true"
+				class="nb3-tab shrink-0 px-2.5 sm:px-3 py-3 font-mono text-xs sm:text-sm font-bold text-[#2A1155]/75 dark:text-slate-300 cursor-pointer"
+			>
+				1. Layers
+			</button>
+			<button
+				type="button"
+				role="tab"
+				id={`${instanceId}-tab-svg`}
+				data-nb3-tab="svg"
+				aria-selected="false"
+				tabindex="-1"
+				class="nb3-tab shrink-0 px-2.5 sm:px-3 py-3 font-mono text-xs sm:text-sm font-bold text-[#2A1155]/75 dark:text-slate-300 cursor-pointer"
+			>
+				2. Layered SVG
+			</button>
+			<button
+				type="button"
+				role="tab"
+				id={`${instanceId}-tab-alpha`}
+				data-nb3-tab="alpha"
+				aria-selected="false"
+				tabindex="-1"
+				class="nb3-tab shrink-0 px-2.5 sm:px-3 py-3 font-mono text-xs sm:text-sm font-bold text-[#2A1155]/75 dark:text-slate-300 cursor-pointer"
+			>
+				3. Alpha (&lt;16)
+			</button>
+			<button
+				type="button"
+				role="tab"
+				id={`${instanceId}-tab-mask`}
+				data-nb3-tab="mask"
+				aria-selected="false"
+				tabindex="-1"
+				class="nb3-tab shrink-0 px-2.5 sm:px-3 py-3 font-mono text-xs sm:text-sm font-bold text-[#2A1155]/75 dark:text-slate-300 cursor-pointer"
+			>
+				4. Hard Mask
+			</button>
+			<button
+				type="button"
+				role="tab"
+				id={`${instanceId}-tab-segment`}
+				data-nb3-tab="segment"
+				aria-selected="false"
+				tabindex="-1"
+				class="nb3-tab shrink-0 px-2.5 sm:px-3 py-3 font-mono text-xs sm:text-sm font-bold text-[#2A1155]/75 dark:text-slate-300 cursor-pointer"
+			>
+				5. Cutout
+			</button>
+			<button
+				type="button"
+				role="tab"
+				id={`${instanceId}-tab-upscale`}
+				data-nb3-tab="upscale"
+				aria-selected="false"
+				tabindex="-1"
+				class="nb3-tab shrink-0 px-2.5 sm:px-3 py-3 font-mono text-xs sm:text-sm font-bold text-[#2A1155]/75 dark:text-slate-300 cursor-pointer"
+			>
+				6. 8K &amp; Pricing
+			</button>
+		</div>
+	</div>
+
+	{/* Panel 1: Layer Decomposition (3 to 6 Registered RGBA Layers) */}
+	<div
+		role="tabpanel"
+		aria-labelledby={`${instanceId}-tab-layers`}
+		data-nb3-panel="layers"
+		tabindex="0"
+	>
+		<div class="p-4 sm:p-6 space-y-5">
+			{/* View Mode & Quick Action Toolbar */}
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div class="flex flex-wrap items-center gap-2">
+					<button
+						type="button"
+						data-layer-view="2d"
+						aria-pressed="true"
+						class="px-3 py-1.5 rounded-xl border-2 border-[#7C3AED] bg-[#7C3AED] text-white font-mono text-xs font-bold cursor-pointer"
+					>
+						Composite 2D
+					</button>
+					<button
+						type="button"
+						data-layer-view="3d"
+						aria-pressed="false"
+						class="px-3 py-1.5 rounded-xl border-2 border-[#2A1155]/20 dark:border-white/20 bg-white dark:bg-[#131B2E] text-[#2A1155] dark:text-slate-200 font-mono text-xs font-bold cursor-pointer"
+					>
+						3D Exploded Stack
+					</button>
+					<button
+						type="button"
+						data-layer-view="flat"
+						aria-pressed="false"
+						class="px-3 py-1.5 rounded-xl border-2 border-[#2A1155]/20 dark:border-white/20 bg-white dark:bg-[#131B2E] text-[#2A1155] dark:text-slate-200 font-mono text-xs font-bold cursor-pointer"
+					>
+						Compare Flat Original
+					</button>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-2">
+					<button
+						type="button"
+						data-layer-reset-pos
+						class="px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-white dark:bg-[#131B2E] text-[#2A1155] dark:text-slate-200 font-mono text-xs font-bold hover:border-[#7C3AED] cursor-pointer"
+					>
+						Reset Offsets
+					</button>
+					<button
+						type="button"
+						data-layer-export
+						class="px-3.5 py-1.5 rounded-xl border-2 border-[#2A1155] bg-[#C5E86C] text-[#2A1155] font-mono text-xs font-extrabold shadow-[2px_2px_0_#2A1155] hover:translate-y-[-1px] transition cursor-pointer"
+					>
+						Export Recomposited PNG
+					</button>
+				</div>
+			</div>
+
+			{/* Main Layers Grid: Stage Left + Layer Controls Right */}
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+				<div class="lg:col-span-7 space-y-3">
+					<div
+						data-layer-stage
+						class="nb3-checkerboard relative w-full aspect-[4/3] rounded-2xl border-2 border-[#2A1155] dark:border-white/20 overflow-hidden select-none touch-none"
+					>
+						{/* 3D/2D Stack Container */}
+						<div
+							data-layer-stack
+							class="relative w-full h-full transition-transform duration-300"
+							style="transform-style: preserve-3d;"
+						></div>
+
+						{/* Flat Comparison Overlay */}
+						<img
+							data-layer-flat-img
+							src={`${assetBase}/source-flat.png?v=aj2`}
+							alt="Original flat poster before 4-layer decomposition"
+							class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none"
+						/>
+
+						{/* Drag Hint Badge */}
+						<div class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0B1326]/90 text-[#C5E86C] border border-[#C5E86C]/40 font-mono text-[11px] font-bold pointer-events-none">
+							<span data-layer-stage-hint>Drag foreground layers 1..3 directly on canvas</span>
+						</div>
+					</div>
+
+					{/* 3D Z-Spread Range Slider */}
+					<div class="flex items-center gap-3 px-3 py-2 rounded-xl border border-[#2A1155]/15 dark:border-white/15 bg-white dark:bg-[#131B2E]">
+						<label
+							for={`${instanceId}-z-spread`}
+							class="font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 shrink-0"
+						>
+							3D Z-Depth Spread:
+						</label>
+						<input
+							id={`${instanceId}-z-spread`}
+							data-layer-z-spread
+							type="range"
+							min="12"
+							max="88"
+							value="46"
+							class="nb3-range flex-1"
+						/>
+						<span data-layer-z-label class="font-mono text-xs font-bold text-[#7C3AED] dark:text-[#C084FC] w-12 text-right">
+							46px
+						</span>
+					</div>
+				</div>
+
+				{/* Right Column: Layer Stack & Background Swap */}
+				<div class="lg:col-span-5 space-y-4">
+					<div class="p-3.5 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white dark:bg-[#131B2E] space-y-2.5">
+						<div class="flex items-center justify-between">
+							<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+								Registered Z-Order Stack
+							</h4>
+							<span data-layer-count-pill class="px-2 py-0.5 rounded-full bg-[#EDE9FE] dark:bg-purple-950 text-[#7C3AED] dark:text-[#C084FC] font-mono text-[11px] font-bold">
+								4 Layers
+							</span>
+						</div>
+						<div data-layer-list class="space-y-2 max-h-[300px] overflow-y-auto pr-1"></div>
+					</div>
+
+					{/* 1-Click Layer 0 Background Swap */}
+					<div class="p-3.5 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white dark:bg-[#131B2E] space-y-2">
+						<div class="flex items-center justify-between gap-2">
+							<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+								Swap Layer 0 Background Only
+							</h4>
+							<span class="font-mono text-[10px] font-bold uppercase text-emerald-700 dark:text-[#86EFAC]">
+								Layers 1..3 Untouched
+							</span>
+						</div>
+						<div class="grid grid-cols-3 gap-2">
+							<button
+								type="button"
+								data-layer-bg-preset={`${assetBase}/layer-0-bg.png`}
+								class="px-2.5 py-2 rounded-xl border-2 border-[#7C3AED] bg-[#EDE9FE] dark:bg-purple-950/60 font-mono text-[11px] font-bold text-[#2A1155] dark:text-white cursor-pointer"
+							>
+								Twilight Kyoto
+							</button>
+							<button
+								type="button"
+								data-layer-bg-preset={`${assetBase}/layer-0-alt-sunset.png`}
+								class="px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-[11px] font-bold text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] cursor-pointer"
+							>
+								Golden Sunset
+							</button>
+							<button
+								type="button"
+								data-layer-bg-preset={`${assetBase}/layer-0-alt-chalk.png`}
+								class="px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-[11px] font-bold text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] cursor-pointer"
+							>
+								CodingCat Grid
+							</button>
+						</div>
+					</div>
+
+					{/* 1-Click Official 2D / 3D AJ Layer 2 Switcher */}
+					<div class="p-3.5 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white dark:bg-[#131B2E] space-y-2">
+						<div class="flex items-center justify-between gap-2">
+							<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+								Swap Layer 2 AJ Mascot
+							</h4>
+							<span class="font-mono text-[10px] font-bold uppercase text-[#7C3AED] dark:text-[#C084FC]">
+								Official 2D / 3D Rig
+							</span>
+						</div>
+						<div class="grid grid-cols-2 gap-2">
+							<button
+								type="button"
+								data-layer-aj-preset="2d"
+								aria-pressed="true"
+								class="px-2.5 py-2 rounded-xl border-2 border-[#7C3AED] bg-[#EDE9FE] dark:bg-purple-950/60 font-mono text-[11px] font-bold text-[#2A1155] dark:text-white cursor-pointer"
+							>
+								Official 2D AJ
+							</button>
+							<button
+								type="button"
+								data-layer-aj-preset="3d"
+								aria-pressed="false"
+								class="px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-[11px] font-bold text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] cursor-pointer"
+							>
+								Official 3D AJ
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			{/* Live BYOK Decomposition Runner */}
+			<div class="p-4 rounded-2xl border-2 border-dashed border-[#7C3AED]/45 bg-white/80 dark:bg-[#131B2E]/80 space-y-3">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div>
+						<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+							Decompose Your Own Image via Live Interactions API
+						</h4>
+						<p class="text-xs text-[#2A1155]/75 dark:text-slate-300">
+							Leave <code class="font-mono">response_format.background</code> unset so Layer 0 stays opaque and Layers 1..N return transparent RGBA PNGs.
+						</p>
+					</div>
+					<label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 cursor-pointer hover:border-[#7C3AED]">
+						<span data-layer-upload-label>Upload PNG / JPG</span>
+						<input data-layer-upload type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+					</label>
+				</div>
+
+				<div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+					<div class="md:col-span-6">
+						<label for={`${instanceId}-layer-desc`} class="block font-mono text-[11px] font-bold text-[#2A1155] dark:text-slate-300 mb-1">
+							Named Layer Groups (3 to 6 layers)
+						</label>
+						<textarea
+							id={`${instanceId}-layer-desc`}
+							data-layer-prompt
+							rows="2"
+							class="w-full px-3 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white"
+						>(1) clean inpainted background with all foreground subjects removed, (2) vermilion torii gate, (3) foreground cat and stone lantern, and (4) title lettering and border frame.</textarea>
+					</div>
+					<div class="md:col-span-2">
+						<label for={`${instanceId}-layer-ratio`} class="block font-mono text-[11px] font-bold text-[#2A1155] dark:text-slate-300 mb-1">
+							aspect_ratio
+						</label>
+						<select
+							id={`${instanceId}-layer-ratio`}
+							data-layer-ratio
+							class="w-full px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white"
+						>
+							<option value="4:3" selected>4:3 (match input)</option>
+							<option value="3:4">3:4</option>
+							<option value="1:1">1:1</option>
+							<option value="16:9">16:9</option>
+						</select>
+					</div>
+					<div class="md:col-span-2">
+						<label for={`${instanceId}-layer-thinking`} class="block font-mono text-[11px] font-bold text-[#2A1155] dark:text-slate-300 mb-1">
+							thinking_level
+						</label>
+						<select
+							id={`${instanceId}-layer-thinking`}
+							data-layer-thinking
+							class="w-full px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white"
+						>
+							<option value="high" selected>high (registered)</option>
+							<option value="medium">medium (faster)</option>
+						</select>
+					</div>
+					<div class="md:col-span-2 flex items-end">
+						<button
+							type="button"
+							data-layer-run-live
+							class="w-full px-3 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-mono text-xs font-extrabold shadow-sm transition cursor-pointer"
+						>
+							Split Layers Live
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{/* Panel 2: Layered SVG Generation (svg_layering) */}
+	<div
+		role="tabpanel"
+		aria-labelledby={`${instanceId}-tab-svg`}
+		data-nb3-panel="svg"
+		hidden="until-found"
+	>
+		<div class="p-4 sm:p-6 space-y-5">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+				<div class="lg:col-span-6 space-y-3">
+					<div
+						data-svg-stage
+						class="w-full aspect-[3/4] max-h-[520px] rounded-2xl border-2 border-[#2A1155] dark:border-white/20 bg-[#FAF5EB] overflow-hidden flex items-center justify-center p-3"
+					>
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" class="w-full h-full">
+							<g id="layer-background">
+								<rect width="720" height="960" fill="#FAF5EB" />
+								<rect x="28" y="28" width="664" height="904" rx="8" fill="#FAF5EB" stroke="#1E293B" stroke-width="6" />
+							</g>
+							<g id="layer-geometry">
+								<circle cx="360" cy="430" r="218" fill="#E07A5F" />
+								<path d="M96 680 L624 680 L550 848 L170 848 Z" fill="#1D3557" />
+								<rect x="96" y="640" width="528" height="22" fill="#F4A261" />
+							</g>
+							<g id="layer-instrument">
+								<path d="M326 266 L362 266 L362 518 Q362 586 416 586 Q468 586 468 524 L434 524 L434 494 L506 494 L506 536 Q506 632 414 632 Q314 632 314 520 L314 294 L276 280 L286 254 Z" fill="#F2CC8F" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+								<circle cx="338" cy="340" r="10" fill="#1D3557" />
+								<circle cx="338" cy="382" r="10" fill="#1D3557" />
+								<circle cx="338" cy="424" r="10" fill="#1D3557" />
+								<circle cx="338" cy="466" r="10" fill="#1D3557" />
+							</g>
+							<g id="layer-typography">
+								<text id="svg-title" data-editable-label="Poster Title" x="360" y="138" text-anchor="middle" fill="#1D3557" font-family="Inter, Arial Black, sans-serif" font-size="68" font-weight="900" letter-spacing="4">PARIS JAZZ 2026</text>
+								<text id="svg-subtitle" data-editable-label="Subtitle" x="360" y="186" text-anchor="middle" fill="#E07A5F" font-family="monospace" font-size="22" font-weight="800" letter-spacing="6">LAYERED SVG GENERATION</text>
+								<text id="svg-footer" data-editable-label="Footer Copy" x="360" y="772" text-anchor="middle" fill="#FAF5EB" font-family="Inter, sans-serif" font-size="19" font-weight="800" letter-spacing="2">EDITABLE &lt;TEXT&gt; &amp; &lt;G&gt; GROUPS</text>
+								<text id="svg-badge" data-editable-label="Model Badge" x="360" y="814" text-anchor="middle" fill="#F2CC8F" font-family="monospace" font-size="18" font-weight="700" letter-spacing="4">GEMINI-NANO-BANANA-3</text>
+							</g>
+						</svg>
+					</div>
+				</div>
+
+				<div class="lg:col-span-6 space-y-4">
+					<div class="p-4 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white dark:bg-[#131B2E] space-y-3">
+						<div class="flex items-center justify-between gap-2">
+							<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+								Live SVG DOM Inspector (&lt;g&gt; Groups &amp; &lt;text&gt;)
+							</h4>
+							<button
+								type="button"
+								data-svg-download
+								class="px-3 py-1.5 rounded-xl border-2 border-[#2A1155] bg-[#C5E86C] text-[#2A1155] font-mono text-xs font-extrabold shadow-[2px_2px_0_#2A1155] cursor-pointer"
+							>
+								Download .svg
+							</button>
+						</div>
+
+						<div class="space-y-2">
+							<div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+								Toggle &lt;g&gt; Layer Groups
+							</div>
+							<div data-svg-groups class="grid grid-cols-2 gap-2"></div>
+						</div>
+
+						<div class="space-y-2 pt-2 border-t border-[#2A1155]/10 dark:border-white/10">
+							<div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+								Edit Live Vector &lt;text&gt; Nodes
+							</div>
+							<div data-svg-texts class="space-y-2 max-h-[240px] overflow-y-auto pr-1"></div>
+						</div>
+					</div>
+
+					{/* Live BYOK SVG Generation */}
+					<div class="p-4 rounded-2xl border-2 border-dashed border-[#7C3AED]/45 bg-white/80 dark:bg-[#131B2E]/80 space-y-2.5">
+						<label for={`${instanceId}-svg-prompt`} class="block font-display text-sm font-black text-[#2A1155] dark:text-white">
+							Generate Live Editable SVG (task: "svg_layering", single-turn only)
+						</label>
+						<div class="flex flex-col sm:flex-row gap-2">
+							<input
+								id={`${instanceId}-svg-prompt`}
+								data-svg-prompt
+								type="text"
+								value="A minimalist mid-century modern poster for a jazz festival in Paris, bold geometric saxophone silhouette, warm terracotta, navy, and cream palette, clean title 'PARIS JAZZ 2026'."
+								class="flex-1 px-3 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white"
+							/>
+							<button
+								type="button"
+								data-svg-run-live
+								class="px-4 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-mono text-xs font-extrabold cursor-pointer shrink-0"
+							>
+								Generate SVG Live
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{/* Panel 3: Native Alpha Transparency & alpha < 16 Analyzer */}
+	<div
+		role="tabpanel"
+		aria-labelledby={`${instanceId}-tab-alpha`}
+		data-nb3-panel="alpha"
+		hidden="until-found"
+	>
+		<div class="p-4 sm:p-6 space-y-5">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+				<div class="lg:col-span-6 space-y-3">
+					<div
+						data-alpha-stage
+						class="nb3-checkerboard relative w-full aspect-square max-h-[420px] rounded-2xl border-2 border-[#2A1155] dark:border-white/20 overflow-hidden flex items-center justify-center"
+					>
+						<canvas
+							data-alpha-canvas
+							class="max-w-full max-h-full w-full h-full object-contain"
+						></canvas>
+					</div>
+
+					{/* Backdrop Swatches */}
+					<div class="flex flex-wrap items-center gap-2">
+						<span class="font-mono text-xs font-bold text-[#2A1155] dark:text-slate-300">
+							Backdrop:
+						</span>
+						<button type="button" data-alpha-bg="checker" class="px-2.5 py-1 rounded-lg border-2 border-[#7C3AED] font-mono text-xs font-bold bg-white dark:bg-[#131B2E] text-[#2A1155] dark:text-white cursor-pointer">
+							Checkerboard
+						</button>
+						<button type="button" data-alpha-bg="#0B1326" class="px-2.5 py-1 rounded-lg border border-[#2A1155]/25 dark:border-white/20 font-mono text-xs font-bold bg-[#0B1326] text-white cursor-pointer">
+							Obsidian
+						</button>
+						<button type="button" data-alpha-bg="#FAF9FC" class="px-2.5 py-1 rounded-lg border border-[#2A1155]/25 font-mono text-xs font-bold bg-[#FAF9FC] text-[#2A1155] cursor-pointer">
+							Chalk
+						</button>
+						<button type="button" data-alpha-bg="#7C3AED" class="px-2.5 py-1 rounded-lg border border-[#2A1155]/25 font-mono text-xs font-bold bg-[#7C3AED] text-white cursor-pointer">
+							Royal Purple
+						</button>
+						<button type="button" data-alpha-bg="#C5E86C" class="px-2.5 py-1 rounded-lg border border-[#2A1155]/25 font-mono text-xs font-bold bg-[#C5E86C] text-[#2A1155] cursor-pointer">
+							Lime
+						</button>
+					</div>
+				</div>
+
+				<div class="lg:col-span-6 space-y-4">
+					<div class="p-4 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white dark:bg-[#131B2E] space-y-3">
+						<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+							Live Empty-Space Alpha Threshold &amp; Tight Bounding Box
+						</h4>
+						<p class="text-xs text-[#2A1155]/75 dark:text-slate-300">
+							Generated RGBA PNGs can carry sparse background trace pixels (alpha 1 to 5). Slide the cutoff below to see why Gemini docs recommend treating <code class="font-mono">alpha &lt; 16</code> as empty before cropping.
+						</p>
+						<div class="flex items-center gap-3">
+							<label for={`${instanceId}-alpha-thresh`} class="font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 shrink-0">
+								Alpha Cutoff:
+							</label>
+							<input
+								id={`${instanceId}-alpha-thresh`}
+								data-alpha-threshold
+								type="range"
+								min="0"
+								max="64"
+								value="16"
+								class="nb3-range flex-1"
+							/>
+							<span data-alpha-thresh-val class="font-mono text-xs font-extrabold text-[#7C3AED] dark:text-[#C084FC] w-10 text-right">
+								16
+							</span>
+						</div>
+
+						<div class="grid grid-cols-3 gap-2 pt-1 font-mono text-xs">
+							<div class="p-2.5 rounded-xl bg-[#FAF9FC] dark:bg-[#060E20] border border-[#2A1155]/15 dark:border-white/10">
+								<div class="text-[10px] uppercase text-slate-500">Trace Stripped</div>
+								<div data-alpha-stripped class="font-extrabold text-[#7C3AED] dark:text-[#C084FC]">0 px</div>
+							</div>
+							<div class="p-2.5 rounded-xl bg-[#FAF9FC] dark:bg-[#060E20] border border-[#2A1155]/15 dark:border-white/10">
+								<div class="text-[10px] uppercase text-slate-500">Tight Bounds</div>
+								<div data-alpha-bbox class="font-extrabold text-[#2A1155] dark:text-white">0 x 0</div>
+							</div>
+							<div class="p-2.5 rounded-xl bg-[#FAF9FC] dark:bg-[#060E20] border border-[#2A1155]/15 dark:border-white/10">
+								<div class="text-[10px] uppercase text-slate-500">Alpha Range</div>
+								<div data-alpha-range class="font-extrabold text-emerald-700 dark:text-[#86EFAC]">0..255</div>
+							</div>
+						</div>
+					</div>
+
+					{/* Live BYOK Transparent Generate + Stateful previous_interaction_id Follow-Up */}
+					<div class="p-4 rounded-2xl border-2 border-dashed border-[#7C3AED]/45 bg-white/80 dark:bg-[#131B2E]/80 space-y-3">
+						<div class="flex items-center justify-between gap-2">
+							<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+								Live Generate &amp; Stateful Follow-Up
+							</h4>
+							<span data-alpha-prev-id class="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400">
+								No interaction ID yet
+							</span>
+						</div>
+						<div class="flex flex-col sm:flex-row gap-2">
+							<input
+								data-alpha-prompt
+								type="text"
+								aria-label="Transparent asset prompt"
+								value="A brass steampunk compass game icon with crisp silhouette edges, zero white outline, zero outer glow, and zero drop shadow."
+								class="flex-1 px-3 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white"
+							/>
+							<button
+								type="button"
+								data-alpha-run-generate
+								class="px-3.5 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-mono text-xs font-extrabold cursor-pointer shrink-0"
+							>
+								Generate RGBA
+							</button>
+						</div>
+						<div class="flex flex-col sm:flex-row gap-2">
+							<input
+								data-alpha-edit-prompt
+								type="text"
+								aria-label="Follow-up edit prompt"
+								value="Turn the brass into weathered verdigris copper. Keep the original silhouette and transparency intact."
+								class="flex-1 px-3 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white"
+							/>
+							<button
+								type="button"
+								data-alpha-run-edit
+								class="px-3.5 py-2 rounded-xl border-2 border-[#2A1155] bg-[#C5E86C] text-[#2A1155] font-mono text-xs font-extrabold cursor-pointer shrink-0"
+							>
+								Follow-up Edit
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{/* Panel 4: Hard Mask-Based Editing */}
+	<div
+		role="tabpanel"
+		aria-labelledby={`${instanceId}-tab-mask`}
+		data-nb3-panel="mask"
+		hidden="until-found"
+	>
+		<div class="p-4 sm:p-6 space-y-5">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+				<div class="lg:col-span-7 space-y-3">
+					<div class="relative w-full aspect-[4/3] rounded-2xl border-2 border-[#2A1155] dark:border-white/20 overflow-hidden bg-[#0B1326] select-none touch-none">
+						<img
+							data-mask-base-img
+							src={`${assetBase}/mask-base.png`}
+							alt="Original workshop desk scene with blue mug"
+							class="absolute inset-0 w-full h-full object-contain pointer-events-none"
+						/>
+						<div
+							data-mask-after-wrap
+							class="absolute inset-0 overflow-hidden pointer-events-none"
+							style="clip-path: inset(0 0 0 50%);"
+						>
+							<img
+								data-mask-edited-img
+								src={`${assetBase}/mask-edited.png`}
+								alt="Hard-mask edited desk scene with terracotta mug"
+								class="w-full h-full object-contain"
+							/>
+						</div>
+						<canvas
+							data-mask-paint-canvas
+							width="960"
+							height="720"
+							class="absolute inset-0 w-full h-full cursor-crosshair opacity-45"
+						></canvas>
+						<div
+							data-mask-divider
+							class="absolute inset-y-0 w-0.5 bg-[#C5E86C] shadow-[0_0_12px_#C5E86C] pointer-events-none"
+							style="left: 50%;"
+						></div>
+					</div>
+
+					<div class="flex items-center gap-3 px-3 py-2 rounded-xl border border-[#2A1155]/15 dark:border-white/15 bg-white dark:bg-[#131B2E]">
+						<label for={`${instanceId}-mask-wipe`} class="font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 shrink-0">
+							Before / After Wipe:
+						</label>
+						<input
+							id={`${instanceId}-mask-wipe`}
+							data-mask-wipe
+							type="range"
+							min="0"
+							max="100"
+							value="50"
+							class="nb3-range flex-1"
+						/>
+						<span data-mask-wipe-val class="font-mono text-xs font-bold text-[#7C3AED] dark:text-[#C084FC] w-10 text-right">
+							50%
+						</span>
+					</div>
+				</div>
+
+				<div class="lg:col-span-5 space-y-4">
+					<div class="p-4 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white dark:bg-[#131B2E] space-y-3">
+						<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+							Binary Mask Painter (White &gt; 127 Edits)
+						</h4>
+						<p class="text-xs text-[#2A1155]/75 dark:text-slate-300">
+							Paint directly over the mug to define editable white pixels (<code class="font-mono">base_image</code> + lossless PNG <code class="font-mono">mask</code>). Black pixels stay preserved.
+						</p>
+						<div class="flex flex-wrap gap-2">
+							<button type="button" data-mask-tool="paint" class="px-3 py-1.5 rounded-xl bg-[#7C3AED] text-white font-mono text-xs font-bold cursor-pointer">
+								Paint White (Edit)
+							</button>
+							<button type="button" data-mask-tool="erase" class="px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 cursor-pointer">
+								Erase Black (Lock)
+							</button>
+							<button type="button" data-mask-preset class="px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 cursor-pointer">
+								Preset Mug Mask
+							</button>
+							<button type="button" data-mask-clear class="px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 cursor-pointer">
+								Clear
+							</button>
+						</div>
+						<div class="flex items-center gap-3">
+							<label for={`${instanceId}-mask-brush`} class="font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 shrink-0">
+								Brush:
+							</label>
+							<input id={`${instanceId}-mask-brush`} data-mask-brush type="range" min="16" max="110" value="48" class="nb3-range flex-1" />
+							<span data-mask-brush-val class="font-mono text-xs font-bold text-[#7C3AED] dark:text-[#C084FC] w-10 text-right">48px</span>
+						</div>
+					</div>
+
+					<div class="p-4 rounded-2xl border-2 border-dashed border-[#7C3AED]/45 bg-white/80 dark:bg-[#131B2E]/80 space-y-2.5">
+						<label for={`${instanceId}-mask-prompt`} class="block font-display text-sm font-black text-[#2A1155] dark:text-white">
+							Hard Mask Replacement Prompt (Live API)
+						</label>
+						<textarea
+							id={`${instanceId}-mask-prompt`}
+							data-mask-prompt
+							rows="2"
+							class="w-full px-3 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white"
+						>Replace the cracked blue mug inside the masked area with a matte terracotta ceramic mug with a carved leaf pattern, matching the soft workshop lighting.</textarea>
+						<button
+							type="button"
+							data-mask-run-live
+							class="w-full px-4 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-mono text-xs font-extrabold cursor-pointer"
+						>
+							Run Hard Mask Edit Live
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{/* Panel 5: Object Segmentation with Visual Markup */}
+	<div
+		role="tabpanel"
+		aria-labelledby={`${instanceId}-tab-segment`}
+		data-nb3-panel="segment"
+		hidden="until-found"
+	>
+		<div class="p-4 sm:p-6 space-y-5">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div class="flex flex-wrap gap-2">
+					<button type="button" data-seg-view="clean" class="px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-white dark:bg-[#131B2E] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 cursor-pointer">
+						Image 1: Clean Scene
+					</button>
+					<button type="button" data-seg-view="marked" class="px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-white dark:bg-[#131B2E] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 cursor-pointer">
+						Image 2: Red-Box Markup
+					</button>
+					<button type="button" data-seg-view="cutout" class="px-3 py-1.5 rounded-xl border-2 border-[#7C3AED] bg-[#7C3AED] font-mono text-xs font-bold text-white cursor-pointer">
+						Output: Isolated RGBA Cutout
+					</button>
+				</div>
+				<button type="button" data-seg-reset-box class="px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-white dark:bg-[#131B2E] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 cursor-pointer">
+					Reset Red Box
+				</button>
+			</div>
+
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+				<div class="lg:col-span-7">
+					<div class="nb3-checkerboard relative w-full aspect-[4/3] rounded-2xl border-2 border-[#2A1155] dark:border-white/20 overflow-hidden select-none touch-none">
+						<img
+							data-seg-img
+							src={`${assetBase}/seg-cutout.png`}
+							alt="Object segmentation preview"
+							class="w-full h-full object-contain pointer-events-none"
+						/>
+						<canvas
+							data-seg-canvas
+							width="960"
+							height="720"
+							class="hidden absolute inset-0 w-full h-full cursor-crosshair"
+						></canvas>
+					</div>
+				</div>
+				<div class="lg:col-span-5 space-y-4">
+					<div class="p-4 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white dark:bg-[#131B2E] space-y-2">
+						<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+							Disambiguate Crowded Frames with Red Markup
+						</h4>
+						<p class="text-xs text-[#2A1155]/75 dark:text-slate-300 leading-relaxed">
+							Send the untouched original as <strong>Image 1</strong> and a copy with a red box as <strong>Image 2</strong>. Passing the clean frame first stops red pixels from bleeding onto extracted glass edges. Switch to <strong>Image 2</strong> and drag a new red box for Live API extraction.
+						</p>
+					</div>
+					<div class="p-4 rounded-2xl border-2 border-dashed border-[#7C3AED]/45 bg-white/80 dark:bg-[#131B2E]/80 space-y-2.5">
+						<label for={`${instanceId}-seg-prompt`} class="block font-display text-sm font-black text-[#2A1155] dark:text-white">
+							Segmentation Prompt (Live API)
+						</label>
+						<textarea
+							id={`${instanceId}-seg-prompt`}
+							data-seg-prompt
+							rows="3"
+							class="w-full px-3 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white"
+						>Image 1 is the clean original photo. Image 2 has a red box around one specific bottle. Extract ONLY the bottle indicated by the red box from Image 1 onto a transparent background, keeping its original canvas position, scale, and glass highlights. Do not include the red box or any neighboring objects.</textarea>
+						<button
+							type="button"
+							data-seg-run-live
+							class="w-full px-4 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-mono text-xs font-extrabold cursor-pointer"
+						>
+							Extract Marked Cutout Live
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{/* Panel 6: 8K Upscaling & Official Cost Estimator */}
+	<div
+		role="tabpanel"
+		aria-labelledby={`${instanceId}-tab-upscale`}
+		data-nb3-panel="upscale"
+		hidden="until-found"
+	>
+		<div class="p-4 sm:p-6 space-y-5">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+				<div class="lg:col-span-6 space-y-3">
+					<div class="relative w-full aspect-[4/3] rounded-2xl border-2 border-[#2A1155] dark:border-white/20 overflow-hidden bg-[#0F172A]">
+						<img
+							data-upscale-low
+							src={`${assetBase}/upscale-1k.png`}
+							alt="Soft 1K base architectural conservatory"
+							class="w-full h-full object-cover"
+						/>
+						<div
+							data-upscale-high-wrap
+							class="absolute inset-0 overflow-hidden"
+							style="clip-path: inset(0 0 0 50%);"
+						>
+							<img
+								data-upscale-high
+								src={`${assetBase}/upscale-4k.png`}
+								alt="4K direct upscaled conservatory detail"
+								class="w-full h-full object-cover"
+							/>
+						</div>
+						<div
+							data-upscale-divider
+							class="absolute inset-y-0 w-0.5 bg-[#C5E86C] shadow-[0_0_12px_#C5E86C] pointer-events-none"
+							style="left: 50%;"
+						></div>
+						<div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#0B1326]/90 text-slate-200 font-mono text-[10px] font-bold">
+							1K Input
+						</div>
+						<div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[#0B1326]/90 text-[#C5E86C] font-mono text-[10px] font-bold">
+							task: "upscale" (4K/8K)
+						</div>
+					</div>
+					<div class="flex items-center gap-3 px-3 py-2 rounded-xl border border-[#2A1155]/15 dark:border-white/15 bg-white dark:bg-[#131B2E]">
+						<label for={`${instanceId}-upscale-wipe`} class="font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 shrink-0">
+							1K vs 4K Wipe:
+						</label>
+						<input id={`${instanceId}-upscale-wipe`} data-upscale-wipe type="range" min="0" max="100" value="50" class="nb3-range flex-1" />
+						<button type="button" data-upscale-run-live class="px-3 py-1.5 rounded-lg bg-[#7C3AED] text-white font-mono text-xs font-bold cursor-pointer shrink-0">
+							Upscale Live
+						</button>
+					</div>
+				</div>
+
+				{/* Interactive Official Pricing & Latency Calculator */}
+				<div class="lg:col-span-6 p-4 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white dark:bg-[#131B2E] space-y-4">
+					<div class="flex items-center justify-between gap-2">
+						<h4 class="font-display text-sm font-black text-[#2A1155] dark:text-white">
+							Official Pricing &amp; Latency Estimator
+						</h4>
+						<span class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-[#86EFAC]">
+							Paid Tier Rates
+						</span>
+					</div>
+
+					<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+						<div>
+							<label for={`${instanceId}-cost-tier`} class="block font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">API Tier</label>
+							<select id={`${instanceId}-cost-tier`} data-cost-tier class="w-full px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white">
+								<option value="standard" selected>Standard ($30/1M img)</option>
+								<option value="batch">Batch API ($15/1M img)</option>
+							</select>
+						</div>
+						<div>
+							<label for={`${instanceId}-cost-size`} class="block font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">image_size</label>
+							<select id={`${instanceId}-cost-size`} data-cost-size class="w-full px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white">
+								<option value="1K">1K (1,120 tok)</option>
+								<option value="2K" selected>2K (1,680 tok)</option>
+								<option value="4K">4K (3,780 tok)</option>
+								<option value="8K">8K (11,340 tok)</option>
+							</select>
+						</div>
+						<div>
+							<label for={`${instanceId}-cost-layers`} class="block font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Output Images</label>
+							<select id={`${instanceId}-cost-layers`} data-cost-layers class="w-full px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white">
+								<option value="1">1 Image</option>
+								<option value="3">3 Layers</option>
+								<option value="4" selected>4 Layers</option>
+								<option value="6">6 Layers</option>
+							</select>
+						</div>
+					</div>
+
+					<div class="grid grid-cols-3 gap-2.5 font-mono">
+						<div class="p-3 rounded-xl bg-[#FAF9FC] dark:bg-[#060E20] border border-[#2A1155]/15 dark:border-white/10">
+							<div class="text-[10px] uppercase text-slate-500">Per Image</div>
+							<div data-cost-per-img class="text-base font-extrabold text-[#2A1155] dark:text-white">$0.0504</div>
+						</div>
+						<div class="p-3 rounded-xl bg-[#FAF9FC] dark:bg-[#060E20] border border-[#2A1155]/15 dark:border-white/10">
+							<div class="text-[10px] uppercase text-slate-500">Per Request</div>
+							<div data-cost-per-req class="text-base font-extrabold text-[#7C3AED] dark:text-[#C084FC]">$0.2016</div>
+						</div>
+						<div class="p-3 rounded-xl bg-[#FAF9FC] dark:bg-[#060E20] border border-[#2A1155]/15 dark:border-white/10">
+							<div class="text-[10px] uppercase text-slate-500">1,000 Calls</div>
+							<div data-cost-per-k class="text-base font-extrabold text-emerald-700 dark:text-[#86EFAC]">$201.60</div>
+						</div>
+					</div>
+
+					<p class="text-xs text-[#2A1155]/75 dark:text-slate-400">
+						Direct upscaling rules: pass image input(s) only with <strong>no text prompt</strong>, omit <code class="font-mono">aspect_ratio</code>, and supply at least a <code class="font-mono">2K</code> source when targeting <code class="font-mono">8K</code>.
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{/* Synchronized Code Drawer (TypeScript / Python / REST) */}
+	<div class="border-t border-[#2A1155]/15 dark:border-white/10 bg-[#0B1326] text-slate-100">
+		<div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/10 bg-[#060E20]">
+			<div class="flex items-center gap-1.5">
+				<span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#C5E86C] mr-2">
+					Sync Code:
+				</span>
+				<button type="button" data-code-lang="ts" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-[#7C3AED] text-white cursor-pointer">
+					TypeScript (@google/genai)
+				</button>
+				<button type="button" data-code-lang="py" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold text-slate-300 hover:text-white cursor-pointer">
+					Python
+				</button>
+				<button type="button" data-code-lang="curl" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold text-slate-300 hover:text-white cursor-pointer">
+					REST (curl)
+				</button>
+			</div>
+			<button
+				type="button"
+				data-code-copy
+				class="px-3 py-1 rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 font-mono text-xs font-bold text-[#38BDF8] cursor-pointer"
+			>
+				Copy Snippet
+			</button>
+		</div>
+		<pre class="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-slate-100"><code data-code-output></code></pre>
+	</div>
+
+	{/* AJ Pro-Tip Footer Strip */}
+	<div class="px-4 sm:px-6 py-3 border-t border-[#2A1155]/15 dark:border-white/10 bg-[#EDE9FE]/55 dark:bg-[#131B2E] flex flex-wrap items-center justify-between gap-2 text-xs text-[#2A1155] dark:text-slate-300">
+		<div class="flex items-center gap-2">
+			<AjMascot variant="head" state="podcast-groove" cls="w-9 h-9 shrink-0" showYarnBall={false} />
+			<span class="px-2 py-0.5 rounded-md bg-[#7C3AED] text-white font-mono text-[10px] font-extrabold uppercase">
+				AJ Tip
+			</span>
+			<span>{ajNote}</span>
+		</div>
+		<span class="font-mono text-[11px] font-bold text-[#7C3AED] dark:text-[#C084FC]">
+			POST /v1beta/interactions · Api-Revision: 2026-05-20
+		</span>
+	</div>
+</section>
+
+<style>
+	.nb3-checkerboard {
+		background-color: #131b2e;
+		background-image:
+			linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+			linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+			linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%),
+			linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%);
+		background-size: 20px 20px;
+		background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+	}
+
+	.nb3-tab {
+		position: relative;
+		white-space: nowrap;
+	}
+
+	.nb3-tab[aria-selected="true"] {
+		color: #7c3aed;
+	}
+
+	:global(.dark) .nb3-tab[aria-selected="true"] {
+		color: #c5e86c;
+	}
+
+	.nb3-tab[aria-selected="true"]::after {
+		content: "";
+		position: absolute;
+		inset: auto 8px 0;
+		border-block-end: 3px solid currentColor;
+	}
+
+	.nb3-studio-root :global(.nb3-range) {
+		--slider-track-size: 0.45rem;
+		--slider-thumb-size: 1.15rem;
+		--slider-track-color: rgba(42, 17, 85, 0.2);
+		--slider-fill-color: #7c3aed;
+		--slider-thumb-color: #7c3aed;
+		--attr-min: 0;
+		--attr-max: 100;
+		--control-value: 50;
+		--slider-progress: calc(
+			(var(--control-value) - var(--attr-min)) /
+				(var(--attr-max) - var(--attr-min)) * 100%
+		);
+		appearance: none;
+		block-size: 2rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+	}
+
+	:global(.dark) .nb3-studio-root :global(.nb3-range) {
+		--slider-track-color: rgba(255, 255, 255, 0.2);
+		--slider-fill-color: #c084fc;
+		--slider-thumb-color: #c5e86c;
+	}
+
+	.nb3-studio-root :global(.nb3-range)::-webkit-slider-runnable-track {
+		block-size: var(--slider-track-size);
+		border-radius: 999px;
+		background: linear-gradient(
+			to right,
+			var(--slider-fill-color) var(--slider-progress),
+			var(--slider-track-color) var(--slider-progress)
+		);
+	}
+
+	.nb3-studio-root :global(.nb3-range)::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		inline-size: var(--slider-thumb-size);
+		block-size: var(--slider-thumb-size);
+		margin-block-start: calc(
+			(var(--slider-track-size) - var(--slider-thumb-size)) / 2
+		);
+		border: 2px solid #2a1155;
+		border-radius: 50%;
+		background: var(--slider-thumb-color);
+	}
+
+	.nb3-studio-root :global(.nb3-range)::-moz-range-track {
+		block-size: var(--slider-track-size);
+		border-radius: 999px;
+		background: var(--slider-track-color);
+	}
+
+	.nb3-studio-root :global(.nb3-range)::-moz-range-progress {
+		block-size: var(--slider-track-size);
+		border-radius: 999px;
+		background: var(--slider-fill-color);
+	}
+
+	.nb3-studio-root :global(.nb3-range)::-moz-range-thumb {
+		inline-size: var(--slider-thumb-size);
+		block-size: var(--slider-thumb-size);
+		border: 2px solid #2a1155;
+		border-radius: 50%;
+		background: var(--slider-thumb-color);
+	}
+
+	.nb3-studio-root :global(.nb3-range):focus-visible {
+		outline: 2px solid var(--slider-fill-color);
+		outline-offset: 4px;
+	}
+</style>
+
+<script>
+	interface LayerItem {
+		id: string;
+		label: string;
+		role: "bg" | "fg";
+		src: string;
+		visible: boolean;
+		opacity: number;
+		dx: number;
+		dy: number;
+	}
+
+	type StudioTabId = "layers" | "svg" | "alpha" | "mask" | "segment" | "upscale";
+	type CodeLang = "ts" | "py" | "curl";
+
+	function syncRangeCss(input: HTMLInputElement) {
+		input.style.setProperty("--attr-min", input.min || "0");
+		input.style.setProperty("--attr-max", input.max || "100");
+		input.style.setProperty("--control-value", input.value);
+	}
+
+	function initNanoBananaStudio(root: HTMLElement) {
+		const assetBase = root.dataset.assetBase || "/images/posts/nano-banana-3-layers";
+		const ajCacheBust = "v=aj2";
+		const aj2dSrc = `${assetBase}/layer-2-subject.png?${ajCacheBust}`;
+		const aj3dSrc = `${assetBase}/layer-2-subject-3d.png?${ajCacheBust}`;
+		const flat2dSrc = `${assetBase}/source-flat.png?${ajCacheBust}`;
+		const flat3dSrc = `${assetBase}/source-flat-3d.png?${ajCacheBust}`;
+
+		let activeTab: StudioTabId = "layers";
+		let codeLang: CodeLang = "ts";
+		let layerView: "2d" | "3d" | "flat" = "2d";
+		let ajVariant: "2d" | "3d" = "2d";
+		let hasCustomLayers = false;
+		let zSpread = 46;
+		let tiltX = 16;
+		let tiltY = -18;
+		let uploadedFlatDataUrl: string | null = null;
+		let lastInteractionId: string | null = null;
+
+		const layers: LayerItem[] = [
+			{
+				id: "layer-0",
+				label: "Layer 0: Inpainted Background",
+				role: "bg",
+				src: `${assetBase}/layer-0-bg.png`,
+				visible: true,
+				opacity: 1,
+				dx: 0,
+				dy: 0,
+			},
+			{
+				id: "layer-1",
+				label: "Layer 1: Vermilion Torii Gate",
+				role: "fg",
+				src: `${assetBase}/layer-1-midground.png`,
+				visible: true,
+				opacity: 1,
+				dx: 0,
+				dy: 0,
+			},
+			{
+				id: "layer-2",
+				label: "Layer 2: Official 2D AJ & Lantern",
+				role: "fg",
+				src: aj2dSrc,
+				visible: true,
+				opacity: 1,
+				dx: 0,
+				dy: 0,
+			},
+			{
+				id: "layer-3",
+				label: "Layer 3: Title & Border Frame",
+				role: "fg",
+				src: `${assetBase}/layer-3-typography.png`,
+				visible: true,
+				opacity: 1,
+				dx: 0,
+				dy: 0,
+			},
+		];
+
+		const byokBar = root.querySelector<HTMLElement>("[data-nb3-byok-bar]");
+		const apiKeyInput = root.querySelector<HTMLInputElement>("[data-nb3-api-key]");
+		const statusBanner = root.querySelector<HTMLElement>("[data-nb3-status]");
+		const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-nb3-tab]"));
+		const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-nb3-panel]"));
+
+		function setStatus(kind: "info" | "success" | "error", msg: string) {
+			if (!statusBanner) return;
+			statusBanner.classList.remove("hidden");
+			const palette =
+				kind === "error"
+					? "border-rose-500/50 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+					: kind === "success"
+						? "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-[#86EFAC]"
+						: "border-[#38BDF8]/50 bg-[#38BDF8]/10 text-[#0369A1] dark:text-[#38BDF8]";
+			statusBanner.className = `mt-3 px-3.5 py-2 rounded-xl border font-mono text-xs ${palette}`;
+			statusBanner.textContent = msg;
+		}
+
+		function getByokKey(): string {
+			return apiKeyInput?.value.trim() || "";
+		}
+
+		function setMode(next: "demo" | "byok") {
+			if (byokBar) {
+				byokBar.hidden = next !== "byok";
+			}
+			root.querySelectorAll<HTMLButtonElement>("[data-nb3-mode]").forEach((btn) => {
+				const active = btn.dataset.nb3Mode === next;
+				btn.setAttribute("aria-pressed", String(active));
+				btn.className = active
+					? "px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition cursor-pointer bg-[#7C3AED] text-white shadow-sm"
+					: "px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition cursor-pointer text-[#2A1155] dark:text-slate-300 hover:text-[#7C3AED]";
+			});
+		}
+
+		root.querySelectorAll<HTMLButtonElement>("[data-nb3-mode]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const next = btn.dataset.nb3Mode === "byok" ? "byok" : "demo";
+				setMode(next);
+			});
+		});
+
+		root.querySelector<HTMLButtonElement>("[data-nb3-clear-key]")?.addEventListener("click", () => {
+			if (apiKeyInput) apiKeyInput.value = "";
+			setStatus("info", "Cleared browser-memory API key.");
+		});
+
+		async function runRelay(payload: Record<string, unknown>) {
+			const key = getByokKey();
+			if (!key) {
+				setMode("byok");
+				apiKeyInput?.focus();
+				setStatus(
+					"error",
+					"Enter your paid-tier Gemini API key above to run Live API Mode.",
+				);
+				throw new Error("Missing BYOK key");
+			}
+			setStatus("info", "Calling gemini-nano-banana-3 via /api/nano-banana-3...");
+			const res = await fetch("/api/nano-banana-3", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"x-goog-api-key": key,
+				},
+				body: JSON.stringify({ model: "gemini-nano-banana-3", ...payload }),
+			});
+			const data = (await res.json()) as {
+				id?: string | null;
+				detail?: string;
+				title?: string;
+				images?: Array<{ index: number; mime_type: string; data: string; is_svg: boolean }>;
+				texts?: string[];
+				thoughts?: string[];
+				elapsedMs?: number;
+			};
+			if (!res.ok) {
+				const detail = data?.detail || data?.title || `HTTP ${res.status}`;
+				setStatus("error", `Gemini API error (${res.status}): ${detail}`);
+				throw new Error(detail);
+			}
+			if (data?.id) {
+				lastInteractionId = String(data.id);
+				const prevEl = root.querySelector<HTMLElement>("[data-alpha-prev-id]");
+				if (prevEl) prevEl.textContent = `ID: ${lastInteractionId.slice(0, 18)}...`;
+			}
+			setStatus(
+				"success",
+				`Completed in ${(Number(data.elapsedMs || 0) / 1000).toFixed(1)}s · returned ${data.images?.length || 0} asset(s).`,
+			);
+			return {
+				id: data.id ?? null,
+				images: data.images ?? [],
+				texts: data.texts ?? [],
+				thoughts: data.thoughts ?? [],
+				elapsedMs: Number(data.elapsedMs || 0),
+			};
+		}
+
+		// Accessible Tab Switching + beforematch support
+		function selectTab(nextTab: StudioTabId, moveFocus = false) {
+			activeTab = nextTab;
+			tabs.forEach((tab) => {
+				const selected = tab.dataset.nb3Tab === nextTab;
+				tab.setAttribute("aria-selected", String(selected));
+				tab.tabIndex = selected ? 0 : -1;
+				if (selected && moveFocus) {
+					tab.focus();
+				}
+				if (selected) {
+					tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+				}
+			});
+			panels.forEach((panel) => {
+				const match = panel.dataset.nb3Panel === nextTab;
+				if (match) {
+					panel.removeAttribute("hidden");
+					panel.tabIndex = 0;
+				} else {
+					panel.setAttribute("hidden", "until-found");
+					panel.removeAttribute("tabindex");
+				}
+			});
+			renderSyncCode();
+		}
+
+		tabs.forEach((tab, idx) => {
+			tab.addEventListener("click", () => {
+				const id = tab.dataset.nb3Tab as StudioTabId | undefined;
+				if (id) selectTab(id, false);
+			});
+			tab.addEventListener("keydown", (e) => {
+				let targetIdx = -1;
+				if (e.key === "ArrowRight") targetIdx = (idx + 1) % tabs.length;
+				else if (e.key === "ArrowLeft") targetIdx = (idx - 1 + tabs.length) % tabs.length;
+				else if (e.key === "Home") targetIdx = 0;
+				else if (e.key === "End") targetIdx = tabs.length - 1;
+				if (targetIdx >= 0) {
+					e.preventDefault();
+					const id = tabs[targetIdx]?.dataset.nb3Tab as StudioTabId | undefined;
+					if (id) selectTab(id, true);
+				}
+			});
+		});
+
+		panels.forEach((panel) => {
+			panel.addEventListener("beforematch", () => {
+				const id = panel.dataset.nb3Panel as StudioTabId | undefined;
+				if (id) selectTab(id, false);
+			});
+		});
+
+		// ===== TAB 1: LAYERS ENGINE =====
+		const layerStage = root.querySelector<HTMLElement>("[data-layer-stage]");
+		const layerStackEl = root.querySelector<HTMLElement>("[data-layer-stack]");
+		const layerFlatImg = root.querySelector<HTMLImageElement>("[data-layer-flat-img]");
+		const layerListEl = root.querySelector<HTMLElement>("[data-layer-list]");
+		const layerCountPill = root.querySelector<HTMLElement>("[data-layer-count-pill]");
+		const zSpreadInput = root.querySelector<HTMLInputElement>("[data-layer-z-spread]");
+		const zSpreadLabel = root.querySelector<HTMLElement>("[data-layer-z-label]");
+
+		function updateStackTransform() {
+			if (!layerStackEl) return;
+			if (layerView === "3d") {
+				layerStackEl.style.transform = `perspective(1100px) scale(0.78) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+			} else {
+				layerStackEl.style.transform = "none";
+			}
+			const imgs = layerStackEl.querySelectorAll<HTMLImageElement>("[data-layer-idx]");
+			imgs.forEach((img) => {
+				const idx = Number(img.dataset.layerIdx || 0);
+				const item = layers[idx];
+				if (!item) return;
+				const z = layerView === "3d" ? idx * zSpread - ((layers.length - 1) * zSpread) / 2 : 0;
+				img.style.transform = `translate3d(${item.dx}px, ${item.dy}px, ${z}px)`;
+				img.style.opacity = item.visible ? String(item.opacity) : "0";
+				img.style.boxShadow =
+					layerView === "3d" ? "0 18px 40px rgba(0, 0, 0, 0.45)" : "none";
+			});
+		}
+
+		function setAjVariant(next: "2d" | "3d", shouldRender = true) {
+			ajVariant = next;
+			root.querySelectorAll<HTMLButtonElement>("[data-layer-aj-preset]").forEach((btn) => {
+				const active = btn.dataset.layerAjPreset === next;
+				btn.setAttribute("aria-pressed", String(active));
+				btn.className = active
+					? "px-2.5 py-2 rounded-xl border-2 border-[#7C3AED] bg-[#EDE9FE] dark:bg-purple-950/60 font-mono text-[11px] font-bold text-[#2A1155] dark:text-white cursor-pointer"
+					: "px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-[11px] font-bold text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] cursor-pointer";
+			});
+			if (!hasCustomLayers && layers[2]) {
+				layers[2].src = next === "3d" ? aj3dSrc : aj2dSrc;
+				layers[2].label =
+					next === "3d"
+						? "Layer 2: Official 3D AJ & Lantern"
+						: "Layer 2: Official 2D AJ & Lantern";
+			}
+			if (shouldRender) {
+				renderLayersStage();
+			}
+		}
+
+		function renderLayersStage() {
+			if (!layerStackEl || !layerListEl) {
+				return;
+			}
+			if (layerCountPill) {
+				layerCountPill.textContent = `${layers.length} Layers`;
+			}
+
+			if (layerFlatImg) {
+				layerFlatImg.classList.toggle("hidden", layerView !== "flat");
+				layerFlatImg.src =
+					uploadedFlatDataUrl || (ajVariant === "3d" ? flat3dSrc : flat2dSrc);
+			}
+			layerStackEl.classList.toggle("hidden", layerView === "flat");
+
+			layerStackEl.innerHTML = layers
+				.map(
+					(item, idx) => `
+				<img
+					src="${item.src}"
+					alt="${item.label}"
+					data-layer-idx="${idx}"
+					draggable="false"
+					class="absolute inset-0 w-full h-full object-contain transition-opacity duration-150 ${item.role === "fg" ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"}"
+				/>`,
+				)
+				.join("");
+
+			layerListEl.innerHTML = layers
+				.map(
+					(item, idx) => `
+				<div class="p-2.5 rounded-xl border border-[#2A1155]/15 dark:border-white/10 bg-[#FAF9FC] dark:bg-[#060E20] space-y-1.5">
+					<div class="flex items-center justify-between gap-2">
+						<button
+							type="button"
+							data-layer-toggle="${idx}"
+							class="flex items-center gap-2 text-left font-mono text-xs font-bold text-[#2A1155] dark:text-white cursor-pointer truncate"
+						>
+							<span class="inline-block w-2.5 h-2.5 rounded-full ${item.visible ? "bg-[#C5E86C]" : "bg-slate-400"}"></span>
+							<span class="truncate">${item.label}</span>
+						</button>
+						<a
+							href="${item.src}"
+							download="layer_${idx}.png"
+							class="font-mono text-[10px] font-bold text-[#7C3AED] dark:text-[#C084FC] hover:underline shrink-0"
+						>
+							PNG ↓
+						</a>
+					</div>
+					<div class="flex items-center gap-2">
+						<span class="font-mono text-[10px] text-slate-500 w-12">Opacity</span>
+						<input
+							type="range"
+							min="0"
+							max="100"
+							value="${Math.round(item.opacity * 100)}"
+							aria-label="Opacity for ${item.label}"
+							data-layer-opacity="${idx}"
+							class="nb3-range flex-1"
+						/>
+						<span class="font-mono text-[10px] font-bold text-slate-600 dark:text-slate-300 w-9 text-right">
+							${Math.round(item.opacity * 100)}%
+						</span>
+					</div>
+				</div>`,
+				)
+				.join("");
+
+			layerListEl.querySelectorAll<HTMLButtonElement>("[data-layer-toggle]").forEach((btn) => {
+				btn.addEventListener("click", () => {
+					const idx = Number(btn.dataset.layerToggle);
+					if (layers[idx]) {
+						layers[idx].visible = !layers[idx].visible;
+						renderLayersStage();
+					}
+				});
+			});
+
+			layerListEl.querySelectorAll<HTMLInputElement>("[data-layer-opacity]").forEach((rng) => {
+				syncRangeCss(rng);
+				rng.addEventListener("input", () => {
+					syncRangeCss(rng);
+					const idx = Number(rng.dataset.layerOpacity);
+					if (layers[idx]) {
+						layers[idx].opacity = Number(rng.value) / 100;
+						const label = rng.nextElementSibling;
+						if (label) label.textContent = `${rng.value}%`;
+						updateStackTransform();
+					}
+				});
+			});
+
+			updateStackTransform();
+		}
+
+		// Drag foreground layers in 2D, tilt stack in 3D
+		let draggingLayerIdx: number | null = null;
+		let dragStartX = 0;
+		let dragStartY = 0;
+		let startDx = 0;
+		let startDy = 0;
+
+		layerStage?.addEventListener("pointerdown", (e) => {
+			if (layerView === "flat") return;
+			const target = (e.target as Element)?.closest<HTMLElement>("[data-layer-idx]");
+			if (layerView === "2d" && target) {
+				const idx = Number(target.dataset.layerIdx);
+				if (layers[idx]?.role === "fg") {
+					draggingLayerIdx = idx;
+					dragStartX = e.clientX;
+					dragStartY = e.clientY;
+					startDx = layers[idx].dx;
+					startDy = layers[idx].dy;
+					layerStage.setPointerCapture(e.pointerId);
+				}
+			}
+		});
+
+		layerStage?.addEventListener("pointermove", (e) => {
+			if (layerView === "3d") {
+				const rect = layerStage.getBoundingClientRect();
+				const nx = (e.clientX - rect.left) / rect.width - 0.5;
+				const ny = (e.clientY - rect.top) / rect.height - 0.5;
+				tiltY = Math.round(nx * 44);
+				tiltX = Math.round(-ny * 32);
+				updateStackTransform();
+				return;
+			}
+			if (draggingLayerIdx !== null && layers[draggingLayerIdx]) {
+				layers[draggingLayerIdx].dx = Math.round(startDx + (e.clientX - dragStartX));
+				layers[draggingLayerIdx].dy = Math.round(startDy + (e.clientY - dragStartY));
+				updateStackTransform();
+			}
+		});
+
+		layerStage?.addEventListener("pointerup", () => {
+			draggingLayerIdx = null;
+		});
+
+		root.querySelectorAll<HTMLButtonElement>("[data-layer-view]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const v = btn.dataset.layerView as "2d" | "3d" | "flat";
+				layerView = v;
+				root.querySelectorAll<HTMLButtonElement>("[data-layer-view]").forEach((b) => {
+					const active = b.dataset.layerView === v;
+					b.setAttribute("aria-pressed", String(active));
+					b.className = active
+						? "px-3 py-1.5 rounded-xl border-2 border-[#7C3AED] bg-[#7C3AED] text-white font-mono text-xs font-bold cursor-pointer"
+						: "px-3 py-1.5 rounded-xl border-2 border-[#2A1155]/20 dark:border-white/20 bg-white dark:bg-[#131B2E] text-[#2A1155] dark:text-slate-200 font-mono text-xs font-bold cursor-pointer";
+				});
+				const hint = root.querySelector<HTMLElement>("[data-layer-stage-hint]");
+				if (hint) {
+					hint.textContent =
+						v === "3d"
+							? "Move pointer across stage to tilt 3D Z-stack"
+							: v === "flat"
+								? "Viewing flat single-image input prior to layer split"
+								: "Drag foreground layers 1..3 directly on canvas";
+				}
+				if (!hasCustomLayers) {
+					if (v === "3d") {
+						setAjVariant("3d", false);
+					} else if (v === "2d") {
+						setAjVariant("2d", false);
+					}
+				}
+				renderLayersStage();
+			});
+		});
+
+		root.querySelectorAll<HTMLButtonElement>("[data-layer-aj-preset]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const next = btn.dataset.layerAjPreset === "3d" ? "3d" : "2d";
+				setAjVariant(next, true);
+			});
+		});
+
+		if (zSpreadInput) {
+			syncRangeCss(zSpreadInput);
+			zSpreadInput.addEventListener("input", () => {
+				syncRangeCss(zSpreadInput);
+				zSpread = Number(zSpreadInput.value);
+				if (zSpreadLabel) zSpreadLabel.textContent = `${zSpread}px`;
+				if (layerView !== "3d") {
+					root.querySelector<HTMLButtonElement>('[data-layer-view="3d"]')?.click();
+				} else {
+					updateStackTransform();
+				}
+			});
+		}
+
+		root.querySelector<HTMLButtonElement>("[data-layer-reset-pos]")?.addEventListener("click", () => {
+			layers.forEach((l) => {
+				l.dx = 0;
+				l.dy = 0;
+				l.visible = true;
+				l.opacity = 1;
+			});
+			renderLayersStage();
+		});
+
+		root.querySelectorAll<HTMLButtonElement>("[data-layer-bg-preset]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const src = btn.dataset.layerBgPreset;
+				if (!src || !layers[0]) return;
+				layers[0].src = src;
+				layers[0].visible = true;
+				root.querySelectorAll<HTMLButtonElement>("[data-layer-bg-preset]").forEach((b) => {
+					const active = b === btn;
+					b.className = active
+						? "px-2.5 py-2 rounded-xl border-2 border-[#7C3AED] bg-[#EDE9FE] dark:bg-purple-950/60 font-mono text-[11px] font-bold text-[#2A1155] dark:text-white cursor-pointer"
+						: "px-2.5 py-2 rounded-xl border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-[11px] font-bold text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] cursor-pointer";
+				});
+				renderLayersStage();
+			});
+		});
+
+		// Export recomposited canvas PNG
+		root.querySelector<HTMLButtonElement>("[data-layer-export]")?.addEventListener("click", async () => {
+			const visibleLayers = layers.filter((l) => l.visible && l.opacity > 0);
+			if (visibleLayers.length === 0) return;
+			const loaded = await Promise.all(
+				visibleLayers.map(
+					(l) =>
+						new Promise<{ item: LayerItem; img: HTMLImageElement }>((resolve, reject) => {
+							const img = new Image();
+							img.crossOrigin = "anonymous";
+							img.onload = () => resolve({ item: l, img });
+							img.onerror = reject;
+							img.src = l.src;
+						}),
+				),
+			);
+			const w = loaded[0].img.naturalWidth || 960;
+			const h = loaded[0].img.naturalHeight || 720;
+			const canvas = document.createElement("canvas");
+			canvas.width = w;
+			canvas.height = h;
+			const ctx = canvas.getContext("2d");
+			if (!ctx) return;
+			const stageRect = layerStage?.getBoundingClientRect();
+			const scaleX = stageRect && stageRect.width ? w / stageRect.width : 1;
+			const scaleY = stageRect && stageRect.height ? h / stageRect.height : 1;
+			for (const { item, img } of loaded) {
+				ctx.save();
+				ctx.globalAlpha = item.opacity;
+				ctx.drawImage(img, item.dx * scaleX, item.dy * scaleY, w, h);
+				ctx.restore();
+			}
+			const link = document.createElement("a");
+			link.download = "nano-banana-3-recomposited.png";
+			link.href = canvas.toDataURL("image/png");
+			link.click();
+		});
+
+		const layerUploadInput = root.querySelector<HTMLInputElement>("[data-layer-upload]");
+		layerUploadInput?.addEventListener("change", () => {
+			const file = layerUploadInput.files?.[0];
+			if (!file) return;
+			const reader = new FileReader();
+			reader.onload = () => {
+				if (typeof reader.result === "string") {
+					uploadedFlatDataUrl = reader.result;
+					const lbl = root.querySelector<HTMLElement>("[data-layer-upload-label]");
+					if (lbl) lbl.textContent = file.name.slice(0, 20);
+					if (layerView === "flat") renderLayersStage();
+				}
+			};
+			reader.readAsDataURL(file);
+		});
+
+		async function urlToBase64(url: string): Promise<{ mimeType: string; data: string }> {
+			if (url.startsWith("data:")) {
+				const [meta, b64] = url.split(",");
+				const mime = meta.match(/data:([^;]+)/)?.[1] || "image/png";
+				return { mimeType: mime, data: b64 };
+			}
+			const res = await fetch(url);
+			const blob = await res.blob();
+			const dataUrl = await new Promise<string>((resolve) => {
+				const r = new FileReader();
+				r.onload = () => resolve(String(r.result || ""));
+				r.readAsDataURL(blob);
+			});
+			const [, b64] = dataUrl.split(",");
+			return { mimeType: blob.type || "image/png", data: b64 };
+		}
+
+		root.querySelector<HTMLButtonElement>("[data-layer-run-live]")?.addEventListener("click", async () => {
+			const promptText =
+				root.querySelector<HTMLTextAreaElement>("[data-layer-prompt]")?.value.trim() || "";
+			const ratioEl = root.querySelector("[data-layer-ratio]") as HTMLSelectElement | null;
+			const thinkingEl = root.querySelector("[data-layer-thinking]") as HTMLSelectElement | null;
+			const ratio = ratioEl?.value || "4:3";
+			const thinking = thinkingEl?.value || "high";
+			const srcImg = await urlToBase64(
+				uploadedFlatDataUrl || (ajVariant === "3d" ? flat3dSrc : flat2dSrc),
+			);
+			const result = await runRelay({
+				input: [
+					{ type: "image", mime_type: srcImg.mimeType, data: srcImg.data },
+					{
+						type: "text",
+						text:
+							"Decompose this image into separate full-canvas registered layers, keeping every element at its EXACT " +
+							`original pixel coordinates and scale (do not re-center, enlarge, or crop any layer): ${promptText}`,
+					},
+				],
+				response_modalities: ["text", "image"],
+				generation_config: { thinking_level: thinking },
+				response_format: {
+					type: "image",
+					aspect_ratio: ratio,
+					mime_type: "image/png",
+					image_size: "2K",
+				},
+			});
+			if (result.images.length > 0) {
+				hasCustomLayers = true;
+				layers.splice(
+					0,
+					layers.length,
+					...result.images.map((img, i) => ({
+						id: `live-layer-${i}`,
+						label: i === 0 ? "Layer 0: Inpainted BG (Live)" : `Layer ${i}: RGBA Foreground (Live)`,
+						role: (i === 0 ? "bg" : "fg") as "bg" | "fg",
+						src: `data:${img.mime_type};base64,${img.data}`,
+						visible: true,
+						opacity: 1,
+						dx: 0,
+						dy: 0,
+					})),
+				);
+				renderLayersStage();
+			}
+		});
+
+		// ===== TAB 2: LAYERED SVG INSPECTOR =====
+		const svgStage = root.querySelector<HTMLElement>("[data-svg-stage]");
+		const svgGroupsEl = root.querySelector<HTMLElement>("[data-svg-groups]");
+		const svgTextsEl = root.querySelector<HTMLElement>("[data-svg-texts]");
+
+		function bindSvgInspector() {
+			if (!svgStage || !svgGroupsEl || !svgTextsEl) return;
+			const svgEl = svgStage.querySelector("svg");
+			if (!svgEl) return;
+			svgEl.classList.add("w-full", "h-full");
+
+			const groups = Array.from(svgEl.querySelectorAll(":scope > g"));
+			svgGroupsEl.innerHTML = groups
+				.map((g, idx) => {
+					const name = g.id || `Group ${idx + 1}`;
+					const hidden = g.getAttribute("display") === "none";
+					return `
+					<button
+						type="button"
+						data-svg-group-toggle="${idx}"
+						aria-pressed="${!hidden}"
+						class="px-2.5 py-2 rounded-xl border ${!hidden ? "border-[#7C3AED] bg-[#EDE9FE] dark:bg-purple-950/60" : "border-slate-300 dark:border-white/15 bg-transparent opacity-60"} font-mono text-xs font-bold text-left text-[#2A1155] dark:text-white cursor-pointer truncate"
+					>
+						${!hidden ? "●" : "○"} &lt;g id="${name}"&gt;
+					</button>`;
+				})
+				.join("");
+
+			svgGroupsEl
+				.querySelectorAll<HTMLButtonElement>("[data-svg-group-toggle]")
+				.forEach((btn) => {
+					btn.addEventListener("click", () => {
+						const idx = Number(btn.dataset.svgGroupToggle);
+						const g = groups[idx];
+						if (!g) return;
+						const nextHidden = g.getAttribute("display") !== "none";
+						if (nextHidden) g.setAttribute("display", "none");
+						else g.removeAttribute("display");
+						bindSvgInspector();
+					});
+				});
+
+			const texts = Array.from(svgEl.querySelectorAll("text"));
+			svgTextsEl.innerHTML = texts
+				.map((t, idx) => {
+					const label = t.getAttribute("data-editable-label") || t.id || `Text ${idx + 1}`;
+					const val = (t.textContent || "").replace(/"/g, "&quot;");
+					return `
+					<label class="block space-y-1">
+						<span class="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400">${label}</span>
+						<input
+							type="text"
+							value="${val}"
+							data-svg-text-input="${idx}"
+							class="w-full px-2.5 py-1.5 rounded-lg border border-[#2A1155]/20 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs text-[#2A1155] dark:text-white"
+						/>
+					</label>`;
+				})
+				.join("");
+
+			svgTextsEl.querySelectorAll<HTMLInputElement>("[data-svg-text-input]").forEach((inp) => {
+				inp.addEventListener("input", () => {
+					const idx = Number(inp.dataset.svgTextInput);
+					if (texts[idx]) texts[idx].textContent = inp.value;
+				});
+			});
+		}
+
+		root.querySelector<HTMLButtonElement>("[data-svg-download]")?.addEventListener("click", () => {
+			const svgEl = svgStage?.querySelector("svg");
+			if (!svgEl) return;
+			const xml = new XMLSerializer().serializeToString(svgEl);
+			const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = "nano-banana-3-layered.svg";
+			a.click();
+			URL.revokeObjectURL(url);
+		});
+
+		root.querySelector<HTMLButtonElement>("[data-svg-run-live]")?.addEventListener("click", async () => {
+			const prompt = root.querySelector<HTMLInputElement>("[data-svg-prompt]")?.value.trim() || "";
+			const res = await runRelay({
+				input: prompt,
+				response_modalities: ["text", "image"],
+				generation_config: {
+					image_config: { task: "svg_layering" },
+					thinking_level: "medium",
+				},
+				response_format: {
+					type: "image",
+					aspect_ratio: "3:4",
+					image_size: "2K",
+				},
+			});
+			const svgItem = res.images.find((im) => im.is_svg);
+			if (svgItem && svgStage) {
+				const decoded = new TextDecoder().decode(
+					Uint8Array.from(atob(svgItem.data), (c) => c.charCodeAt(0)),
+				);
+				const doc = new DOMParser().parseFromString(decoded, "image/svg+xml");
+				const parsedSvg = doc.documentElement;
+				if (parsedSvg?.tagName.toLowerCase() === "svg") {
+					parsedSvg.querySelectorAll("script").forEach((s) => s.remove());
+					svgStage.innerHTML = "";
+					svgStage.appendChild(document.importNode(parsedSvg, true));
+					bindSvgInspector();
+				}
+			}
+		});
+
+		// ===== TAB 3: ALPHA TRANSPARENCY & THRESHOLD ANALYZER =====
+		const alphaStage = root.querySelector<HTMLElement>("[data-alpha-stage]");
+		const alphaCanvas = root.querySelector<HTMLCanvasElement>("[data-alpha-canvas]");
+		const alphaThreshInput = root.querySelector<HTMLInputElement>("[data-alpha-threshold]");
+		const alphaThreshVal = root.querySelector<HTMLElement>("[data-alpha-thresh-val]");
+		const alphaStrippedEl = root.querySelector<HTMLElement>("[data-alpha-stripped]");
+		const alphaBboxEl = root.querySelector<HTMLElement>("[data-alpha-bbox]");
+		const alphaRangeEl = root.querySelector<HTMLElement>("[data-alpha-range]");
+		let currentAlphaSrc = `${assetBase}/transparent-asset.png`;
+		let loadedAlphaImg: HTMLImageElement | null = null;
+
+		function analyzeAndDrawAlpha() {
+			if (!alphaCanvas || !loadedAlphaImg) return;
+			const w = loadedAlphaImg.naturalWidth || 768;
+			const h = loadedAlphaImg.naturalHeight || 768;
+			alphaCanvas.width = w;
+			alphaCanvas.height = h;
+			const ctx = alphaCanvas.getContext("2d");
+			if (!ctx) return;
+			ctx.clearRect(0, 0, w, h);
+			ctx.drawImage(loadedAlphaImg, 0, 0, w, h);
+
+			const thresh = Number(alphaThreshInput?.value ?? 16);
+			const imgData = ctx.getImageData(0, 0, w, h);
+			const d = imgData.data;
+			let minA = 255;
+			let maxA = 0;
+			let stripped = 0;
+			let minX = w;
+			let minY = h;
+			let maxX = 0;
+			let maxY = 0;
+
+			for (let i = 0; i < d.length; i += 4) {
+				const a = d[i + 3];
+				if (a < minA) minA = a;
+				if (a > maxA) maxA = a;
+				if (a > 0 && a < thresh) {
+					d[i + 3] = 0;
+					stripped++;
+				} else if (a >= thresh) {
+					const pxIdx = i / 4;
+					const x = pxIdx % w;
+					const y = Math.floor(pxIdx / w);
+					if (x < minX) minX = x;
+					if (y < minY) minY = y;
+					if (x > maxX) maxX = x;
+					if (y > maxY) maxY = y;
+				}
+			}
+			ctx.putImageData(imgData, 0, 0);
+
+			if (maxX >= minX && maxY >= minY) {
+				ctx.save();
+				ctx.strokeStyle = "#C5E86C";
+				ctx.lineWidth = Math.max(3, Math.round(w / 180));
+				ctx.setLineDash([12, 8]);
+				ctx.strokeRect(minX, minY, maxX - minX + 1, maxY - minY + 1);
+				ctx.restore();
+				if (alphaBboxEl) {
+					alphaBboxEl.textContent = `${maxX - minX + 1} x ${maxY - minY + 1}`;
+				}
+			}
+			if (alphaStrippedEl) alphaStrippedEl.textContent = `${stripped.toLocaleString()} px`;
+			if (alphaRangeEl) alphaRangeEl.textContent = `${minA}..${maxA}`;
+		}
+
+		function loadAlphaImage(src: string) {
+			currentAlphaSrc = src;
+			const im = new Image();
+			im.crossOrigin = "anonymous";
+			im.onload = () => {
+				loadedAlphaImg = im;
+				analyzeAndDrawAlpha();
+			};
+			im.src = src;
+		}
+
+		if (alphaThreshInput) {
+			syncRangeCss(alphaThreshInput);
+			alphaThreshInput.addEventListener("input", () => {
+				syncRangeCss(alphaThreshInput);
+				if (alphaThreshVal) alphaThreshVal.textContent = alphaThreshInput.value;
+				analyzeAndDrawAlpha();
+			});
+		}
+
+		root.querySelectorAll<HTMLButtonElement>("[data-alpha-bg]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				if (!alphaStage) return;
+				const bg = btn.dataset.alphaBg || "checker";
+				if (bg === "checker") {
+					alphaStage.classList.add("nb3-checkerboard");
+					alphaStage.style.backgroundColor = "";
+				} else {
+					alphaStage.classList.remove("nb3-checkerboard");
+					alphaStage.style.backgroundColor = bg;
+				}
+			});
+		});
+
+		root.querySelector<HTMLButtonElement>("[data-alpha-run-generate]")?.addEventListener("click", async () => {
+			const prompt = root.querySelector<HTMLInputElement>("[data-alpha-prompt]")?.value.trim() || "";
+			const res = await runRelay({
+				input: prompt,
+				response_modalities: ["text", "image"],
+				generation_config: { thinking_level: "medium" },
+				response_format: {
+					type: "image",
+					background: "transparent",
+					mime_type: "image/png",
+					aspect_ratio: "1:1",
+					image_size: "2K",
+				},
+			});
+			if (res.images[0]) {
+				loadAlphaImage(`data:${res.images[0].mime_type};base64,${res.images[0].data}`);
+			}
+		});
+
+		root.querySelector<HTMLButtonElement>("[data-alpha-run-edit]")?.addEventListener("click", async () => {
+			const prompt = root.querySelector<HTMLInputElement>("[data-alpha-edit-prompt]")?.value.trim() || "";
+			let payload: Record<string, unknown>;
+			if (lastInteractionId) {
+				payload = {
+					previous_interaction_id: lastInteractionId,
+					input: prompt,
+					response_modalities: ["text", "image"],
+					response_format: {
+						type: "image",
+						background: "transparent",
+						mime_type: "image/png",
+						image_size: "2K",
+					},
+				};
+			} else {
+				const alphaImg = await urlToBase64(currentAlphaSrc);
+				payload = {
+					input: [
+						{
+							type: "image",
+							mime_type: alphaImg.mimeType,
+							data: alphaImg.data,
+						},
+						{ type: "text", text: prompt },
+					],
+					response_modalities: ["text", "image"],
+					response_format: {
+						type: "image",
+						background: "transparent",
+						mime_type: "image/png",
+						image_size: "2K",
+					},
+				};
+			}
+			const res = await runRelay(payload);
+			if (res.images[0]) {
+				loadAlphaImage(`data:${res.images[0].mime_type};base64,${res.images[0].data}`);
+			}
+		});
+
+		// ===== TAB 4: HARD MASK PAINTER & WIPE =====
+		const maskCanvas = root.querySelector<HTMLCanvasElement>("[data-mask-paint-canvas]");
+		const maskAfterWrap = root.querySelector<HTMLElement>("[data-mask-after-wrap]");
+		const maskDivider = root.querySelector<HTMLElement>("[data-mask-divider]");
+		const maskWipeInput = root.querySelector<HTMLInputElement>("[data-mask-wipe]");
+		const maskWipeVal = root.querySelector<HTMLElement>("[data-mask-wipe-val]");
+		const maskBrushInput = root.querySelector<HTMLInputElement>("[data-mask-brush]");
+		const maskBrushVal = root.querySelector<HTMLElement>("[data-mask-brush-val]");
+		let maskTool: "paint" | "erase" = "paint";
+		let isMaskPainting = false;
+
+		function drawPresetMask() {
+			if (!maskCanvas) return;
+			const ctx = maskCanvas.getContext("2d");
+			if (!ctx) return;
+			ctx.fillStyle = "#000000";
+			ctx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+			ctx.fillStyle = "#FFFFFF";
+			ctx.beginPath();
+			ctx.roundRect(356, 286, 222, 206, 28);
+			ctx.fill();
+		}
+
+		function paintMaskAt(e: PointerEvent) {
+			if (!maskCanvas) return;
+			const ctx = maskCanvas.getContext("2d");
+			if (!ctx) return;
+			const rect = maskCanvas.getBoundingClientRect();
+			const x = ((e.clientX - rect.left) / rect.width) * maskCanvas.width;
+			const y = ((e.clientY - rect.top) / rect.height) * maskCanvas.height;
+			const radius = Number(maskBrushInput?.value || 48) / 2;
+			ctx.fillStyle = maskTool === "paint" ? "#FFFFFF" : "#000000";
+			ctx.beginPath();
+			ctx.arc(x, y, radius, 0, Math.PI * 2);
+			ctx.fill();
+		}
+
+		maskCanvas?.addEventListener("pointerdown", (e) => {
+			isMaskPainting = true;
+			maskCanvas.setPointerCapture(e.pointerId);
+			paintMaskAt(e);
+		});
+		maskCanvas?.addEventListener("pointermove", (e) => {
+			if (isMaskPainting) paintMaskAt(e);
+		});
+		maskCanvas?.addEventListener("pointerup", () => {
+			isMaskPainting = false;
+		});
+
+		root.querySelectorAll<HTMLButtonElement>("[data-mask-tool]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				maskTool = btn.dataset.maskTool === "erase" ? "erase" : "paint";
+				root.querySelectorAll<HTMLButtonElement>("[data-mask-tool]").forEach((b) => {
+					const active = b.dataset.maskTool === maskTool;
+					b.className = active
+						? "px-3 py-1.5 rounded-xl bg-[#7C3AED] text-white font-mono text-xs font-bold cursor-pointer"
+						: "px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 cursor-pointer";
+				});
+			});
+		});
+
+		root.querySelector<HTMLButtonElement>("[data-mask-preset]")?.addEventListener("click", drawPresetMask);
+		root.querySelector<HTMLButtonElement>("[data-mask-clear]")?.addEventListener("click", () => {
+			const ctx = maskCanvas?.getContext("2d");
+			if (ctx && maskCanvas) {
+				ctx.fillStyle = "#000000";
+				ctx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+			}
+		});
+
+		if (maskWipeInput) {
+			syncRangeCss(maskWipeInput);
+			maskWipeInput.addEventListener("input", () => {
+				syncRangeCss(maskWipeInput);
+				const pct = Number(maskWipeInput.value);
+				if (maskWipeVal) maskWipeVal.textContent = `${pct}%`;
+				if (maskAfterWrap) maskAfterWrap.style.clipPath = `inset(0 0 0 ${pct}%)`;
+				if (maskDivider) maskDivider.style.left = `${pct}%`;
+			});
+		}
+
+		if (maskBrushInput) {
+			syncRangeCss(maskBrushInput);
+			maskBrushInput.addEventListener("input", () => {
+				syncRangeCss(maskBrushInput);
+				if (maskBrushVal) maskBrushVal.textContent = `${maskBrushInput.value}px`;
+			});
+		}
+
+		root.querySelector<HTMLButtonElement>("[data-mask-run-live]")?.addEventListener("click", async () => {
+			if (!maskCanvas) return;
+			const baseImg = await urlToBase64(`${assetBase}/mask-base.png`);
+			const maskB64 = maskCanvas.toDataURL("image/png").split(",")[1];
+			const prompt = root.querySelector<HTMLTextAreaElement>("[data-mask-prompt]")?.value.trim() || "";
+			const res = await runRelay({
+				input: [
+					{
+						type: "image",
+						mime_type: baseImg.mimeType,
+						data: baseImg.data,
+						annotations: [{ type: "image_metadata", reference_type: "base_image" }],
+					},
+					{
+						type: "image",
+						mime_type: "image/png",
+						data: maskB64,
+						annotations: [{ type: "image_metadata", reference_type: "mask" }],
+					},
+					{ type: "text", text: prompt },
+				],
+				response_modalities: ["text", "image"],
+				generation_config: { thinking_level: "medium" },
+				response_format: { type: "image", mime_type: "image/png", image_size: "2K" },
+			});
+			const editedImgEl = root.querySelector<HTMLImageElement>("[data-mask-edited-img]");
+			if (res.images[0] && editedImgEl) {
+				editedImgEl.src = `data:${res.images[0].mime_type};base64,${res.images[0].data}`;
+			}
+		});
+
+		// ===== TAB 5: SEGMENTATION & VISUAL MARKUP =====
+		const segImg = root.querySelector<HTMLImageElement>("[data-seg-img]");
+		const segCanvas = root.querySelector<HTMLCanvasElement>("[data-seg-canvas]");
+		let segBox = { x: 394, y: 116, w: 172, h: 394 };
+		let segDrawing = false;
+		let segStart = { x: 0, y: 0 };
+
+		function drawSegBox() {
+			if (!segCanvas) return;
+			const ctx = segCanvas.getContext("2d");
+			if (!ctx) return;
+			ctx.clearRect(0, 0, segCanvas.width, segCanvas.height);
+			ctx.strokeStyle = "#EF4444";
+			ctx.lineWidth = 8;
+			ctx.strokeRect(segBox.x, segBox.y, segBox.w, segBox.h);
+		}
+
+		root.querySelectorAll<HTMLButtonElement>("[data-seg-view]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const v = btn.dataset.segView || "cutout";
+				root.querySelectorAll<HTMLButtonElement>("[data-seg-view]").forEach((b) => {
+					const active = b === btn;
+					b.className = active
+						? "px-3 py-1.5 rounded-xl border-2 border-[#7C3AED] bg-[#7C3AED] font-mono text-xs font-bold text-white cursor-pointer"
+						: "px-3 py-1.5 rounded-xl border border-[#2A1155]/25 dark:border-white/20 bg-white dark:bg-[#131B2E] font-mono text-xs font-bold text-[#2A1155] dark:text-slate-200 cursor-pointer";
+				});
+				if (!segImg || !segCanvas) return;
+				if (v === "clean") {
+					segImg.src = `${assetBase}/seg-clean.png`;
+					segCanvas.classList.add("hidden");
+				} else if (v === "marked") {
+					segImg.src = `${assetBase}/seg-clean.png`;
+					segCanvas.classList.remove("hidden");
+					drawSegBox();
+				} else {
+					segImg.src = `${assetBase}/seg-cutout.png`;
+					segCanvas.classList.add("hidden");
+				}
+			});
+		});
+
+		segCanvas?.addEventListener("pointerdown", (e) => {
+			const rect = segCanvas.getBoundingClientRect();
+			segDrawing = true;
+			segStart = {
+				x: ((e.clientX - rect.left) / rect.width) * segCanvas.width,
+				y: ((e.clientY - rect.top) / rect.height) * segCanvas.height,
+			};
+			segCanvas.setPointerCapture(e.pointerId);
+		});
+		segCanvas?.addEventListener("pointermove", (e) => {
+			if (!segDrawing || !segCanvas) return;
+			const rect = segCanvas.getBoundingClientRect();
+			const cx = ((e.clientX - rect.left) / rect.width) * segCanvas.width;
+			const cy = ((e.clientY - rect.top) / rect.height) * segCanvas.height;
+			segBox = {
+				x: Math.min(segStart.x, cx),
+				y: Math.min(segStart.y, cy),
+				w: Math.abs(cx - segStart.x),
+				h: Math.abs(cy - segStart.y),
+			};
+			drawSegBox();
+		});
+		segCanvas?.addEventListener("pointerup", () => {
+			segDrawing = false;
+		});
+
+		root.querySelector<HTMLButtonElement>("[data-seg-reset-box]")?.addEventListener("click", () => {
+			segBox = { x: 394, y: 116, w: 172, h: 394 };
+			drawSegBox();
+		});
+
+		root.querySelector<HTMLButtonElement>("[data-seg-run-live]")?.addEventListener("click", async () => {
+			const clean = await urlToBase64(`${assetBase}/seg-clean.png`);
+			const tmp = document.createElement("canvas");
+			tmp.width = 960;
+			tmp.height = 720;
+			const tctx = tmp.getContext("2d");
+			if (!tctx) return;
+			const im = new Image();
+			im.src = `${assetBase}/seg-clean.png`;
+			await new Promise((r) => {
+				im.onload = r;
+			});
+			tctx.drawImage(im, 0, 0, 960, 720);
+			tctx.strokeStyle = "#EF4444";
+			tctx.lineWidth = 8;
+			tctx.strokeRect(segBox.x, segBox.y, segBox.w, segBox.h);
+			const markedB64 = tmp.toDataURL("image/png").split(",")[1];
+			const prompt = root.querySelector<HTMLTextAreaElement>("[data-seg-prompt]")?.value.trim() || "";
+			const res = await runRelay({
+				input: [
+					{ type: "image", mime_type: clean.mimeType, data: clean.data },
+					{ type: "image", mime_type: "image/png", data: markedB64 },
+					{ type: "text", text: prompt },
+				],
+				response_modalities: ["text", "image"],
+				response_format: {
+					type: "image",
+					background: "transparent",
+					mime_type: "image/png",
+					image_size: "2K",
+				},
+			});
+			if (res.images[0] && segImg) {
+				segImg.src = `data:${res.images[0].mime_type};base64,${res.images[0].data}`;
+				segCanvas?.classList.add("hidden");
+			}
+		});
+
+		// ===== TAB 6: UPSCALE WIPE & COST ESTIMATOR =====
+		const upscaleWipe = root.querySelector<HTMLInputElement>("[data-upscale-wipe]");
+		const upscaleHighWrap = root.querySelector<HTMLElement>("[data-upscale-high-wrap]");
+		const upscaleDivider = root.querySelector<HTMLElement>("[data-upscale-divider]");
+		if (upscaleWipe) {
+			syncRangeCss(upscaleWipe);
+			upscaleWipe.addEventListener("input", () => {
+				syncRangeCss(upscaleWipe);
+				const pct = Number(upscaleWipe.value);
+				if (upscaleHighWrap) upscaleHighWrap.style.clipPath = `inset(0 0 0 ${pct}%)`;
+				if (upscaleDivider) upscaleDivider.style.left = `${pct}%`;
+			});
+		}
+
+		root.querySelector<HTMLButtonElement>("[data-upscale-run-live]")?.addEventListener("click", async () => {
+			const src = await urlToBase64(`${assetBase}/upscale-1k.png`);
+			const res = await runRelay({
+				input: [{ type: "image", mime_type: src.mimeType, data: src.data }],
+				response_modalities: ["image"],
+				generation_config: { image_config: { task: "upscale" } },
+				response_format: { type: "image", image_size: "4K", mime_type: "image/png" },
+			});
+			const hi = root.querySelector<HTMLImageElement>("[data-upscale-high]");
+			if (res.images[0] && hi) {
+				hi.src = `data:${res.images[0].mime_type};base64,${res.images[0].data}`;
+			}
+		});
+
+		const costTierSel = root.querySelector("[data-cost-tier]") as HTMLSelectElement | null;
+		const costSizeSel = root.querySelector("[data-cost-size]") as HTMLSelectElement | null;
+		const costLayersSel = root.querySelector("[data-cost-layers]") as HTMLSelectElement | null;
+		const PRICES: Record<string, Record<string, number>> = {
+			standard: { "1K": 0.0336, "2K": 0.0504, "4K": 0.113, "8K": 0.3402 },
+			batch: { "1K": 0.0168, "2K": 0.0252, "4K": 0.0567, "8K": 0.1701 },
+		};
+
+		function updateCostCalc() {
+			const tier = costTierSel?.value || "standard";
+			const size = costSizeSel?.value || "2K";
+			const count = Number(costLayersSel?.value || 4);
+			const perImg = PRICES[tier]?.[size] ?? 0.0504;
+			const perReq = perImg * count;
+			const perK = perReq * 1000;
+			const imgEl = root.querySelector<HTMLElement>("[data-cost-per-img]");
+			const reqEl = root.querySelector<HTMLElement>("[data-cost-per-req]");
+			const kEl = root.querySelector<HTMLElement>("[data-cost-per-k]");
+			if (imgEl) imgEl.textContent = `$${perImg.toFixed(4)}`;
+			if (reqEl) reqEl.textContent = `$${perReq.toFixed(4)}`;
+			if (kEl) kEl.textContent = `$${perK.toFixed(2)}`;
+		}
+		[costTierSel, costSizeSel, costLayersSel].forEach((sel) =>
+			sel?.addEventListener("change", updateCostCalc),
+		);
+
+		// ===== SYNCHRONIZED CODE SNIPPET DRAWER =====
+		const codeOutEl = root.querySelector<HTMLElement>("[data-code-output]");
+
+		function buildCodeSnippet(tab: StudioTabId, lang: CodeLang): string {
+			if (tab === "layers") {
+				if (lang === "ts") {
+					return `import { GoogleGenAI } from "@google/genai";
+import * as fs from "node:fs";
+
+const ai = new GoogleGenAI({ httpOptions: { apiVersion: "v1beta", timeout: 300_000 } });
+const imageB64 = fs.readFileSync("poster.png", { encoding: "base64" });
+
+const interaction = await ai.interactions.create({
+  model: "gemini-nano-banana-3",
+  input: [
+    { type: "image", mime_type: "image/png", data: imageB64 },
+    {
+      type: "text",
+      text: "Decompose this image into 4 separate full-canvas registered layers, keeping every element at its EXACT original pixel coordinates and scale (do not re-center, enlarge, or crop any layer): (1) inpainted background, (2) torii gate, (3) foreground cat and lantern, (4) title lettering.",
+    },
+  ],
+  generation_config: { thinking_level: "high" },
+  response_format: { type: "image", aspect_ratio: "4:3", mime_type: "image/png", image_size: "2K" },
+});`;
+				}
+				if (lang === "py") {
+					return `import base64
+from google import genai
+
+client = genai.Client(http_options={"api_version": "v1beta", "timeout": 300_000})
+with open("poster.png", "rb") as f:
+    image_b64 = base64.b64encode(f.read()).decode("utf-8")
+
+interaction = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input=[
+        {"type": "image", "mime_type": "image/png", "data": image_b64},
+        {"type": "text", "text": "Decompose this image into 4 separate full-canvas registered layers..."},
+    ],
+    generation_config={"thinking_level": "high"},
+    response_format={"type": "image", "aspect_ratio": "4:3", "mime_type": "image/png", "image_size": "2K"},
+)`;
+				}
+				return `curl -sS --max-time 300 -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \\
+  -H "x-goog-api-key: $GEMINI_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -H "Api-Revision: 2026-05-20" \\
+  -d @decompose_req.json -o decompose_resp.json`;
+			}
+			if (tab === "svg") {
+				if (lang === "ts") {
+					return `const interaction = await ai.interactions.create({
+  model: "gemini-nano-banana-3",
+  input: "A minimalist mid-century modern poster for a jazz festival in Paris, clean title 'PARIS JAZZ 2026'.",
+  response_modalities: ["text", "image"],
+  generation_config: { image_config: { task: "svg_layering" }, thinking_level: "medium" },
+  response_format: { type: "image", aspect_ratio: "3:4", image_size: "2K" },
+});`;
+				}
+				if (lang === "py") {
+					return `interaction = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input="A minimalist mid-century modern poster for a jazz festival in Paris, clean title 'PARIS JAZZ 2026'.",
+    response_modalities=["text", "image"],
+    generation_config={"image_config": {"task": "svg_layering"}, "thinking_level": "medium"},
+    response_format={"type": "image", "aspect_ratio": "3:4", "image_size": "2K"},
+)`;
+				}
+				return `curl -sS --max-time 300 -X POST "https://generativelanguage.googleapis.com/v1beta/interactions" \\
+  -H "x-goog-api-key: $GEMINI_API_KEY" -H "Api-Revision: 2026-05-20" \\
+  -d '{"model":"gemini-nano-banana-3","input":"Paris Jazz 2026 poster","generation_config":{"image_config":{"task":"svg_layering"}}}'`;
+			}
+			if (tab === "alpha") {
+				return lang === "ts"
+					? `const icon = await ai.interactions.create({
+  model: "gemini-nano-banana-3",
+  input: "A brass steampunk compass game icon with crisp silhouette edges, zero drop shadow.",
+  response_format: { type: "image", background: "transparent", mime_type: "image/png", aspect_ratio: "1:1", image_size: "2K" },
+});
+const verdigris = await ai.interactions.create({
+  model: "gemini-nano-banana-3",
+  previous_interaction_id: icon.id,
+  input: "Turn the brass into weathered verdigris copper. Keep transparency intact.",
+  response_format: { type: "image", background: "transparent", mime_type: "image/png", image_size: "2K" },
+});`
+					: `icon = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input="A brass steampunk compass game icon with crisp silhouette edges.",
+    response_format={"type": "image", "background": "transparent", "mime_type": "image/png", "aspect_ratio": "1:1", "image_size": "2K"},
+)`;
+			}
+			if (tab === "mask") {
+				return `const interaction = await ai.interactions.create({
+  model: "gemini-nano-banana-3",
+  input: [
+    { type: "image", mime_type: "image/png", data: baseB64, annotations: [{ type: "image_metadata", reference_type: "base_image" }] },
+    { type: "image", mime_type: "image/png", data: maskB64, annotations: [{ type: "image_metadata", reference_type: "mask" }] },
+    { type: "text", text: "Replace the cracked blue mug inside the masked area with a matte terracotta mug." },
+  ],
+  response_modalities: ["text", "image"],
+  response_format: { type: "image", mime_type: "image/png", image_size: "2K" },
+});`;
+			}
+			if (tab === "segment") {
+				return `const cutout = await ai.interactions.create({
+  model: "gemini-nano-banana-3",
+  input: [
+    { type: "image", mime_type: "image/png", data: cleanB64 },
+    { type: "image", mime_type: "image/png", data: markedB64 },
+    { type: "text", text: "Extract ONLY the bottle indicated by the red box from Image 1 onto a transparent background." },
+  ],
+  response_format: { type: "image", background: "transparent", mime_type: "image/png", image_size: "2K" },
+});`;
+			}
+			return `// Direct upscaling omits aspect_ratio and text prompts
+const upscaled = await ai.interactions.create({
+  model: "gemini-nano-banana-3",
+  input: [{ type: "image", mime_type: "image/png", data: input2kB64 }],
+  generation_config: { image_config: { task: "upscale" } },
+  response_format: { type: "image", image_size: "8K", mime_type: "image/png" },
+});`;
+		}
+
+		function renderSyncCode() {
+			if (codeOutEl) {
+				codeOutEl.textContent = buildCodeSnippet(activeTab, codeLang);
+			}
+		}
+
+		root.querySelectorAll<HTMLButtonElement>("[data-code-lang]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				codeLang = (btn.dataset.codeLang as CodeLang) || "ts";
+				root.querySelectorAll<HTMLButtonElement>("[data-code-lang]").forEach((b) => {
+					const active = b.dataset.codeLang === codeLang;
+					b.className = active
+						? "px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-[#7C3AED] text-white cursor-pointer"
+						: "px-2.5 py-1 rounded-lg font-mono text-xs font-bold text-slate-300 hover:text-white cursor-pointer";
+				});
+				renderSyncCode();
+			});
+		});
+
+		const copyCodeBtn = root.querySelector<HTMLButtonElement>("[data-code-copy]");
+		copyCodeBtn?.addEventListener("click", async () => {
+			const code = codeOutEl?.textContent || "";
+			await navigator.clipboard?.writeText(code).catch(() => null);
+			copyCodeBtn.textContent = "Copied!";
+			window.setTimeout(() => {
+				copyCodeBtn.textContent = "Copy Snippet";
+			}, 1400);
+		});
+
+		// Initialize all studio tabs cleanly
+		renderLayersStage();
+		bindSvgInspector();
+		loadAlphaImage(`${assetBase}/transparent-asset.png`);
+		drawPresetMask();
+		updateCostCalc();
+		renderSyncCode();
+	}
+
+	document
+		.querySelectorAll<HTMLElement>("[data-nb3-studio]")
+		.forEach(initNanoBananaStudio);
+</script>

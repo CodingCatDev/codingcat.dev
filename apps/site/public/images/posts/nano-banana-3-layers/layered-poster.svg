@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" width="720" height="960">
+  <g id="layer-background">
+    <rect width="720" height="960" fill="#FAF5EB" />
+    <rect x="28" y="28" width="664" height="904" rx="8" fill="#FAF5EB" stroke="#1E293B" stroke-width="6" />
+  </g>
+  <g id="layer-geometry">
+    <circle cx="360" cy="430" r="218" fill="#E07A5F" />
+    <path d="M96 680 L624 680 L550 848 L170 848 Z" fill="#1D3557" />
+    <rect x="96" y="640" width="528" height="22" fill="#F4A261" />
+  </g>
+  <g id="layer-instrument">
+    <!-- Minimalist Geometric Saxophone -->
+    <path d="M326 266 L362 266 L362 518 Q362 586 416 586 Q468 586 468 524 L434 524 L434 494 L506 494 L506 536 Q506 632 414 632 Q314 632 314 520 L314 294 L276 280 L286 254 Z" fill="#F2CC8F" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+    <circle cx="338" cy="340" r="10" fill="#1D3557" />
+    <circle cx="338" cy="382" r="10" fill="#1D3557" />
+    <circle cx="338" cy="424" r="10" fill="#1D3557" />
+    <circle cx="338" cy="466" r="10" fill="#1D3557" />
+  </g>
+  <g id="layer-typography">
+    <text id="svg-title" data-editable-label="Poster Headline" x="360" y="138" text-anchor="middle" fill="#1D3557" font-family="Inter, Arial Black, sans-serif" font-size="68" font-weight="900" letter-spacing="4">PARIS JAZZ 2026</text>
+    <text id="svg-subtitle" data-editable-label="Subheading" x="360" y="186" text-anchor="middle" fill="#E07A5F" font-family="monospace" font-size="22" font-weight="800" letter-spacing="6">LAYERED SVG GENERATION</text>
+    <text id="svg-footer" data-editable-label="Footer Note" x="360" y="772" text-anchor="middle" fill="#FAF5EB" font-family="Inter, sans-serif" font-size="19" font-weight="800" letter-spacing="2">EDITABLE &lt;TEXT&gt; &amp; &lt;G&gt; GROUPS</text>
+    <text id="svg-badge" data-editable-label="Venue Tag" x="360" y="814" text-anchor="middle" fill="#F2CC8F" font-family="monospace" font-size="18" font-weight="700" letter-spacing="4">GEMINI-NANO-BANANA-3</text>
+  </g>
+</svg>

@@ -1,0 +1,1478 @@
+---
+interface Props {
+	title?: string;
+	subtitle?: string;
+	command?: string;
+	ajNote?: string;
+}
+
+const {
+	title = "Interactive Antigravity /swarm Simulator",
+	subtitle = "Step through a live Gemini 4 Neon Coordinator, parallel Hydrogen Workers in isolated git worktrees, and a Verifier reject/pass loop.",
+	command = "/swarm Add a typed /api/bookmarks endpoint with Astro parser, Zod validation, and integration tests",
+	ajNote = "Tap any agent node or Shared Message Board row to inspect its git worktree, thinking level, and live token cost.",
+} = Astro.props;
+
+const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<section
+	class="swarm-sim-root not-prose my-10 rounded-3xl border-2 border-[#2A1155] dark:border-white/15 bg-[#FAF9FC] dark:bg-[#0B1326] shadow-[4px_5px_0_#2A1155] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden relative"
+	data-swarm-sim={instanceId}
+	aria-label={title}
+>
+	{/* Gemini 4 Neon Ambient Prism Top Bar */}
+	<div
+		class="h-1.5 w-full bg-gradient-to-r from-[#38BDF8] via-[#7C3AED] via-55% to-[#FACC15]"
+		aria-hidden="true"
+	></div>
+
+	{/* Header */}
+	<div class="p-4 sm:p-6 border-b border-[#2A1155]/15 dark:border-white/10 bg-white/85 dark:bg-[#131B2E]/90">
+		<div class="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+			<div class="space-y-1 max-w-2xl">
+				<div class="inline-flex items-center gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-mono font-bold tracking-wide uppercase bg-[#2A1155] text-white dark:bg-white/10 dark:text-[#38BDF8] border border-[#38BDF8]/30">
+					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+						<defs>
+							<linearGradient id={`${instanceId}-spark`} x1="0" y1="0" x2="24" y2="24">
+								<stop offset="0%" stop-color="#38BDF8" />
+								<stop offset="45%" stop-color="#C084FC" />
+								<stop offset="100%" stop-color="#FACC15" />
+							</linearGradient>
+						</defs>
+						<path
+							d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"
+							fill={`url(#${instanceId}-spark)`}
+						/>
+					</svg>
+					<span>Gemini 4 Neon · Live Protocol</span>
+				</div>
+				<h3 class="text-lg sm:text-2xl font-black tracking-tight text-[#2A1155] dark:text-white font-display">
+					{title}
+				</h3>
+				<p class="hidden sm:block text-sm text-[#2A1155]/80 dark:text-slate-300 leading-relaxed">
+					{subtitle}
+				</p>
+			</div>
+
+			{/* Desktop Telemetry Pill */}
+			<div class="hidden sm:flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs">
+				<div>
+					<div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+						Step
+					</div>
+					<div class="text-sm font-bold text-[#2A1155] dark:text-white" data-sim-step-counter>
+						1 / 8
+					</div>
+				</div>
+				<div class="h-7 w-px bg-[#2A1155]/15 dark:bg-white/10"></div>
+				<div>
+					<div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+						Est. Cost
+					</div>
+					<div class="text-sm font-bold text-emerald-600 dark:text-[#86EFAC]" data-sim-total-cost>
+						$0.042
+					</div>
+				</div>
+				<div class="h-7 w-px bg-[#2A1155]/15 dark:bg-white/10"></div>
+				<div>
+					<div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+						Tokens
+					</div>
+					<div class="text-sm font-bold text-[#7C3AED] dark:text-[#C084FC]" data-sim-total-tokens>
+						6.0k
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{/* Command Bar */}
+		<div class="mt-3 sm:mt-4 flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-[#0B1326] text-slate-100 font-mono text-[11px] sm:text-sm border border-[#38BDF8]/30 overflow-x-auto">
+			<span class="text-[#38BDF8] font-bold shrink-0">agy&gt;</span>
+			<code class="whitespace-nowrap text-slate-100">{command}</code>
+		</div>
+
+		{/* Playback Controls (Compact 1-row on mobile, full with speed on sm+) */}
+		<div class="mt-3 sm:mt-4 flex items-center justify-between gap-2">
+			<div class="flex items-center gap-1.5 sm:gap-2">
+				<button
+					type="button"
+					data-sim-play
+					class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-bold text-xs sm:text-sm bg-[#7C3AED] hover:bg-[#6D28D9] text-white shadow-[0_3px_0_#4C1D95] active:translate-y-0.5 transition cursor-pointer whitespace-nowrap"
+				>
+					<span data-sim-play-icon aria-hidden="true">▶</span>
+					<span data-sim-play-label>Play</span>
+				</button>
+				<button
+					type="button"
+					data-sim-prev
+					class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-mono text-xs font-bold border border-[#2A1155]/25 dark:border-white/15 bg-white dark:bg-[#171F33] text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] dark:hover:border-[#C084FC] transition cursor-pointer"
+					aria-label="Previous step"
+				>
+					←<span class="hidden sm:inline"> Prev</span>
+				</button>
+				<button
+					type="button"
+					data-sim-next
+					class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-mono text-xs font-bold border border-[#2A1155]/25 dark:border-white/15 bg-white dark:bg-[#171F33] text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] dark:hover:border-[#C084FC] transition cursor-pointer"
+					aria-label="Next step"
+				>
+					<span class="hidden sm:inline">Next </span>→
+				</button>
+				<button
+					type="button"
+					data-sim-reset
+					class="hidden sm:inline-flex px-3 py-2 rounded-xl font-mono text-xs font-bold border border-[#2A1155]/20 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-[#2A1155] dark:hover:text-white transition cursor-pointer"
+				>
+					Reset
+				</button>
+			</div>
+
+			{/* Mobile Compact Step + Cost Badge */}
+			<div class="flex sm:hidden items-center gap-2 px-2.5 py-1.5 rounded-xl border border-[#2A1155]/15 dark:border-white/15 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-[11px] whitespace-nowrap">
+				<span class="font-bold text-[#2A1155] dark:text-white" data-sim-step-counter-mobile>1/8</span>
+				<span class="text-slate-400">·</span>
+				<span class="font-bold text-emerald-600 dark:text-[#86EFAC]" data-sim-total-cost-mobile>$0.042</span>
+			</div>
+
+			{/* Desktop Speed Selector */}
+			<div class="hidden sm:flex items-center gap-1.5 font-mono text-xs" role="group" aria-label="Playback speed">
+				<span class="text-slate-500 dark:text-slate-400 mr-1">Speed:</span>
+				<button type="button" data-sim-speed="0.75" class="sim-speed-btn px-2 py-1 rounded-lg border border-transparent text-slate-600 dark:text-slate-400 hover:text-[#7C3AED] cursor-pointer">0.75x</button>
+				<button type="button" data-sim-speed="1" class="sim-speed-btn is-active px-2 py-1 rounded-lg border border-[#7C3AED] bg-[#7C3AED]/10 text-[#7C3AED] dark:text-[#C084FC] font-bold cursor-pointer">1x</button>
+				<button type="button" data-sim-speed="1.5" class="sim-speed-btn px-2 py-1 rounded-lg border border-transparent text-slate-600 dark:text-slate-400 hover:text-[#7C3AED] cursor-pointer">1.5x</button>
+				<button type="button" data-sim-speed="2" class="sim-speed-btn px-2 py-1 rounded-lg border border-transparent text-slate-600 dark:text-slate-400 hover:text-[#7C3AED] cursor-pointer">2x</button>
+			</div>
+		</div>
+
+		{/* Mobile Slim Neon Progress Bar */}
+		<div class="mt-3 sm:hidden h-1.5 w-full rounded-full bg-[#2A1155]/10 dark:bg-white/10 overflow-hidden" aria-hidden="true">
+			<div
+				data-sim-progress-bar
+				class="h-full rounded-full bg-gradient-to-r from-[#38BDF8] via-[#C084FC] to-[#86EFAC] transition-all duration-300"
+				style="width: 12.5%;"
+			></div>
+		</div>
+
+		{/* Desktop Step Timeline Scrubber */}
+		<div class="hidden sm:grid mt-4 grid-cols-4 md:grid-cols-8 gap-1.5" data-sim-timeline>
+			{[
+				"1. Plan",
+				"2. Fan-Out",
+				"3. Worktrees",
+				"4. Reports",
+				"5. Reject",
+				"6. Fix",
+				"7. Pass",
+				"8. Summary",
+			].map((label, idx) => (
+				<button
+					type="button"
+					data-sim-jump={idx}
+					class:list={[
+						"sim-step-pill px-2 py-1.5 rounded-lg font-mono text-[11px] font-semibold text-center border transition cursor-pointer truncate",
+						idx === 0
+							? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#0369A1] dark:text-[#38BDF8]"
+							: "border-[#2A1155]/15 dark:border-white/10 bg-white/70 dark:bg-[#060E20]/70 text-slate-600 dark:text-slate-400 hover:border-[#7C3AED]",
+					]}
+				>
+					{label}
+				</button>
+			))}
+		</div>
+	</div>
+
+	{/* Active Step Narration Banner */}
+	<div class="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#7C3AED]/10 via-[#38BDF8]/10 to-transparent border-b border-[#2A1155]/10 dark:border-white/10">
+		<p class="text-xs sm:text-sm font-medium text-[#2A1155] dark:text-slate-100 leading-snug" data-sim-narration>
+			Step 1: The developer runs /swarm. Your conversation becomes the Gemini 4 Neon Coordinator, splits the feature into 3 non-colliding lanes, and posts briefs to the append-only board.
+		</p>
+	</div>
+
+	{/* Mobile Segmented Tabs (Topology | Board | Inspector) */}
+	<div class="lg:hidden px-4 py-2.5 bg-white/70 dark:bg-[#0E172C] border-b border-[#2A1155]/15 dark:border-white/10">
+		<div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#2A1155]/8 dark:bg-[#060E20] border border-[#2A1155]/10 dark:border-white/10" role="tablist" aria-label="Swarm views">
+			<button
+				type="button"
+				role="tab"
+				aria-selected="true"
+				data-sim-tab="topology"
+				class="sim-tab-btn px-2 py-1.5 rounded-lg font-mono text-xs font-bold transition cursor-pointer bg-[#7C3AED] text-white shadow-sm"
+			>
+				Topology
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected="false"
+				data-sim-tab="board"
+				class="sim-tab-btn px-2 py-1.5 rounded-lg font-mono text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300"
+			>
+				Board <span class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-[#38BDF8]/20 text-[#0369A1] dark:text-[#38BDF8]" data-sim-board-count>1</span>
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected="false"
+				data-sim-tab="inspector"
+				class="sim-tab-btn px-2 py-1.5 rounded-lg font-mono text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300"
+			>
+				Inspector
+			</button>
+		</div>
+	</div>
+
+	{/* Main Split Grid: Desktop = Side-by-Side, Mobile = Tabbed */}
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:divide-x divide-[#2A1155]/15 dark:divide-white/10">
+		{/* PANEL 1: Pyramid Topology (Left 7 Cols on Desktop) */}
+		<div class="lg:col-span-7 p-4 sm:p-6" data-sim-panel="topology">
+			<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+				<h4 class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+					Swarm Topology
+				</h4>
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] sm:text-[11px] font-mono">
+					<span class="inline-flex items-center gap-1 whitespace-nowrap text-emerald-600 dark:text-[#86EFAC]">
+						<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Active
+					</span>
+					<span class="inline-flex items-center gap-1 whitespace-nowrap text-amber-600 dark:text-[#FACC15]">
+						<span class="w-2 h-2 rounded-full bg-amber-400"></span>Waiting (0 tok)
+					</span>
+					<span class="inline-flex items-center gap-1 whitespace-nowrap text-rose-500 dark:text-[#FCA5A5]">
+						<span class="w-2 h-2 rounded-full bg-rose-500"></span>Reject
+					</span>
+				</div>
+			</div>
+
+			{/* TIER 1: Coordinator Hero Card */}
+			<button
+				type="button"
+				data-sim-agent="coordinator"
+				class="sim-agent-card w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-[#38BDF8] bg-white dark:bg-[#131B2E] transition shadow-sm hover:shadow-md cursor-pointer"
+			>
+				<div class="flex items-center justify-between gap-2">
+					<div class="flex items-center gap-2 min-w-0">
+						<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" data-agent-dot="coordinator"></span>
+						<span class="font-mono font-bold text-sm text-[#2A1155] dark:text-white truncate">@coordinator</span>
+						<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#38BDF8]/15 text-[#0369A1] dark:text-[#38BDF8] border border-[#38BDF8]/30 whitespace-nowrap">
+							<span class="sm:hidden">Neon · high</span>
+							<span class="hidden sm:inline">Gemini 4 Neon · high</span>
+						</span>
+					</div>
+					<span class="font-mono text-[10px] sm:text-[11px] font-bold text-emerald-600 dark:text-[#86EFAC] whitespace-nowrap shrink-0" data-agent-state="coordinator">
+						ACTIVE
+					</span>
+				</div>
+				<p class="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-snug" data-agent-activity="coordinator">
+					Never edits code. Splits /api/bookmarks into 3 isolated lanes and posts briefs #1 to #3.
+				</p>
+			</button>
+
+			{/* SVG Fan-Out Connector: 1 Coordinator -> 3 Parallel Workers */}
+			<div class="h-7 sm:h-9 w-full flex items-center justify-center" aria-hidden="true">
+				<svg class="w-full h-full overflow-visible" viewBox="0 0 300 36" preserveAspectRatio="none">
+					<path
+						data-flow-fanout
+						d="M150 0 L150 14 M150 14 L50 14 L50 36 M150 14 L150 36 M150 14 L250 14 L250 36"
+						fill="none"
+						stroke="#38BDF8"
+						stroke-opacity="0.45"
+						stroke-width="2"
+						stroke-dasharray="5 5"
+						class="swarm-flow-line"
+					/>
+				</svg>
+			</div>
+
+			{/* TIER 2: 3-Column Parallel Worker Strip (3 columns even on mobile!) */}
+			<div class="grid grid-cols-3 gap-2 sm:gap-3">
+				{[
+					{
+						id: "parser",
+						name: "@parser",
+						shortModel: "H · med",
+						model: "Hydrogen · medium",
+						lane: "src/lib/bookmarks-parser.ts",
+						wt: "wt/parser",
+					},
+					{
+						id: "api-route",
+						name: "@api-route",
+						shortModel: "H · med",
+						model: "Hydrogen · medium",
+						lane: "src/pages/api/bookmarks.ts",
+						wt: "wt/api-route",
+					},
+					{
+						id: "api-tests",
+						name: "@api-tests",
+						shortModel: "H · low",
+						model: "Hydrogen · low",
+						lane: "tests/api/bookmarks.test.ts",
+						wt: "wt/api-tests",
+					},
+				].map((w) => (
+					<button
+						type="button"
+						data-sim-agent={w.id}
+						class="sim-agent-card text-left p-2.5 sm:p-3.5 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white/95 dark:bg-[#131B2E]/85 hover:border-[#7C3AED] dark:hover:border-[#C084FC] transition cursor-pointer flex flex-col justify-between gap-1.5 sm:gap-2 min-w-0"
+					>
+						<div class="min-w-0">
+							<div class="flex items-center justify-between gap-1">
+								<div class="flex items-center gap-1.5 min-w-0">
+									<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" data-agent-dot={w.id}></span>
+									<span class="font-mono font-bold text-[11px] sm:text-xs text-[#2A1155] dark:text-white truncate">{w.name}</span>
+								</div>
+							</div>
+							<div class="mt-1 flex flex-wrap items-center justify-between gap-1">
+								<span class="inline-block px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-mono bg-[#7C3AED]/10 text-[#7C3AED] dark:text-[#C084FC] whitespace-nowrap">
+									<span class="sm:hidden">{w.shortModel}</span>
+									<span class="hidden sm:inline">{w.model}</span>
+								</span>
+								<span class="font-mono text-[9px] sm:text-[10px] font-bold text-amber-600 dark:text-[#FACC15] whitespace-nowrap" data-agent-state={w.id}>
+									WAIT
+								</span>
+							</div>
+							{/* Full activity copy shown on sm+ to keep 3-col mobile tiles crisp */}
+							<p class="hidden sm:block mt-1.5 text-[11px] text-slate-600 dark:text-slate-300 leading-snug" data-agent-activity={w.id}>
+								Waiting on brief from @coordinator (0 tokens).
+							</p>
+						</div>
+						<div class="pt-1.5 sm:pt-2 border-t border-[#2A1155]/10 dark:border-white/10 font-mono text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 space-y-0.5">
+							<div class="hidden sm:block truncate" title={w.lane}>lane: {w.lane}</div>
+							<div class="text-[#0369A1] dark:text-[#38BDF8] truncate">{w.wt}</div>
+						</div>
+					</button>
+				))}
+			</div>
+
+			{/* SVG Fan-In Connector: 3 Workers -> 1 Verifier Gate */}
+			<div class="h-7 sm:h-9 w-full flex items-center justify-center" aria-hidden="true">
+				<svg class="w-full h-full overflow-visible" viewBox="0 0 300 36" preserveAspectRatio="none">
+					<path
+						data-flow-fanin
+						d="M50 0 L50 22 L150 22 M150 0 L150 36 M250 0 L250 22 L150 22"
+						fill="none"
+						stroke="#C084FC"
+						stroke-opacity="0.45"
+						stroke-width="2"
+						stroke-dasharray="5 5"
+						class="swarm-flow-line"
+					/>
+				</svg>
+			</div>
+
+			{/* TIER 3: Verifier Gatekeeper Bar */}
+			<button
+				type="button"
+				data-sim-agent="verifier"
+				class="sim-agent-card w-full text-left p-3 sm:p-3.5 rounded-2xl border border-[#2A1155]/25 dark:border-white/15 bg-white/95 dark:bg-[#131B2E]/90 hover:border-[#86EFAC] transition cursor-pointer"
+			>
+				<div class="flex items-center justify-between gap-2">
+					<div class="flex items-center gap-2 min-w-0">
+						<span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" data-agent-dot="verifier"></span>
+						<span class="font-mono font-bold text-xs sm:text-sm text-[#2A1155] dark:text-white">@verifier</span>
+						<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 whitespace-nowrap">
+							Carbon · high
+						</span>
+					</div>
+					<span class="font-mono text-[10px] sm:text-[11px] font-bold text-amber-600 dark:text-[#FACC15] whitespace-nowrap" data-agent-state="verifier">
+						WAITING
+					</span>
+				</div>
+				<p class="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug" data-agent-activity="verifier">
+					Reads diffs and reruns tests on a separate model. Asleep until workers post [done].
+				</p>
+			</button>
+
+			{/* TIER 4: Slim 1-Line Monitor Watchdog Pill */}
+			<button
+				type="button"
+				data-sim-agent="monitor"
+				class="sim-agent-card mt-2.5 w-full text-left px-3.5 py-2 rounded-xl border border-dashed border-[#2A1155]/20 dark:border-white/15 bg-[#F3F0FA]/60 dark:bg-[#060E20]/70 hover:border-[#7C3AED] transition cursor-pointer flex items-center justify-between gap-2"
+			>
+				<div class="flex items-center gap-2 min-w-0">
+					<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" data-agent-dot="monitor"></span>
+					<span class="font-mono font-bold text-[11px] text-[#2A1155] dark:text-slate-200 whitespace-nowrap">@monitor</span>
+					<span class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-agent-activity="monitor">
+						Silent watchdog unless swarm stalls
+					</span>
+				</div>
+				<span class="font-mono text-[10px] font-bold text-amber-600 dark:text-[#FACC15] whitespace-nowrap shrink-0" data-agent-state="monitor">
+					IDLE (0 TOK)
+				</span>
+			</button>
+
+			{/* Mobile Inline Selected-Node Preview Drawer */}
+			<div class="lg:hidden mt-3.5 p-3.5 rounded-2xl border border-[#38BDF8]/40 bg-white dark:bg-[#0E172C] space-y-2">
+				<div class="flex items-center justify-between gap-2">
+					<span class="font-mono text-xs font-bold text-[#2A1155] dark:text-white truncate" data-mobile-preview-title>
+						@coordinator (Gemini 4 Neon · high)
+					</span>
+					<button
+						type="button"
+						data-sim-open-inspector
+						class="font-mono text-[11px] font-bold text-[#7C3AED] dark:text-[#38BDF8] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+					>
+						Full code →
+					</button>
+				</div>
+				<p class="text-xs text-slate-600 dark:text-slate-300 leading-snug" data-mobile-preview-activity>
+					Never edits code. Splits /api/bookmarks into 3 isolated lanes and posts briefs #1 to #3.
+				</p>
+				<div class="font-mono text-[10px] text-slate-500 dark:text-slate-400" data-mobile-preview-meta>
+					Worktree: main (read-only) · Cost: $0.042
+				</div>
+			</div>
+		</div>
+
+		{/* PANEL 2: Append-Only Shared Message Board (Right 5 Cols on Desktop, Tabbed on Mobile) */}
+		<div class="hidden lg:flex lg:col-span-5 p-4 sm:p-6 bg-[#F3F0FA]/60 dark:bg-[#060E20]/70 flex-col" data-sim-panel="board">
+			<div class="flex items-center justify-between mb-3">
+				<h4 class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+					Shared Message Board (Append-Only)
+				</h4>
+				<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#2A1155]/10 dark:bg-white/10 text-[#2A1155] dark:text-slate-300">
+					@name · @all
+				</span>
+			</div>
+
+			<div class="space-y-2 flex-1 min-h-[260px] max-h-[380px] overflow-y-auto pr-1" data-sim-board>
+				{/* Populated dynamically by client script */}
+			</div>
+		</div>
+	</div>
+
+	{/* PANEL 3: Live Inspector Drawer (Always visible on Desktop, Tabbed on Mobile) */}
+	<div class="hidden lg:block p-4 sm:p-6 border-t border-[#2A1155]/15 dark:border-white/10 bg-white dark:bg-[#131B2E]" data-sim-panel="inspector">
+		<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+			<div class="flex items-center gap-2 min-w-0">
+				<span class="text-xs font-mono font-bold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC] shrink-0">
+					Live Inspector:
+				</span>
+				<span class="font-mono text-xs sm:text-sm font-bold text-[#2A1155] dark:text-white truncate" data-inspector-title>
+					@coordinator (Gemini 4 Neon · high)
+				</span>
+			</div>
+			<span class="font-mono text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-inspector-meta>
+				Worktree: main (read-only) · Cost: $0.042
+			</span>
+		</div>
+		<pre class="p-3.5 rounded-xl bg-[#0B1326] text-slate-200 font-mono text-xs leading-relaxed overflow-x-auto border border-white/10" data-inspector-code><code>// Coordinator Plan Output (Structured JSON)
+&#123;
+  "lanes": [
+    &#123; "worker": "@parser",    "owns": "src/lib/bookmarks-parser.ts",  "worktree": "wt/parser" &#125;,
+    &#123; "worker": "@api-route", "owns": "src/pages/api/bookmarks.ts",   "worktree": "wt/api-route" &#125;,
+    &#123; "worker": "@api-tests", "owns": "tests/api/bookmarks.test.ts",  "worktree": "wt/api-tests" &#125;
+  ]
+&#125;</code></pre>
+		<p class="mt-3 text-xs text-slate-500 dark:text-slate-400 font-mono">
+			Tip: {ajNote}
+		</p>
+	</div>
+</section>
+
+<style>
+	@keyframes swarmDashFlow {
+		from {
+			stroke-dashoffset: 20;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+
+	.swarm-flow-line.is-flowing {
+		animation: swarmDashFlow 0.9s linear infinite;
+		stroke-opacity: 0.95;
+		stroke-width: 2.5;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.swarm-flow-line.is-flowing {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	interface AgentSnapshot {
+		status: "active" | "waiting" | "done" | "rejected" | "idle";
+		label: string;
+		shortLabel?: string;
+		activity: string;
+		model: string;
+		worktree: string;
+		cost: string;
+		snippet: string;
+	}
+
+	interface BoardMessage {
+		id: string;
+		step: number;
+		from: string;
+		to: string;
+		tag: "brief" | "done" | "reject" | "pass" | "summary";
+		text: string;
+		agentId: string;
+	}
+
+	interface SimStep {
+		narration: string;
+		totalCost: string;
+		totalTokens: string;
+		focusAgent: string;
+		fanOutActive: boolean;
+		fanInState: "idle" | "active" | "reject" | "pass";
+		agents: Record<string, AgentSnapshot>;
+	}
+
+	const BOARD_MESSAGES: BoardMessage[] = [
+		{
+			id: "#1",
+			step: 0,
+			from: "@coordinator",
+			to: "@parser",
+			tag: "brief",
+			text: "Build Zod schema + URL normalizer in src/lib/bookmarks-parser.ts. Return typed BookmarkInput.",
+			agentId: "parser",
+		},
+		{
+			id: "#2",
+			step: 1,
+			from: "@coordinator",
+			to: "@api-route",
+			tag: "brief",
+			text: "Implement GET/POST /api/bookmarks in src/pages/api/bookmarks.ts with D1 binding and 400 validation.",
+			agentId: "api-route",
+		},
+		{
+			id: "#3",
+			step: 1,
+			from: "@coordinator",
+			to: "@api-tests",
+			tag: "brief",
+			text: "Add Vitest suite in tests/api/bookmarks.test.ts covering valid POST, malformed URL, and duplicate slug.",
+			agentId: "api-tests",
+		},
+		{
+			id: "#4",
+			step: 3,
+			from: "@parser",
+			to: "@verifier",
+			tag: "done",
+			text: "[done] BookmarkSchema + normalizeUrl committed in wt/parser. 0 TypeScript errors.",
+			agentId: "parser",
+		},
+		{
+			id: "#5",
+			step: 3,
+			from: "@api-route",
+			to: "@verifier",
+			tag: "done",
+			text: "[done] Astro APIRoute wired with D1 prepared statements in wt/api-route.",
+			agentId: "api-route",
+		},
+		{
+			id: "#6",
+			step: 3,
+			from: "@api-tests",
+			to: "@verifier",
+			tag: "done",
+			text: "[done] 3 integration tests added in wt/api-tests. Claiming all green.",
+			agentId: "api-tests",
+		},
+		{
+			id: "#7",
+			step: 4,
+			from: "@verifier",
+			to: "@api-tests",
+			tag: "reject",
+			text: "[reject] Reran vitest against merged diff: duplicate-slug test mocks 200 instead of 409 Conflict. Fix and re-report.",
+			agentId: "verifier",
+		},
+		{
+			id: "#8",
+			step: 5,
+			from: "@api-tests",
+			to: "@verifier",
+			tag: "done",
+			text: "[done] Updated duplicate-slug assertion to expect 409 + error code DUPLICATE_BOOKMARK. Vitest 3/3 pass.",
+			agentId: "api-tests",
+		},
+		{
+			id: "#9",
+			step: 6,
+			from: "@verifier",
+			to: "@coordinator",
+			tag: "pass",
+			text: "[pass] Verified all 3 worktree diffs, ran astro check + vitest (3/3 pass). Ready to merge.",
+			agentId: "verifier",
+		},
+		{
+			id: "#10",
+			step: 7,
+			from: "@coordinator",
+			to: "Developer",
+			tag: "summary",
+			text: "[verified summary] Merged wt/parser, wt/api-route, and wt/api-tests cleanly. 3 files created, 3/3 tests verified.",
+			agentId: "coordinator",
+		},
+	];
+
+	const SIM_STEPS: SimStep[] = [
+		{
+			narration:
+				"Step 1 (Plan): Your conversation becomes the Gemini 4 Neon Coordinator. It never edits code directly; instead it splits the task into 3 non-colliding lanes.",
+			totalCost: "$0.042",
+			totalTokens: "6.0k",
+			focusAgent: "coordinator",
+			fanOutActive: true,
+			fanInState: "idle",
+			agents: {
+				coordinator: {
+					status: "active",
+					label: "ACTIVE",
+					activity: "Planning 3 isolated lanes and posting brief #1 to the Shared Message Board.",
+					model: "Gemini 4 Neon · high",
+					worktree: "main (read-only)",
+					cost: "$0.042",
+					snippet: `// Coordinator Plan (gemini-4-neon, thinking: high)\n{\n  "lanes": [\n    { "worker": "@parser",    "owns": "src/lib/bookmarks-parser.ts",  "worktree": "wt/parser" },\n    { "worker": "@api-route", "owns": "src/pages/api/bookmarks.ts",   "worktree": "wt/api-route" },\n    { "worker": "@api-tests", "owns": "tests/api/bookmarks.test.ts",  "worktree": "wt/api-tests" }\n  ]\n}`,
+				},
+				parser: {
+					status: "waiting",
+					label: "WAIT",
+					activity: "Receiving brief #1 from @coordinator. Clean context window ready.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/parser (pending)",
+					cost: "$0.000",
+					snippet: "// Waiting on coordinator brief (0 tokens billed while asleep).",
+				},
+				"api-route": {
+					status: "waiting",
+					label: "WAIT",
+					activity: "Asleep on the board (0 tokens) until brief #2 arrives.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/api-route (pending)",
+					cost: "$0.000",
+					snippet: "// Waiting on coordinator brief (0 tokens billed while asleep).",
+				},
+				"api-tests": {
+					status: "waiting",
+					label: "WAIT",
+					activity: "Asleep on the board (0 tokens) until brief #3 arrives.",
+					model: "Gemini 4 Hydrogen · low",
+					worktree: "wt/api-tests (pending)",
+					cost: "$0.000",
+					snippet: "// Waiting on coordinator brief (0 tokens billed while asleep).",
+				},
+				verifier: {
+					status: "waiting",
+					label: "WAITING",
+					activity: "Asleep on the board. Activates only when workers post [done].",
+					model: "Gemini 4 Carbon · high",
+					worktree: "main (diff reader)",
+					cost: "$0.000",
+					snippet: "// Verifier uses a separate model so it never shares worker blind spots.",
+				},
+				monitor: {
+					status: "idle",
+					label: "IDLE (0 TOK)",
+					activity: "Silent watchdog unless swarm stalls",
+					model: "Watchdog",
+					worktree: "none",
+					cost: "$0.000",
+					snippet: "// @monitor stays silent while board activity is healthy (0 tokens).",
+				},
+			},
+		},
+		{
+			narration:
+				"Step 2 (Fan-Out): Briefs #1, #2, and #3 hit the Shared Message Board. All 3 Hydrogen workers wake up in parallel with cached shared prefixes ($0.15/1M).",
+			totalCost: "$0.088",
+			totalTokens: "14.2k",
+			focusAgent: "parser",
+			fanOutActive: true,
+			fanInState: "idle",
+			agents: {
+				coordinator: {
+					status: "waiting",
+					label: "WAITING",
+					activity: "Asleep on the board (0 tokens) while workers execute in parallel.",
+					model: "Gemini 4 Neon · high",
+					worktree: "main (read-only)",
+					cost: "$0.042",
+					snippet: "// Coordinator yields control. Waiting for @verifier [pass] report.",
+				},
+				parser: {
+					status: "active",
+					label: "ACTIVE",
+					activity: "Writing BookmarkSchema + URL normalizer in isolated git worktree wt/parser.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/parser",
+					cost: "$0.018",
+					snippet: `// src/lib/bookmarks-parser.ts (wt/parser)\nimport { z } from "zod";\nexport const BookmarkSchema = z.object({\n  url: z.string().url(),\n  title: z.string().min(2).max(120),\n  slug: z.string().regex(/^[a-z0-9-]+$/),\n});`,
+				},
+				"api-route": {
+					status: "active",
+					label: "ACTIVE",
+					activity: "Scaffolding Astro GET/POST /api/bookmarks handler in wt/api-route.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/api-route",
+					cost: "$0.019",
+					snippet: `// src/pages/api/bookmarks.ts (wt/api-route)\nexport const POST: APIRoute = async ({ request, locals }) => {\n  const body = await request.json();\n  // Validates with BookmarkSchema and inserts into Cloudflare D1\n};`,
+				},
+				"api-tests": {
+					status: "active",
+					label: "ACTIVE",
+					activity: "Drafting Vitest integration tests in wt/api-tests on Hydrogen low.",
+					model: "Gemini 4 Hydrogen · low",
+					worktree: "wt/api-tests",
+					cost: "$0.009",
+					snippet: `// tests/api/bookmarks.test.ts (wt/api-tests)\nimport { describe, it, expect } from "vitest";\ndescribe("POST /api/bookmarks", () => {\n  it("creates a valid bookmark", async () => { /* ... */ });\n});`,
+				},
+				verifier: {
+					status: "waiting",
+					label: "WAITING",
+					activity: "Waiting for [done] reports from all 3 workers.",
+					model: "Gemini 4 Carbon · high",
+					worktree: "main (diff reader)",
+					cost: "$0.000",
+					snippet: "// Verifier remains asleep (0 tokens) until diffs are posted.",
+				},
+				monitor: {
+					status: "idle",
+					label: "IDLE (0 TOK)",
+					activity: "3 workers actively posting telemetry",
+					model: "Watchdog",
+					worktree: "none",
+					cost: "$0.000",
+					snippet: "// Swarm healthy: 3 active workers.",
+				},
+			},
+		},
+		{
+			narration:
+				"Step 3 (Isolated Git Worktrees): Because each worker runs in its own git worktree, parallel edits and local typechecks never collide on disk.",
+			totalCost: "$0.146",
+			totalTokens: "24.8k",
+			focusAgent: "api-route",
+			fanOutActive: true,
+			fanInState: "idle",
+			agents: {
+				coordinator: {
+					status: "waiting",
+					label: "WAITING",
+					activity: "Waiting on workers and verifier (0 tokens).",
+					model: "Gemini 4 Neon · high",
+					worktree: "main (read-only)",
+					cost: "$0.042",
+					snippet: "// Waiting on board. No polling overhead.",
+				},
+				parser: {
+					status: "active",
+					label: "ACTIVE",
+					activity: "Running local tsc check inside wt/parser. Zero errors.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/parser",
+					cost: "$0.036",
+					snippet: `$ git worktree list\n/repo               main\n/repo/.wt/parser    swarm/parser [clean]\n/repo/.wt/api-route swarm/api-route [modified]\n/repo/.wt/api-tests swarm/api-tests [modified]`,
+				},
+				"api-route": {
+					status: "active",
+					label: "ACTIVE",
+					activity: "Adding 409 Conflict handling for duplicate D1 bookmark slugs.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/api-route",
+					cost: "$0.044",
+					snippet: `// src/pages/api/bookmarks.ts\nif (err.message.includes("UNIQUE constraint")) {\n  return new Response(\n    JSON.stringify({ code: "DUPLICATE_BOOKMARK" }),\n    { status: 409 }\n  );\n}`,
+				},
+				"api-tests": {
+					status: "active",
+					label: "ACTIVE",
+					activity: "Writing duplicate-slug test case (accidentally expects 200 instead of 409).",
+					model: "Gemini 4 Hydrogen · low",
+					worktree: "wt/api-tests",
+					cost: "$0.024",
+					snippet: `// tests/api/bookmarks.test.ts (buggy assertion!)\nit("handles duplicate slug", async () => {\n  const res = await postBookmark({ slug: "astro-7" });\n  expect(res.status).toBe(200); // BUG: route returns 409\n});`,
+				},
+				verifier: {
+					status: "waiting",
+					label: "WAITING",
+					activity: "Waiting for [done] reports.",
+					model: "Gemini 4 Carbon · high",
+					worktree: "main (diff reader)",
+					cost: "$0.000",
+					snippet: "// Asleep (0 tokens).",
+				},
+				monitor: {
+					status: "idle",
+					label: "IDLE (0 TOK)",
+					activity: "Healthy parallel execution",
+					model: "Watchdog",
+					worktree: "none",
+					cost: "$0.000",
+					snippet: "// 0 tokens.",
+				},
+			},
+		},
+		{
+			narration:
+				"Step 4 ([done] Reports): All 3 Hydrogen workers post [done] reports (#4, #5, #6) mentioning @verifier, then go to sleep (0 tokens).",
+			totalCost: "$0.184",
+			totalTokens: "31.5k",
+			focusAgent: "api-tests",
+			fanOutActive: false,
+			fanInState: "active",
+			agents: {
+				coordinator: {
+					status: "waiting",
+					label: "WAITING",
+					activity: "Waiting for @verifier to validate worker claims.",
+					model: "Gemini 4 Neon · high",
+					worktree: "main (read-only)",
+					cost: "$0.042",
+					snippet: "// Coordinator never trusts self-reported [done] without @verifier.",
+				},
+				parser: {
+					status: "done",
+					label: "DONE",
+					activity: "Posted #4 [done] -> @verifier. Asleep (0 tokens).",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/parser",
+					cost: "$0.048",
+					snippet: "// #4 [done] @parser -> @verifier\n// Committed src/lib/bookmarks-parser.ts (42 lines).",
+				},
+				"api-route": {
+					status: "done",
+					label: "DONE",
+					activity: "Posted #5 [done] -> @verifier. Asleep (0 tokens).",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/api-route",
+					cost: "$0.062",
+					snippet: "// #5 [done] @api-route -> @verifier\n// Committed src/pages/api/bookmarks.ts (78 lines).",
+				},
+				"api-tests": {
+					status: "done",
+					label: "DONE",
+					activity: "Posted #6 [done] -> @verifier claiming tests pass.",
+					model: "Gemini 4 Hydrogen · low",
+					worktree: "wt/api-tests",
+					cost: "$0.032",
+					snippet: "// #6 [done] @api-tests -> @verifier\n// Committed tests/api/bookmarks.test.ts (54 lines).",
+				},
+				verifier: {
+					status: "active",
+					label: "ACTIVE",
+					activity: "Waking up! Pulling all 3 worktree diffs to run real tests.",
+					model: "Gemini 4 Carbon · high",
+					worktree: "wt/verify-staging",
+					cost: "$0.000",
+					snippet: "$ git merge --no-commit wt/parser wt/api-route wt/api-tests\n$ pnpm vitest run tests/api/bookmarks.test.ts",
+				},
+				monitor: {
+					status: "idle",
+					label: "IDLE (0 TOK)",
+					activity: "@verifier took handoff cleanly",
+					model: "Watchdog",
+					worktree: "none",
+					cost: "$0.000",
+					snippet: "// 0 tokens.",
+				},
+			},
+		},
+		{
+			narration:
+				"Step 5 (Verifier Rejects Claim): @verifier (on a separate model) reads the actual diffs, runs Vitest, catches the 200 vs. 409 mismatch, and posts #7 [reject] directly to @api-tests.",
+			totalCost: "$0.268",
+			totalTokens: "40.2k",
+			focusAgent: "verifier",
+			fanOutActive: false,
+			fanInState: "reject",
+			agents: {
+				coordinator: {
+					status: "waiting",
+					label: "WAITING",
+					activity: "Still asleep. Only the rejected worker needs to wake up.",
+					model: "Gemini 4 Neon · high",
+					worktree: "main (read-only)",
+					cost: "$0.042",
+					snippet: "// Targeted retry: @parser and @api-route do NOT rerun!",
+				},
+				parser: {
+					status: "done",
+					label: "PASS",
+					activity: "Diff verified clean. Stays asleep (0 extra tokens).",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/parser",
+					cost: "$0.048",
+					snippet: "// Verified clean by @verifier.",
+				},
+				"api-route": {
+					status: "done",
+					label: "PASS",
+					activity: "Diff verified clean. Stays asleep (0 extra tokens).",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/api-route",
+					cost: "$0.062",
+					snippet: "// Verified clean by @verifier.",
+				},
+				"api-tests": {
+					status: "rejected",
+					label: "REJECT",
+					activity: "Woken by #7 [reject] from @verifier. Must fix 409 status assertion.",
+					model: "Gemini 4 Hydrogen · low",
+					worktree: "wt/api-tests",
+					cost: "$0.032",
+					snippet: "FAIL tests/api/bookmarks.test.ts > handles duplicate slug\nAssertionError: expected 409 to be 200",
+				},
+				verifier: {
+					status: "rejected",
+					label: "REJECT #6",
+					activity: "Posted #7 [reject] -> @api-tests with exact failing test trace.",
+					model: "Gemini 4 Carbon · high",
+					worktree: "wt/verify-staging",
+					cost: "$0.084",
+					snippet: `// #7 [reject] @verifier -> @api-tests\n// FAIL: duplicate-slug test expected 200, actual 409 Conflict.\n// Fix assertion to check status 409 and code "DUPLICATE_BOOKMARK".`,
+				},
+				monitor: {
+					status: "idle",
+					label: "IDLE (0 TOK)",
+					activity: "Rejection loop progressing normally",
+					model: "Watchdog",
+					worktree: "none",
+					cost: "$0.000",
+					snippet: "// 0 tokens.",
+				},
+			},
+		},
+		{
+			narration:
+				"Step 6 (Targeted Fix): Only @api-tests wakes up, patches the assertion in wt/api-tests, reruns Vitest locally (3/3 pass), and posts #8 [done].",
+			totalCost: "$0.292",
+			totalTokens: "44.6k",
+			focusAgent: "api-tests",
+			fanOutActive: false,
+			fanInState: "active",
+			agents: {
+				coordinator: {
+					status: "waiting",
+					label: "WAITING",
+					activity: "Waiting for @verifier final sign-off.",
+					model: "Gemini 4 Neon · high",
+					worktree: "main (read-only)",
+					cost: "$0.042",
+					snippet: "// Waiting on @verifier [pass].",
+				},
+				parser: {
+					status: "done",
+					label: "PASS",
+					activity: "Untouched (0 tokens).",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/parser",
+					cost: "$0.048",
+					snippet: "// Verified clean.",
+				},
+				"api-route": {
+					status: "done",
+					label: "PASS",
+					activity: "Untouched (0 tokens).",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/api-route",
+					cost: "$0.062",
+					snippet: "// Verified clean.",
+				},
+				"api-tests": {
+					status: "active",
+					label: "FIXED",
+					activity: "Patched assertion to expect 409 + DUPLICATE_BOOKMARK. Posted #8 [done].",
+					model: "Gemini 4 Hydrogen · low",
+					worktree: "wt/api-tests",
+					cost: "$0.056",
+					snippet: `// tests/api/bookmarks.test.ts (fixed)\nit("handles duplicate slug", async () => {\n  const res = await postBookmark({ slug: "astro-7" });\n  expect(res.status).toBe(409);\n  expect((await res.json()).code).toBe("DUPLICATE_BOOKMARK");\n});`,
+				},
+				verifier: {
+					status: "active",
+					label: "CHECKING",
+					activity: "Pulling updated wt/api-tests diff and rerunning full suite.",
+					model: "Gemini 4 Carbon · high",
+					worktree: "wt/verify-staging",
+					cost: "$0.084",
+					snippet: "$ pnpm astro check && pnpm vitest run tests/api/bookmarks.test.ts",
+				},
+				monitor: {
+					status: "idle",
+					label: "IDLE (0 TOK)",
+					activity: "Retry completed in 1 round",
+					model: "Watchdog",
+					worktree: "none",
+					cost: "$0.000",
+					snippet: "// 0 tokens.",
+				},
+			},
+		},
+		{
+			narration:
+				"Step 7 (Verifier Pass): @verifier confirms 0 TypeScript errors and 3/3 Vitest passes across the combined diff, then posts #9 [pass] to @coordinator.",
+			totalCost: "$0.344",
+			totalTokens: "49.8k",
+			focusAgent: "verifier",
+			fanOutActive: false,
+			fanInState: "pass",
+			agents: {
+				coordinator: {
+					status: "active",
+					label: "MERGING",
+					activity: "Waking up on #9 [pass] to merge worktrees and write final summary.",
+					model: "Gemini 4 Neon · high",
+					worktree: "main",
+					cost: "$0.042",
+					snippet: "// Merging wt/parser, wt/api-route, wt/api-tests into feature branch.",
+				},
+				parser: {
+					status: "done",
+					label: "PASS",
+					activity: "Verified & ready to merge.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/parser",
+					cost: "$0.048",
+					snippet: "// Verified clean.",
+				},
+				"api-route": {
+					status: "done",
+					label: "PASS",
+					activity: "Verified & ready to merge.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "wt/api-route",
+					cost: "$0.062",
+					snippet: "// Verified clean.",
+				},
+				"api-tests": {
+					status: "done",
+					label: "PASS",
+					activity: "Fix verified! 3/3 integration tests green.",
+					model: "Gemini 4 Hydrogen · low",
+					worktree: "wt/api-tests",
+					cost: "$0.056",
+					snippet: "// Verified clean (3/3 tests passing).",
+				},
+				verifier: {
+					status: "done",
+					label: "PASS ✓",
+					activity: "Posted #9 [pass] -> @coordinator. All checks green.",
+					model: "Gemini 4 Carbon · high",
+					worktree: "wt/verify-staging",
+					cost: "$0.136",
+					snippet: `// #9 [pass] @verifier -> @coordinator\n✓ astro check: 0 errors, 0 warnings\n✓ vitest: 3 passed (3)\n✓ No overlapping file conflicts across worktrees`,
+				},
+				monitor: {
+					status: "idle",
+					label: "IDLE (0 TOK)",
+					activity: "Never needed to intervene (0 tokens)",
+					model: "Watchdog",
+					worktree: "none",
+					cost: "$0.000",
+					snippet: "// 0 tokens.",
+				},
+			},
+		},
+		{
+			narration:
+				"Step 8 (Verified Summary): @coordinator merges all 3 worktrees cleanly, cleans up temporary worktree folders, and returns one verified summary to you.",
+			totalCost: "$0.398",
+			totalTokens: "55.4k",
+			focusAgent: "coordinator",
+			fanOutActive: false,
+			fanInState: "pass",
+			agents: {
+				coordinator: {
+					status: "done",
+					label: "DONE ✓",
+					activity: "Returned verified summary (#10) to developer. Total run cost: $0.398.",
+					model: "Gemini 4 Neon · high",
+					worktree: "main (merged)",
+					cost: "$0.096",
+					snippet: `// Final Verified Summary\n✓ Created src/lib/bookmarks-parser.ts (@parser)\n✓ Created src/pages/api/bookmarks.ts (@api-route)\n✓ Created tests/api/bookmarks.test.ts (@api-tests, fixed after 1 verifier reject)\n✓ Total Swarm Cost: $0.398 (Neon + 3x Hydrogen + Carbon Verifier)`,
+				},
+				parser: {
+					status: "done",
+					label: "MERGED",
+					activity: "Worktree merged and cleaned up.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "cleaned",
+					cost: "$0.048",
+					snippet: "// Merged into main.",
+				},
+				"api-route": {
+					status: "done",
+					label: "MERGED",
+					activity: "Worktree merged and cleaned up.",
+					model: "Gemini 4 Hydrogen · medium",
+					worktree: "cleaned",
+					cost: "$0.062",
+					snippet: "// Merged into main.",
+				},
+				"api-tests": {
+					status: "done",
+					label: "MERGED",
+					activity: "Worktree merged and cleaned up.",
+					model: "Gemini 4 Hydrogen · low",
+					worktree: "cleaned",
+					cost: "$0.056",
+					snippet: "// Merged into main.",
+				},
+				verifier: {
+					status: "done",
+					label: "PASS ✓",
+					activity: "Verification complete.",
+					model: "Gemini 4 Carbon · high",
+					worktree: "cleaned",
+					cost: "$0.136",
+					snippet: "// All claims independently verified.",
+				},
+				monitor: {
+					status: "idle",
+					label: "IDLE (0 TOK)",
+					activity: "Completed cleanly with zero stalls",
+					model: "Watchdog",
+					worktree: "none",
+					cost: "$0.000",
+					snippet: "// 0 tokens.",
+				},
+			},
+		},
+	];
+
+	function initSwarmSimulator(root: HTMLElement) {
+		let currentStep = 0;
+		let selectedAgent = "coordinator";
+		let activeTab: "topology" | "board" | "inspector" = "topology";
+		let isPlaying = false;
+		let speed = 1;
+		let timer: number | null = null;
+
+		const stepCounter = root.querySelector<HTMLElement>("[data-sim-step-counter]");
+		const stepCounterMobile = root.querySelector<HTMLElement>("[data-sim-step-counter-mobile]");
+		const totalCostEl = root.querySelector<HTMLElement>("[data-sim-total-cost]");
+		const totalCostMobile = root.querySelector<HTMLElement>("[data-sim-total-cost-mobile]");
+		const totalTokensEl = root.querySelector<HTMLElement>("[data-sim-total-tokens]");
+		const progressBar = root.querySelector<HTMLElement>("[data-sim-progress-bar]");
+		const narrationEl = root.querySelector<HTMLElement>("[data-sim-narration]");
+		const boardEl = root.querySelector<HTMLElement>("[data-sim-board]");
+		const boardCountEl = root.querySelector<HTMLElement>("[data-sim-board-count]");
+		const fanOutPath = root.querySelector<SVGPathElement>("[data-flow-fanout]");
+		const fanInPath = root.querySelector<SVGPathElement>("[data-flow-fanin]");
+
+		const playBtn = root.querySelector<HTMLButtonElement>("[data-sim-play]");
+		const playIcon = root.querySelector<HTMLElement>("[data-sim-play-icon]");
+		const playLabel = root.querySelector<HTMLElement>("[data-sim-play-label]");
+		const prevBtn = root.querySelector<HTMLButtonElement>("[data-sim-prev]");
+		const nextBtn = root.querySelector<HTMLButtonElement>("[data-sim-next]");
+		const resetBtn = root.querySelector<HTMLButtonElement>("[data-sim-reset]");
+		const openInspectorBtn = root.querySelector<HTMLButtonElement>("[data-sim-open-inspector]");
+
+		const inspectorTitle = root.querySelector<HTMLElement>("[data-inspector-title]");
+		const inspectorMeta = root.querySelector<HTMLElement>("[data-inspector-meta]");
+		const inspectorCode = root.querySelector<HTMLElement>("[data-inspector-code] code");
+		const mobilePreviewTitle = root.querySelector<HTMLElement>("[data-mobile-preview-title]");
+		const mobilePreviewActivity = root.querySelector<HTMLElement>("[data-mobile-preview-activity]");
+		const mobilePreviewMeta = root.querySelector<HTMLElement>("[data-mobile-preview-meta]");
+
+		function setMobileTab(tab: "topology" | "board" | "inspector") {
+			activeTab = tab;
+			root.querySelectorAll<HTMLButtonElement>("[data-sim-tab]").forEach((btn) => {
+				const isActive = btn.dataset.simTab === tab;
+				btn.setAttribute("aria-selected", String(isActive));
+				btn.className = isActive
+					? "sim-tab-btn px-2 py-1.5 rounded-lg font-mono text-xs font-bold transition cursor-pointer bg-[#7C3AED] text-white shadow-sm"
+					: "sim-tab-btn px-2 py-1.5 rounded-lg font-mono text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300";
+			});
+
+			const topoPanel = root.querySelector<HTMLElement>('[data-sim-panel="topology"]');
+			const boardPanel = root.querySelector<HTMLElement>('[data-sim-panel="board"]');
+			const inspPanel = root.querySelector<HTMLElement>('[data-sim-panel="inspector"]');
+
+			if (topoPanel) {
+				topoPanel.classList.toggle("hidden", tab !== "topology");
+				topoPanel.classList.add("lg:block");
+			}
+			if (boardPanel) {
+				boardPanel.classList.toggle("hidden", tab !== "board");
+				boardPanel.classList.toggle("flex", tab === "board");
+				boardPanel.classList.add("lg:flex");
+			}
+			if (inspPanel) {
+				inspPanel.classList.toggle("hidden", tab !== "inspector");
+				inspPanel.classList.add("lg:block");
+			}
+		}
+
+		function statusDotClass(status: AgentSnapshot["status"]): string {
+			switch (status) {
+				case "active":
+					return "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0";
+				case "done":
+					return "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#38BDF8] shrink-0";
+				case "rejected":
+					return "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0";
+				default:
+					return "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400 shrink-0";
+			}
+		}
+
+		function statusTextClass(status: AgentSnapshot["status"]): string {
+			switch (status) {
+				case "active":
+					return "font-mono text-[9px] sm:text-[10px] font-bold text-emerald-600 dark:text-[#86EFAC] whitespace-nowrap";
+				case "done":
+					return "font-mono text-[9px] sm:text-[10px] font-bold text-[#0369A1] dark:text-[#38BDF8] whitespace-nowrap";
+				case "rejected":
+					return "font-mono text-[9px] sm:text-[10px] font-bold text-rose-600 dark:text-[#FCA5A5] whitespace-nowrap";
+				default:
+					return "font-mono text-[9px] sm:text-[10px] font-bold text-amber-600 dark:text-[#FACC15] whitespace-nowrap";
+			}
+		}
+
+		function tagBadgeClass(tag: BoardMessage["tag"]): string {
+			switch (tag) {
+				case "brief":
+					return "bg-[#38BDF8]/15 text-[#0369A1] dark:text-[#38BDF8]";
+				case "done":
+					return "bg-[#7C3AED]/15 text-[#7C3AED] dark:text-[#C084FC]";
+				case "reject":
+					return "bg-rose-500/15 text-rose-600 dark:text-[#FCA5A5]";
+				case "pass":
+					return "bg-emerald-500/15 text-emerald-700 dark:text-[#86EFAC]";
+				case "summary":
+					return "bg-amber-400/20 text-amber-800 dark:text-[#FACC15]";
+			}
+		}
+
+		function renderInspector() {
+			const snap = SIM_STEPS[currentStep].agents[selectedAgent] || SIM_STEPS[currentStep].agents.coordinator;
+			const titleText = `@${selectedAgent} (${snap.model})`;
+			const metaText = `Worktree: ${snap.worktree} · Cost: ${snap.cost}`;
+
+			if (inspectorTitle) inspectorTitle.textContent = titleText;
+			if (inspectorMeta) inspectorMeta.textContent = metaText;
+			if (inspectorCode) inspectorCode.textContent = snap.snippet;
+
+			if (mobilePreviewTitle) mobilePreviewTitle.textContent = titleText;
+			if (mobilePreviewActivity) mobilePreviewActivity.textContent = snap.activity;
+			if (mobilePreviewMeta) mobilePreviewMeta.textContent = metaText;
+
+			root.querySelectorAll<HTMLElement>("[data-sim-agent]").forEach((card) => {
+				const isSelected = card.dataset.simAgent === selectedAgent;
+				card.classList.toggle("ring-2", isSelected);
+				card.classList.toggle("ring-[#38BDF8]", isSelected);
+			});
+		}
+
+		function render() {
+			const step = SIM_STEPS[currentStep];
+			const pct = ((currentStep + 1) / SIM_STEPS.length) * 100;
+
+			if (stepCounter) stepCounter.textContent = `${currentStep + 1} / ${SIM_STEPS.length}`;
+			if (stepCounterMobile) stepCounterMobile.textContent = `${currentStep + 1}/${SIM_STEPS.length}`;
+			if (totalCostEl) totalCostEl.textContent = step.totalCost;
+			if (totalCostMobile) totalCostMobile.textContent = step.totalCost;
+			if (totalTokensEl) totalTokensEl.textContent = step.totalTokens;
+			if (progressBar) progressBar.style.width = `${pct}%`;
+			if (narrationEl) narrationEl.textContent = step.narration;
+
+			// Animated SVG flow connectors
+			if (fanOutPath) {
+				fanOutPath.classList.toggle("is-flowing", step.fanOutActive);
+				fanOutPath.setAttribute("stroke", step.fanOutActive ? "#38BDF8" : "#64748B");
+			}
+			if (fanInPath) {
+				const flowing = step.fanInState !== "idle";
+				fanInPath.classList.toggle("is-flowing", flowing);
+				const color =
+					step.fanInState === "reject"
+						? "#FCA5A5"
+						: step.fanInState === "pass"
+							? "#86EFAC"
+							: step.fanInState === "active"
+								? "#C084FC"
+								: "#64748B";
+				fanInPath.setAttribute("stroke", color);
+			}
+
+			// Desktop timeline pills
+			root.querySelectorAll<HTMLElement>("[data-sim-jump]").forEach((pill, idx) => {
+				const active = idx === currentStep;
+				const past = idx < currentStep;
+				pill.className = [
+					"sim-step-pill px-2 py-1.5 rounded-lg font-mono text-[11px] font-semibold text-center border transition cursor-pointer truncate",
+					active
+						? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#0369A1] dark:text-[#38BDF8] shadow-sm"
+						: past
+							? "border-[#7C3AED]/40 bg-[#7C3AED]/10 text-[#2A1155] dark:text-slate-200"
+							: "border-[#2A1155]/15 dark:border-white/10 bg-white/70 dark:bg-[#060E20]/70 text-slate-500 dark:text-slate-400 hover:border-[#7C3AED]",
+				].join(" ");
+			});
+
+			// Agent cards
+			Object.entries(step.agents).forEach(([id, snap]) => {
+				const dot = root.querySelector<HTMLElement>(`[data-agent-dot="${id}"]`);
+				const state = root.querySelector<HTMLElement>(`[data-agent-state="${id}"]`);
+				const act = root.querySelector<HTMLElement>(`[data-agent-activity="${id}"]`);
+				if (dot) dot.className = statusDotClass(snap.status);
+				if (state) {
+					state.className = statusTextClass(snap.status);
+					state.textContent = snap.label;
+				}
+				if (act) act.textContent = snap.activity;
+			});
+
+			// Shared Message Board
+			const visible = BOARD_MESSAGES.filter((m) => m.step <= currentStep);
+			if (boardCountEl) boardCountEl.textContent = String(visible.length);
+			if (boardEl) {
+				boardEl.innerHTML = visible
+					.map(
+						(m) => `
+					<button
+						type="button"
+						data-board-agent="${m.agentId}"
+						class="w-full text-left p-2.5 rounded-xl border ${
+							m.step === currentStep
+								? "border-[#38BDF8] bg-white dark:bg-[#131B2E] shadow-sm"
+								: "border-[#2A1155]/10 dark:border-white/10 bg-white/70 dark:bg-[#131B2E]/50"
+						} hover:border-[#7C3AED] transition cursor-pointer"
+					>
+						<div class="flex items-center justify-between gap-2 font-mono text-[11px]">
+							<div class="flex items-center gap-1.5 min-w-0">
+								<span class="font-bold text-slate-400">${m.id}</span>
+								<span class="px-1.5 py-0.5 rounded font-bold uppercase text-[10px] ${tagBadgeClass(m.tag)}">${m.tag}</span>
+								<span class="font-semibold text-[#2A1155] dark:text-white truncate">${m.from} → ${m.to}</span>
+							</div>
+						</div>
+						<p class="mt-1 text-xs text-slate-700 dark:text-slate-300 leading-snug">${m.text}</p>
+					</button>
+				`,
+					)
+					.join("");
+				boardEl.scrollTop = boardEl.scrollHeight;
+			}
+
+			renderInspector();
+		}
+
+		function stopPlayback() {
+			isPlaying = false;
+			if (timer !== null) {
+				window.clearInterval(timer);
+				timer = null;
+			}
+			if (playIcon) playIcon.textContent = "▶";
+			if (playLabel) playLabel.textContent = "Play";
+		}
+
+		function startPlayback() {
+			if (currentStep >= SIM_STEPS.length - 1) {
+				currentStep = 0;
+				selectedAgent = SIM_STEPS[0].focusAgent;
+				render();
+			}
+			isPlaying = true;
+			if (playIcon) playIcon.textContent = "❚❚";
+			if (playLabel) playLabel.textContent = "Pause";
+			const intervalMs = Math.round(2400 / speed);
+			timer = window.setInterval(() => {
+				if (currentStep < SIM_STEPS.length - 1) {
+					currentStep += 1;
+					selectedAgent = SIM_STEPS[currentStep].focusAgent;
+					render();
+				} else {
+					stopPlayback();
+				}
+			}, intervalMs);
+		}
+
+		playBtn?.addEventListener("click", () => {
+			if (isPlaying) stopPlayback();
+			else startPlayback();
+		});
+
+		prevBtn?.addEventListener("click", () => {
+			stopPlayback();
+			currentStep = Math.max(0, currentStep - 1);
+			selectedAgent = SIM_STEPS[currentStep].focusAgent;
+			render();
+		});
+
+		nextBtn?.addEventListener("click", () => {
+			stopPlayback();
+			currentStep = Math.min(SIM_STEPS.length - 1, currentStep + 1);
+			selectedAgent = SIM_STEPS[currentStep].focusAgent;
+			render();
+		});
+
+		resetBtn?.addEventListener("click", () => {
+			stopPlayback();
+			currentStep = 0;
+			selectedAgent = "coordinator";
+			render();
+		});
+
+		openInspectorBtn?.addEventListener("click", () => {
+			setMobileTab("inspector");
+		});
+
+		root.querySelectorAll<HTMLButtonElement>("[data-sim-tab]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const tab = btn.dataset.simTab as "topology" | "board" | "inspector";
+				if (tab) setMobileTab(tab);
+			});
+		});
+
+		root.querySelectorAll<HTMLButtonElement>("[data-sim-jump]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				stopPlayback();
+				currentStep = Number(btn.dataset.simJump || 0);
+				selectedAgent = SIM_STEPS[currentStep].focusAgent;
+				render();
+			});
+		});
+
+		root.querySelectorAll<HTMLButtonElement>("[data-sim-speed]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				speed = Number(btn.dataset.simSpeed || 1);
+				root.querySelectorAll<HTMLButtonElement>("[data-sim-speed]").forEach((b) => {
+					const active = b === btn;
+					b.className = active
+						? "sim-speed-btn is-active px-2 py-1 rounded-lg border border-[#7C3AED] bg-[#7C3AED]/10 text-[#7C3AED] dark:text-[#C084FC] font-bold cursor-pointer"
+						: "sim-speed-btn px-2 py-1 rounded-lg border border-transparent text-slate-600 dark:text-slate-400 hover:text-[#7C3AED] cursor-pointer";
+				});
+				if (isPlaying) {
+					stopPlayback();
+					startPlayback();
+				}
+			});
+		});
+
+		root.querySelectorAll<HTMLButtonElement>("[data-sim-agent]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				selectedAgent = btn.dataset.simAgent || "coordinator";
+				renderInspector();
+			});
+		});
+
+		boardEl?.addEventListener("click", (event) => {
+			const target = (event.target as Element)?.closest<HTMLElement>("[data-board-agent]");
+			if (target?.dataset.boardAgent) {
+				selectedAgent = target.dataset.boardAgent;
+				renderInspector();
+				if (window.innerWidth < 1024) {
+					setMobileTab("inspector");
+				}
+			}
+		});
+
+		setMobileTab(activeTab);
+		render();
+	}
+
+	document.querySelectorAll<HTMLElement>("[data-swarm-sim]").forEach(initSwarmSimulator);
+</script>
