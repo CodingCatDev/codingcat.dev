@@ -14,6 +14,8 @@ export interface StripeMilestoneSessionParams {
 export interface StripeInvoiceResult {
 	invoiceId: string;
 	hostedInvoiceUrl: string;
+	invoicePdfUrl?: string;
+	invoiceNumber?: string;
 }
 
 function getStripeSecretKey(): string | undefined {
@@ -108,7 +110,12 @@ export async function createStripeMilestoneCheckout(
  * sponsors who pay via AP / ACH / Wire or Corporate Card.
  */
 export async function createStripeMilestoneInvoice(
-	params: StripeMilestoneSessionParams & { daysUntilDue?: number },
+	params: StripeMilestoneSessionParams & {
+		daysUntilDue?: number;
+		billingEmail?: string;
+		poNumber?: string;
+		billingAddress?: string;
+	},
 ): Promise<StripeInvoiceResult | null> {
 	const secretKey = getStripeSecretKey();
 	if (!secretKey) {
@@ -120,9 +127,11 @@ export async function createStripeMilestoneInvoice(
 		"Content-Type": "application/x-www-form-urlencoded",
 	};
 
+	const invoiceEmail = (params.billingEmail || params.contactEmail).trim();
+
 	// 1. Find or create customer
 	const searchRes = await fetch(
-		`https://api.stripe.com/v1/customers?email=${encodeURIComponent(params.contactEmail)}&limit=1`,
+		`https://api.stripe.com/v1/customers?email=${encodeURIComponent(invoiceEmail)}&limit=1`,
 		{ headers: { Authorization: `Bearer ${secretKey}` } },
 	);
 	const searchData = (await searchRes.json()) as {
@@ -138,7 +147,7 @@ export async function createStripeMilestoneInvoice(
 				headers,
 				body: toFormUrlEncoded({
 					name: params.companyName,
-					email: params.contactEmail,
+					email: invoiceEmail,
 					"metadata[leadId]": params.leadId,
 					"metadata[portalToken]": params.portalToken,
 				}),
@@ -174,6 +183,19 @@ export async function createStripeMilestoneInvoice(
 			"metadata[daysUntilDue]": daysUntilDue,
 			"metadata[companyName]": params.companyName,
 			"metadata[packageName]": params.packageName,
+			...(params.poNumber
+				? {
+						"custom_fields[0][name]": "PO Number",
+						"custom_fields[0][value]": params.poNumber.slice(0, 30),
+						"metadata[poNumber]": params.poNumber,
+					}
+				: {}),
+			...(params.billingAddress
+				? {
+						footer: `Billing Entity: ${params.billingAddress.slice(0, 200)}`,
+						"metadata[billingAddress]": params.billingAddress.slice(0, 500),
+					}
+				: {}),
 		}),
 	});
 	if (!invoiceRes.ok) {
@@ -211,6 +233,8 @@ export async function createStripeMilestoneInvoice(
 	const finalized = (await finalizeRes.json()) as {
 		id: string;
 		hosted_invoice_url?: string;
+		invoice_pdf?: string;
+		number?: string;
 	};
 	if (!finalized.hosted_invoice_url) {
 		return null;
@@ -219,6 +243,8 @@ export async function createStripeMilestoneInvoice(
 	return {
 		invoiceId: finalized.id,
 		hostedInvoiceUrl: finalized.hosted_invoice_url,
+		invoicePdfUrl: finalized.invoice_pdf,
+		invoiceNumber: finalized.number,
 	};
 }
 
