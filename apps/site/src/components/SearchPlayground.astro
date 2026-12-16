@@ -1,0 +1,911 @@
+---
+interface Props {
+	variant?: "full" | "embed";
+	initialQuery?: string;
+}
+
+const { variant = "full", initialQuery = "" } = Astro.props;
+const isEmbed = variant === "embed";
+const quickTopics = isEmbed
+	? [
+			"latest sanity podcast",
+			"astro courses",
+			"cloudflare workers",
+			"mcp",
+			"gemini decisions",
+		]
+	: ["Sanity", "Firebase", "Amplify", "Astro", "Cloudflare", "Svelte", "MCP"];
+---
+
+<section
+	data-search-playground
+	data-variant={variant}
+	data-initial-query={initialQuery}
+	class:list={[
+		"flex w-full flex-col gap-5",
+		isEmbed &&
+			"not-prose my-10 rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 shadow-sketch dark:border-white/25 dark:bg-[#131B2E] sm:p-7",
+	]}
+>
+	{
+		isEmbed && (
+			<div class="flex flex-col gap-2 border-b-2 border-[#2A1155]/10 pb-4 dark:border-white/10">
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] shadow-sketch-sm dark:border-purple-400/40 dark:bg-purple-950/70 dark:text-purple-200">
+						⚡ Live System One Playground
+					</span>
+					<a
+						href="/search"
+						class="font-mono text-xs font-extrabold text-[#7C3AED] hover:underline dark:text-[#C084FC]"
+					>
+						Open Full Search Page &rarr;
+					</a>
+				</div>
+				<h2 class="mt-1 font-display text-2xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-3xl">
+					Try the Decisions API Live: Clairic vs. Decision 2
+				</h2>
+				<p class="text-sm font-medium leading-relaxed text-[#2A1155]/80 dark:text-slate-300">
+					Toggle between Cloudflare Clairic and Google&apos;s <code class="rounded bg-[#EDE9FE] px-1.5 py-0.5 font-mono text-xs font-bold text-[#4C1D95] dark:bg-purple-950/70 dark:text-purple-200">gemini-decision-2</code>, run a query against CodingCat.dev&apos;s Sanity index, and compare extraction latency and routing intent side by side.
+				</p>
+			</div>
+		)
+	}
+
+	<!-- Search Input + Decision Engine Control Strip -->
+	<div class="flex w-full flex-col gap-3">
+		<form
+			id={isEmbed ? undefined : "search-page-form"}
+			data-sp-form
+			action="/search"
+			method="GET"
+			class="relative w-full"
+			toolname="search_content"
+			tooldescription="Search CodingCat.dev web development tutorials, blog posts, and podcasts"
+			onsubmit="return false"
+		>
+			<label for={isEmbed ? "embed-search-input" : "search-input"} class="sr-only">
+				Search
+			</label>
+			<div class="relative flex items-center">
+				<div
+					class="pointer-events-none absolute left-4 text-[#7C3AED] dark:text-[#C084FC]"
+					aria-hidden="true"
+				>
+					<svg
+						class="size-5"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<circle cx="11" cy="11" r="8"></circle>
+						<path d="m21 21-4.3-4.3"></path>
+					</svg>
+				</div>
+				<input
+					type="search"
+					id={isEmbed ? "embed-search-input" : "search-input"}
+					data-sp-input
+					name="q"
+					autocomplete="off"
+					placeholder={
+						isEmbed
+							? 'Try "latest sanity podcast" or "astro courses"...'
+							: "Search courses, podcasts, and blog posts..."
+					}
+					class="w-full rounded-2xl border-2 border-[#2A1155] bg-white py-3.5 pl-12 pr-12 font-display text-base font-bold text-[#2A1155] shadow-sketch-sm transition-all placeholder:text-[#2A1155]/45 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:border-white/25 dark:bg-[#0B1326] dark:text-white dark:placeholder:text-slate-400 md:py-4 md:text-lg"
+					toolparamdescription="Search keyword or technical topic"
+				/>
+				<button
+					type="button"
+					id={isEmbed ? undefined : "search-clear-btn"}
+					data-sp-clear
+					class="absolute right-3.5 hidden size-8 cursor-pointer items-center justify-center rounded-xl text-[#2A1155]/60 transition-colors hover:text-[#2A1155] dark:text-slate-400 dark:hover:text-white"
+					aria-label="Clear search query"
+				>
+					<svg
+						class="size-4"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<line x1="18" y1="6" x2="6" y2="18"></line>
+						<line x1="6" y1="6" x2="18" y2="18"></line>
+					</svg>
+				</button>
+			</div>
+		</form>
+
+		{
+			!isEmbed && (
+				<button
+					type="button"
+					id="search-mode-ai-btn"
+					data-sp-ask-agent
+					class="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#2A1155] bg-[#EDE9FE] px-5 py-3.5 text-left text-sm font-bold text-[#2A1155] shadow-sketch-sm transition-all hover:-translate-y-0.5 hover:border-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/60 dark:text-white"
+				>
+					<div class="flex min-w-0 items-center gap-3">
+						<svg
+							class="size-4 shrink-0 text-[#7C3AED] dark:text-[#C084FC]"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+							<path d="M20 3v4"></path>
+							<path d="M22 5h-4"></path>
+							<path d="M4 17v2"></path>
+							<path d="M5 18H3"></path>
+						</svg>
+						<span class="truncate font-display font-black">
+							Ask Agent AJ
+							<span
+								id="search-ask-agent-query"
+								data-sp-ask-query
+								class="text-[#7C3AED] dark:text-[#C084FC]"
+							></span>
+						</span>
+					</div>
+					<span class="shrink-0 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+						Open Drawer &rarr;
+					</span>
+				</button>
+			)
+		}
+
+		<!-- Decision Engine Control & Telemetry Bar -->
+		<div
+			id={isEmbed ? undefined : "search-status-bar"}
+			data-sp-status-bar
+			class="flex flex-col gap-2.5 rounded-2xl border-2 border-[#2A1155]/15 bg-white px-4 py-3 font-mono text-xs dark:border-white/15 dark:bg-[#0B1326] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+		>
+			<div class="flex flex-wrap items-center gap-2.5">
+				<span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2A1155]/70 dark:text-slate-400">
+					Decision Engine:
+				</span>
+				<div
+					id={isEmbed ? undefined : "search-decision-toggle"}
+					data-sp-decision-toggle
+					role="group"
+					aria-label="Decision model"
+					class="inline-flex items-center rounded-full border-2 border-[#2A1155]/25 bg-[#FAF9FC] p-0.5 dark:border-white/25 dark:bg-[#131B2E]"
+				>
+					<button
+						type="button"
+						class="search-decision-pill cursor-pointer rounded-full bg-[#7C3AED] px-3 py-1 font-mono text-[11px] font-extrabold text-white transition-colors"
+						data-decision-provider="clairic"
+						aria-pressed="true"
+					>
+						Clairic
+					</button>
+					<button
+						type="button"
+						class="search-decision-pill cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-extrabold text-[#2A1155] transition-colors dark:text-slate-300"
+						data-decision-provider="gemini-decision-2"
+						aria-pressed="false"
+					>
+						Decision 2
+					</button>
+				</div>
+				<span
+					id={isEmbed ? undefined : "search-powered-by"}
+					data-sp-powered-by
+					class="text-[11px] font-bold text-[#2A1155]/70 dark:text-slate-400"
+				>
+					Sanity Semantic Search · Clairic
+				</span>
+			</div>
+
+			<div class="flex flex-wrap items-center gap-2">
+				<span
+					id={isEmbed ? undefined : "search-clairic-pill"}
+					data-sp-telemetry-pill
+					class="hidden rounded-full border border-[#7C3AED]/30 bg-[#EDE9FE] px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#5B21B6] dark:border-purple-400/35 dark:bg-purple-950/80 dark:text-purple-200"
+				></span>
+				<span
+					id={isEmbed ? undefined : "search-latency-compare"}
+					data-sp-latency-compare
+					class="hidden rounded-full border border-emerald-600/35 bg-emerald-50 px-2.5 py-1 font-mono text-[11px] font-extrabold text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-950/60 dark:text-emerald-300"
+				></span>
+				<span
+					id={isEmbed ? undefined : "search-count-text"}
+					data-sp-count-text
+					class="text-[11px] font-bold text-[#2A1155]/70 dark:text-slate-400"
+				></span>
+			</div>
+		</div>
+	</div>
+
+	<!-- Content Type Filters -->
+	<div
+		id={isEmbed ? undefined : "search-filter-toolbar"}
+		data-sp-filter-toolbar
+		class="flex flex-wrap items-center gap-2"
+		role="toolbar"
+		aria-label="Filter results by content type"
+	>
+		<span class="mr-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#2A1155]/70 dark:text-slate-400">
+			Type:
+		</span>
+		<button
+			type="button"
+			class="filter-pill active-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-[#7C3AED] px-3.5 py-1 font-display text-xs font-black text-white shadow-sketch-sm transition-colors"
+			data-type="all"
+		>
+			All
+		</button>
+		<button
+			type="button"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			data-type="course"
+		>
+			Courses
+		</button>
+		<button
+			type="button"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			data-type="post"
+		>
+			Blog Posts
+		</button>
+		<button
+			type="button"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			data-type="podcast"
+		>
+			Podcasts
+		</button>
+		<button
+			type="button"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			data-type="youtube"
+		>
+			YouTube
+		</button>
+		<button
+			type="button"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			data-type="author"
+		>
+			Authors
+		</button>
+		<button
+			type="button"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			data-type="guest"
+		>
+			Guests
+		</button>
+	</div>
+
+	<!-- Empty State: Ready to Search (Initial) -->
+	<div
+		id={isEmbed ? undefined : "state-ready"}
+		data-sp-state-ready
+		class:list={[
+			"flex flex-col items-center justify-center text-center",
+			isEmbed
+				? "rounded-2xl border-2 border-dashed border-[#2A1155]/25 bg-white p-6 dark:border-white/20 dark:bg-[#0B1326]"
+				: "duo-card hand-border my-2 p-8 md:p-12",
+		]}
+	>
+		{
+			!isEmbed && (
+				<div class="mb-3 flex size-12 items-center justify-center rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] text-[#7C3AED] dark:bg-purple-950/60 dark:text-[#C084FC]">
+					<svg
+						class="size-6"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
+						<circle cx="11" cy="11" r="8"></circle>
+						<path d="m21 21-4.3-4.3"></path>
+					</svg>
+				</div>
+			)
+		}
+		<h2 class="mb-1 font-display text-xl font-black text-[#2A1155] dark:text-white md:text-2xl">
+			{isEmbed ? "Run a live query to compare latency" : "Ready to explore?"}
+		</h2>
+		<p class="mb-5 max-w-lg text-sm font-medium text-[#2A1155]/75 dark:text-slate-300">
+			{
+				isEmbed
+					? "Click a prompt below, then switch between Clairic and Decision 2 to see extraction latency and intent side by side:"
+					: "Type a query above to search blog posts, podcast episodes, authors, and guests, or click a quick topic below:"
+			}
+		</p>
+		<div class="flex max-w-xl flex-wrap items-center justify-center gap-2">
+			<span class="font-mono text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">
+				Quick search:
+			</span>
+			{
+				quickTopics.map((topic) => (
+					<button
+						type="button"
+						class="topic-suggestion-btn cursor-pointer rounded-xl border-2 border-[#2A1155] bg-white px-3 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-white dark:hover:bg-purple-950/60"
+						data-topic={topic}
+					>
+						{topic}
+					</button>
+				))
+			}
+		</div>
+	</div>
+
+	<!-- Loading State -->
+	<div
+		id={isEmbed ? undefined : "state-loading"}
+		data-sp-state-loading
+		class="my-2 hidden flex-col items-center justify-center p-10 text-center"
+	>
+		<div
+			class="mb-3 inline-block size-8 animate-spin rounded-full border-2 border-solid border-[#7C3AED] border-r-transparent"
+			role="status"
+		>
+			<span class="sr-only">Loading...</span>
+		</div>
+		<p class="font-display text-sm font-bold text-[#2A1155]/75 dark:text-slate-300">
+			Searching content...
+		</p>
+	</div>
+
+	<!-- State: Error / Unavailable -->
+	<div
+		id={isEmbed ? undefined : "state-error"}
+		data-sp-state-error
+		class="duo-card hand-border my-2 hidden flex-col items-center justify-center p-8 text-center md:p-10"
+	>
+		<h2 class="mb-1 font-display text-xl font-black text-[#2A1155] dark:text-white">
+			Search Service Unavailable
+		</h2>
+		<p
+			id={isEmbed ? undefined : "error-message"}
+			data-sp-error-message
+			class="mb-4 max-w-md text-sm font-medium text-[#2A1155]/75 dark:text-slate-300"
+		>
+			The search service encountered an error. You can still browse our latest content directly.
+		</p>
+		<div class="flex flex-wrap justify-center gap-3">
+			<a href="/blog" class="tactile-btn px-5 py-2 text-xs">
+				Browse Blog Posts
+			</a>
+			<a href="/podcasts" class="tactile-btn-secondary px-5 py-2 text-xs font-extrabold">
+				Browse Podcasts
+			</a>
+		</div>
+	</div>
+
+	<!-- State: No Results Found -->
+	<div
+		id={isEmbed ? undefined : "state-no-results"}
+		data-sp-state-no-results
+		class="duo-card hand-border my-2 hidden flex-col items-center justify-center p-8 text-center md:p-10"
+	>
+		<h2 class="mb-1 font-display text-xl font-black text-[#2A1155] dark:text-white">
+			No results found
+		</h2>
+		<p
+			id={isEmbed ? undefined : "no-results-text"}
+			data-sp-no-results-text
+			class="max-w-md text-sm font-medium text-[#2A1155]/75 dark:text-slate-300"
+		>
+			We could not find any matches for your query. Try different keywords or switch providers above.
+		</p>
+	</div>
+
+	<!-- Results Container -->
+	<div
+		id={isEmbed ? undefined : "search-results-list"}
+		data-sp-results-list
+		class="hidden flex-col gap-3.5"
+		role="region"
+		aria-label="Search Results"
+	></div>
+	{
+		isEmbed && (
+			<div
+				data-sp-embed-footer
+				class="hidden items-center justify-between border-t border-[#2A1155]/15 pt-3 font-mono text-xs dark:border-white/15"
+			>
+				<span data-sp-embed-note class="text-[#2A1155]/70 dark:text-slate-400"></span>
+				<a
+					data-sp-full-search-link
+					href="/search"
+					class="font-extrabold text-[#7C3AED] hover:underline dark:text-[#C084FC]"
+				>
+					See all results on /search &rarr;
+				</a>
+			</div>
+		)
+	}
+</section>
+
+<script>
+	interface SearchHit {
+		id: string;
+		type: string;
+		title: string;
+		slug: string;
+		href: string;
+		excerpt?: string;
+		date?: string;
+		youtubeUrl?: string;
+		youtubeId?: string;
+		thumbnailUrl?: string;
+		duration?: string;
+		viewCount?: number;
+	}
+
+	interface ApiResponse {
+		query: string;
+		type?: string;
+		total: number;
+		hits: SearchHit[];
+		semantic: boolean;
+		extraction?: {
+			model: string;
+			source:
+				| "clairic"
+				| "gemini-decision-2"
+				| "gemini-decision-1"
+				| "gemini-decisions"
+				| "fastpath";
+			intent: string;
+			contentType?: string;
+			searchQuery: string | null;
+			latencyMs: number;
+			clairicError?: string;
+			geminiDecisionError?: string;
+		};
+	}
+
+	const STORAGE_DECISION_PROVIDER_KEY = "cc_aj_decision_provider";
+	type DecisionProviderChoice = "clairic" | "gemini-decision-2";
+
+	function normalizeDecisionChoice(raw: string | null | undefined): DecisionProviderChoice {
+		return raw === "gemini-decision-2" || raw === "gemini-decision-2-eap"
+			? "gemini-decision-2"
+			: "clairic";
+	}
+
+	function loadDecisionChoice(): DecisionProviderChoice {
+		try {
+			return normalizeDecisionChoice(localStorage.getItem(STORAGE_DECISION_PROVIDER_KEY));
+		} catch {
+			return "clairic";
+		}
+	}
+
+	function formatSearchProviderLabel(source: string): string {
+		if (source === "gemini-decision-2") return "Decision 2";
+		if (source === "gemini-decision-1") return "Decision 1";
+		if (source === "fastpath") return "Fastpath";
+		return "Clairic";
+	}
+
+	function getBadgeInfo(type: string): { label: string; badgeClass: string } {
+		switch (type) {
+			case "course":
+				return {
+					label: "🎓 Course",
+					badgeClass: "bg-[#DDD6FE] text-[#4C1D95] dark:bg-purple-900/80 dark:text-purple-100",
+				};
+			case "lesson":
+				return {
+					label: "📚 Lesson",
+					badgeClass: "bg-[#E0E7FF] text-[#3730A3] dark:bg-indigo-950/80 dark:text-indigo-200",
+				};
+			case "post":
+				return {
+					label: "✏️ Blog Post",
+					badgeClass: "bg-[#EDE9FE] text-[#7C3AED] dark:bg-purple-950/80 dark:text-purple-200",
+				};
+			case "podcast":
+				return {
+					label: "🎧 Podcast Episode",
+					badgeClass: "bg-[#FEF08A] text-[#713F12]",
+				};
+			case "youtube":
+			case "transcript":
+				return {
+					label: "▶️ YouTube Video",
+					badgeClass: "bg-[#FEE2E2] text-[#991B1B] dark:bg-red-950/80 dark:text-red-200",
+				};
+			case "newsletter":
+				return {
+					label: "📬 Newsletter",
+					badgeClass: "bg-[#FCE7F3] text-[#9D174D] dark:bg-pink-950/80 dark:text-pink-200",
+				};
+			case "sponsor":
+				return {
+					label: "🤝 Sponsor",
+					badgeClass: "bg-[#FEF3C7] text-[#92400E] dark:bg-amber-950/80 dark:text-amber-200",
+				};
+			case "author":
+				return {
+					label: "👤 Author",
+					badgeClass: "bg-[#BAE6FD] text-[#0369A1]",
+				};
+			case "guest":
+				return {
+					label: "🎙️ Guest",
+					badgeClass: "bg-[#86EFAC] text-[#166534]",
+				};
+			default:
+				return {
+					label: type || "Content",
+					badgeClass: "bg-[#EDE9FE] text-[#7C3AED]",
+				};
+		}
+	}
+
+	function initSearchPlayground(root: HTMLElement) {
+		const isEmbed = root.dataset.variant === "embed";
+		const input = root.querySelector<HTMLInputElement>("[data-sp-input]");
+		const clearBtn = root.querySelector<HTMLButtonElement>("[data-sp-clear]");
+		const statusCount = root.querySelector<HTMLElement>("[data-sp-count-text]");
+		const askAgentBtn = root.querySelector<HTMLButtonElement>("[data-sp-ask-agent]");
+		const askAgentQuerySpan = root.querySelector<HTMLElement>("[data-sp-ask-query]");
+		const clairicPill = root.querySelector<HTMLElement>("[data-sp-telemetry-pill]");
+		const searchPoweredBy = root.querySelector<HTMLElement>("[data-sp-powered-by]");
+		const searchLatencyCompare = root.querySelector<HTMLElement>("[data-sp-latency-compare]");
+		const searchDecisionPills = root.querySelectorAll<HTMLButtonElement>(
+			"[data-sp-decision-toggle] .search-decision-pill",
+		);
+		const stateReady = root.querySelector<HTMLElement>("[data-sp-state-ready]");
+		const stateLoading = root.querySelector<HTMLElement>("[data-sp-state-loading]");
+		const stateError = root.querySelector<HTMLElement>("[data-sp-state-error]");
+		const stateNoResults = root.querySelector<HTMLElement>("[data-sp-state-no-results]");
+		const noResultsText = root.querySelector<HTMLElement>("[data-sp-no-results-text]");
+		const resultsList = root.querySelector<HTMLElement>("[data-sp-results-list]");
+		const embedFooter = root.querySelector<HTMLElement>("[data-sp-embed-footer]");
+		const embedNote = root.querySelector<HTMLElement>("[data-sp-embed-note]");
+		const fullSearchLink = root.querySelector<HTMLAnchorElement>("[data-sp-full-search-link]");
+
+		const searchProviderLatencies: Partial<Record<DecisionProviderChoice, number>> = {};
+		let activeDecisionProvider: DecisionProviderChoice = loadDecisionChoice();
+		let selectedType = "all";
+		let currentQuery = "";
+		let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+		let currentAbortController: AbortController | null = null;
+
+		function syncSearchDecisionToggleUI(choice: DecisionProviderChoice) {
+			activeDecisionProvider = choice;
+			searchDecisionPills.forEach((btn) => {
+				const isSelected = btn.getAttribute("data-decision-provider") === choice;
+				btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+				btn.classList.toggle("bg-[#7C3AED]", isSelected);
+				btn.classList.toggle("text-white", isSelected);
+				btn.classList.toggle("text-[#2A1155]", !isSelected);
+				btn.classList.toggle("dark:text-slate-300", !isSelected);
+			});
+			if (searchPoweredBy) {
+				searchPoweredBy.textContent =
+					choice === "gemini-decision-2"
+						? "Sanity Semantic Search · Gemini Decision 2"
+						: "Sanity Semantic Search · Clairic";
+			}
+			const heroEngineLabel = document.getElementById("search-hero-engine-badge");
+			if (heroEngineLabel && !isEmbed) {
+				heroEngineLabel.textContent =
+					choice === "gemini-decision-2"
+						? "🔍 Sanity Content Lake + Gemini Decision 2"
+						: "🔍 Sanity Content Lake + Clairic Semantic Search";
+			}
+		}
+
+		syncSearchDecisionToggleUI(activeDecisionProvider);
+
+		searchDecisionPills.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const next = normalizeDecisionChoice(btn.getAttribute("data-decision-provider"));
+				syncSearchDecisionToggleUI(next);
+				try {
+					localStorage.setItem(STORAGE_DECISION_PROVIDER_KEY, next);
+				} catch {}
+				window.dispatchEvent(
+					new CustomEvent("aj-decision-provider-change", {
+						detail: { provider: next },
+					}),
+				);
+				if (currentQuery.trim().length >= 2) {
+					performSearch(currentQuery, selectedType);
+				}
+			});
+		});
+
+		window.addEventListener("aj-decision-provider-change", (e: Event) => {
+			const detail = (e as CustomEvent<{ provider?: string }>).detail;
+			syncSearchDecisionToggleUI(normalizeDecisionChoice(detail?.provider));
+		});
+
+		window.addEventListener("storage", (e: StorageEvent) => {
+			if (e.key === STORAGE_DECISION_PROVIDER_KEY) {
+				syncSearchDecisionToggleUI(normalizeDecisionChoice(e.newValue));
+			}
+		});
+
+		function showState(state: "ready" | "loading" | "error" | "no-results" | "results") {
+			if (stateReady) stateReady.classList.toggle("hidden", state !== "ready");
+			if (stateLoading) stateLoading.classList.toggle("hidden", state !== "loading");
+			if (stateError) stateError.classList.toggle("hidden", state !== "error");
+			if (stateNoResults) stateNoResults.classList.toggle("hidden", state !== "no-results");
+			if (resultsList) resultsList.classList.toggle("hidden", state !== "results");
+			if (embedFooter) {
+				embedFooter.classList.toggle("hidden", state !== "results");
+				embedFooter.classList.toggle("flex", state === "results");
+			}
+		}
+
+		askAgentBtn?.addEventListener("click", () => {
+			const q = input?.value.trim() || "";
+			const win = window as unknown as {
+				openAgentAjDrawer?: (prompt?: string) => void;
+			};
+			win.openAgentAjDrawer?.(q || undefined);
+		});
+
+		function renderHits(hits: SearchHit[]) {
+			if (!resultsList) return;
+			resultsList.innerHTML = "";
+			const visibleHits = isEmbed ? hits.slice(0, 5) : hits;
+
+			for (const hit of visibleHits) {
+				const type = hit.type || "post";
+				const href = hit.href || `/${type}/${hit.slug}`;
+				const title = hit.title || "Untitled";
+				const excerpt = hit.excerpt || "";
+				const badge = getBadgeInfo(type);
+				const isExternal = href.startsWith("http");
+
+				const card = document.createElement("article");
+				card.className = isEmbed
+					? "group relative flex flex-col gap-3 rounded-2xl border-2 border-[#2A1155]/20 bg-white p-4 transition-all hover:border-[#7C3AED] dark:border-white/15 dark:bg-[#0B1326] dark:hover:border-[#C084FC] sm:flex-row"
+					: "duo-card hand-border group relative flex flex-col gap-4 p-5 transition-all hover:-translate-y-1 hover:border-[#7C3AED] dark:hover:border-[#C084FC] sm:flex-row";
+
+				const thumbHtml = hit.thumbnailUrl
+					? `
+					<a href="${hit.youtubeUrl || href}" ${hit.youtubeUrl || isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} class="group/thumb relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border-2 border-[#2A1155] bg-[#0B1326] shadow-sketch-sm ${isEmbed ? "sm:w-36" : "sm:w-44"}">
+						<img src="${hit.thumbnailUrl}" alt="${title.replace(/"/g, "&quot;")}" loading="lazy" class="h-full w-full object-cover transition-transform duration-200 group-hover/thumb:scale-105" />
+						<span class="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity group-hover/thumb:opacity-100">
+							<span class="flex size-9 items-center justify-center rounded-full bg-red-600 text-white shadow-md">▶</span>
+						</span>
+						${hit.duration ? `<span class="absolute bottom-1.5 right-1.5 rounded bg-black/85 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">${hit.duration}</span>` : ""}
+					</a>
+				`
+					: "";
+
+				const ytActionHtml = hit.youtubeUrl
+					? `
+					<a href="${hit.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-red-700 transition-colors hover:bg-red-500/20 dark:text-red-300">
+						▶ Watch on YouTube${typeof hit.viewCount === "number" && hit.viewCount > 0 ? ` · ${hit.viewCount.toLocaleString()} views` : ""}
+					</a>
+				`
+					: "";
+
+				card.innerHTML = `
+					${thumbHtml}
+					<div class="flex min-w-0 flex-1 flex-col gap-1.5">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<span class="inline-flex items-center gap-1.5 rounded-full border border-[#2A1155]/30 px-2.5 py-0.5 font-mono text-[11px] font-extrabold uppercase tracking-wider ${badge.badgeClass}">
+								${badge.label}
+							</span>
+							${ytActionHtml}
+						</div>
+						<h3 class="font-display ${isEmbed ? "text-lg" : "text-xl"} font-black text-[#2A1155] transition-colors group-hover:text-[#7C3AED] dark:text-white dark:group-hover:text-[#C084FC]">
+							<a href="${href}" ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} class="hover:underline">
+								${title}
+							</a>
+						</h3>
+						${excerpt ? `<p class="line-clamp-2 text-sm font-medium leading-relaxed text-[#2A1155]/75 dark:text-slate-300">${excerpt}</p>` : ""}
+					</div>
+				`;
+
+				resultsList.appendChild(card);
+			}
+		}
+
+		async function performSearch(query: string, type: string) {
+			const trimmed = query.trim();
+			if (askAgentQuerySpan) {
+				askAgentQuerySpan.textContent = trimmed ? `: "${trimmed}"` : "";
+			}
+			if (!trimmed || trimmed.length < 2) {
+				showState("ready");
+				if (statusCount) statusCount.textContent = "";
+				if (clairicPill) clairicPill.classList.add("hidden");
+				return;
+			}
+
+			if (currentAbortController) {
+				currentAbortController.abort();
+			}
+			currentAbortController = new AbortController();
+
+			showState("loading");
+
+			try {
+				const requestedProvider = activeDecisionProvider;
+				const endpoint = `/api/search?q=${encodeURIComponent(trimmed)}&type=${encodeURIComponent(type)}&decisionProvider=${encodeURIComponent(requestedProvider)}`;
+				const res = await fetch(endpoint, {
+					signal: currentAbortController.signal,
+					headers: {
+						"X-AJ-Decision-Provider": requestedProvider,
+					},
+				});
+
+				if (!res.ok) {
+					throw new Error(`Search returned HTTP ${res.status}`);
+				}
+
+				const data = (await res.json()) as ApiResponse;
+				const hits = data.hits || [];
+
+				if (clairicPill && data.extraction) {
+					const fallbackMsg =
+						data.extraction.geminiDecisionError || data.extraction.clairicError || "";
+					const providerLabel = formatSearchProviderLabel(data.extraction.source);
+					const fallbackTag = fallbackMsg ? " · fallback" : "";
+					const detailText = `${providerLabel} · ${data.extraction.latencyMs}ms · ${data.extraction.intent}${fallbackTag}`;
+					clairicPill.title = fallbackMsg
+						? `${data.extraction.model}: ${fallbackMsg}`
+						: `${data.extraction.model} (${data.extraction.latencyMs}ms)`;
+					clairicPill.setAttribute("aria-label", detailText);
+					clairicPill.innerHTML = `<span aria-hidden="true">⚡</span><span> ${detailText}</span>`;
+					clairicPill.classList.remove("hidden");
+					searchProviderLatencies[requestedProvider] = data.extraction.latencyMs;
+					if (
+						searchLatencyCompare &&
+						typeof searchProviderLatencies.clairic === "number" &&
+						typeof searchProviderLatencies["gemini-decision-2"] === "number"
+					) {
+						searchLatencyCompare.textContent = `Clairic ${searchProviderLatencies.clairic}ms vs D2 ${searchProviderLatencies["gemini-decision-2"]}ms`;
+						searchLatencyCompare.classList.remove("hidden");
+					}
+				}
+
+				if (hits.length === 0) {
+					if (noResultsText) {
+						noResultsText.textContent = isEmbed
+							? `No matches found for "${trimmed}". Try different keywords or switch providers above.`
+							: `No matches found for "${trimmed}". Click "Ask Agent AJ" above to ask in the side drawer.`;
+					}
+					if (statusCount) {
+						statusCount.textContent = "0 results";
+					}
+					showState("no-results");
+				} else {
+					if (statusCount) {
+						statusCount.textContent = `${data.total} result${data.total === 1 ? "" : "s"}`;
+					}
+					if (isEmbed && embedNote && fullSearchLink) {
+						embedNote.textContent = `Showing ${Math.min(5, hits.length)} of ${data.total} results`;
+						fullSearchLink.href = `/search?q=${encodeURIComponent(trimmed)}`;
+					}
+					renderHits(hits);
+					showState("results");
+				}
+			} catch (err: unknown) {
+				if (err instanceof Error && err.name === "AbortError") {
+					return;
+				}
+				console.warn("Search error:", err);
+				showState("error");
+				if (statusCount) statusCount.textContent = "Search unavailable";
+			}
+		}
+
+		function handleQueryChange() {
+			const val = input?.value ?? "";
+			currentQuery = val;
+			if (clearBtn) {
+				clearBtn.classList.toggle("hidden", !val);
+			}
+			if (askAgentQuerySpan) {
+				askAgentQuerySpan.textContent = val.trim() ? `: "${val.trim()}"` : "";
+			}
+
+			if (!isEmbed) {
+				const url = new URL(window.location.href);
+				if (val.trim()) {
+					url.searchParams.set("q", val.trim());
+				} else {
+					url.searchParams.delete("q");
+				}
+				window.history.replaceState({}, "", url.toString());
+			}
+
+			if (debounceTimer) clearTimeout(debounceTimer);
+			debounceTimer = setTimeout(() => {
+				performSearch(currentQuery, selectedType);
+			}, 250);
+		}
+
+		if (input) {
+			input.addEventListener("input", handleQueryChange);
+		}
+
+		if (clearBtn) {
+			clearBtn.addEventListener("click", () => {
+				if (input) {
+					input.value = "";
+					input.focus();
+					handleQueryChange();
+				}
+			});
+		}
+
+		root.querySelectorAll(".filter-pill").forEach((pill) => {
+			pill.addEventListener("click", () => {
+				root.querySelectorAll(".filter-pill").forEach((p) => {
+					p.classList.remove("active-pill", "bg-[#7C3AED]", "text-white");
+					p.classList.add(
+						"bg-white",
+						"text-[#2A1155]",
+						"dark:bg-[#131B2E]",
+						"dark:text-white",
+					);
+				});
+				pill.classList.add("active-pill", "bg-[#7C3AED]", "text-white");
+				pill.classList.remove("bg-white", "text-[#2A1155]", "dark:bg-[#131B2E]");
+
+				selectedType = pill.getAttribute("data-type") || "all";
+				performSearch(currentQuery, selectedType);
+			});
+		});
+
+		root.querySelectorAll(".topic-suggestion-btn").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const topic = btn.getAttribute("data-topic");
+				if (topic && input) {
+					input.value = topic;
+					handleQueryChange();
+					input.focus();
+				}
+			});
+		});
+
+		if (!isEmbed) {
+			const initialParams = new URLSearchParams(window.location.search);
+			const initialQuery = initialParams.get("q");
+			const initialMode = initialParams.get("mode");
+			if (initialQuery && input) {
+				input.value = initialQuery;
+				currentQuery = initialQuery;
+				if (clearBtn) clearBtn.classList.remove("hidden");
+				performSearch(initialQuery, selectedType);
+				if (initialMode === "ai") {
+					const win = window as unknown as {
+						openAgentAjDrawer?: (prompt?: string) => void;
+					};
+					win.openAgentAjDrawer?.(initialQuery);
+				}
+				return;
+			}
+		} else if (root.dataset.initialQuery && input) {
+			input.value = root.dataset.initialQuery;
+			currentQuery = root.dataset.initialQuery;
+			if (clearBtn) clearBtn.classList.remove("hidden");
+			performSearch(currentQuery, selectedType);
+			return;
+		}
+
+		showState("ready");
+	}
+
+	document
+		.querySelectorAll<HTMLElement>("[data-search-playground]")
+		.forEach(initSearchPlayground);
+</script>

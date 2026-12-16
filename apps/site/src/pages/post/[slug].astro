@@ -6,6 +6,7 @@ import CoverMedia from "@/components/CoverMedia.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import PortableTextContent from "@/components/portable-text/PortableTextContent.astro";
 import PtYouTube from "@/components/portable-text/PtYouTube.astro";
+import SearchPlayground from "@/components/SearchPlayground.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import SponsorCard from "@/components/SponsorCard.astro";
 import TagPills from "@/components/TagPills.astro";
@@ -206,6 +207,12 @@ const faqNode = faqSchema(extractFaqsFromPortableText(post.content));
 			value={post.content}
 			class="mx-auto prose-violet lg:prose-xl lg:max-w-4xl"
 		/>
+
+		{
+			slug === "gemini-decisions-api-vs-jev-vs-clef" && (
+				<SearchPlayground variant="embed" />
+			)
+		}
 
 		{
 			post.transcript?.summary && (
