@@ -102,10 +102,20 @@ interface LeadPortalData {
 	balanceAmountCents: number;
 	depositPaidAt?: string;
 	balancePaidAt?: string;
+	paymentTerms?: string;
+	customBudget?: string;
+	billingEmail?: string;
+	poNumber?: string;
+	billingAddress?: string;
 	stripeDepositCheckoutUrl?: string;
 	stripeDepositInvoiceUrl?: string;
+	stripeDepositInvoicePdfUrl?: string;
+	stripeDepositInvoiceNumber?: string;
 	stripeBalanceCheckoutUrl?: string;
 	stripeBalanceInvoiceUrl?: string;
+	adTalkingPoints?: string;
+	ctaUrl?: string;
+	targetLaunchDate?: string;
 	deliverables: DeliverableItem[];
 	sharedAssets: VaultAssetItem[];
 	collaborationThread: CollaborationThreadItem[];
@@ -535,10 +545,20 @@ try {
 			balanceAmountCents: doc?.balanceAmountCents ?? tier.balanceAmountCents,
 			depositPaidAt: doc?.depositPaidAt,
 			balancePaidAt: doc?.balancePaidAt,
+			paymentTerms: doc?.paymentTerms,
+			customBudget: doc?.customBudget,
+			billingEmail: doc?.billingEmail,
+			poNumber: doc?.poNumber,
+			billingAddress: doc?.billingAddress,
 			stripeDepositCheckoutUrl: doc?.stripeDepositCheckoutUrl,
 			stripeDepositInvoiceUrl: doc?.stripeDepositInvoiceUrl,
+			stripeDepositInvoicePdfUrl: doc?.stripeDepositInvoicePdfUrl,
+			stripeDepositInvoiceNumber: doc?.stripeDepositInvoiceNumber,
 			stripeBalanceCheckoutUrl: doc?.stripeBalanceCheckoutUrl,
 			stripeBalanceInvoiceUrl: doc?.stripeBalanceInvoiceUrl,
+			adTalkingPoints: doc?.adTalkingPoints,
+			ctaUrl: doc?.ctaUrl,
+			targetLaunchDate: doc?.targetLaunchDate,
 			deliverables:
 				Array.isArray(doc?.deliverables) && doc.deliverables.length > 0
 					? doc.deliverables
@@ -2876,7 +2896,7 @@ const pageDescription = !portalFound
 					) : (
 						<>
 							<p class="text-xs text-muted-foreground leading-relaxed">
-								Pay 100% upfront via instant Card / ACH Checkout, or generate a <strong>NET 15</strong> or <strong>NET 30</strong> corporate Stripe Hosted Invoice (ACH, Wire, or Corporate Card) while your campaign moves straight into production.
+								Choose how your team wants to approve and pay: click <strong>Pay Now</strong> for instant Card / ACH Checkout, or <strong>Generate Invoice for Approval</strong> (<strong>NET 15</strong> or <strong>NET 30</strong>) to get a shareable Stripe Hosted Invoice and PDF for Finance / Accounts Payable.
 							</p>
 
 							{isLegacyPartialDepositPaid ? (
@@ -2925,7 +2945,7 @@ const pageDescription = !portalFound
 								</div>
 							) : (
 								<div class="p-4 rounded-xl border border-border bg-background flex flex-col gap-3">
-									<div class="flex items-center justify-between">
+									<div class="flex items-center justify-between gap-2">
 										<div>
 											<span class="text-xs font-semibold uppercase tracking-wider text-primary">
 												Campaign Sponsorship &middot; 100% Total
@@ -2933,18 +2953,86 @@ const pageDescription = !portalFound
 											<h3 class="text-base font-bold text-foreground">
 												{portalData.packageName}
 											</h3>
+											{portalData.customBudget && (
+												<p class="text-[11px] text-muted-foreground mt-0.5">
+													Custom Budget / Scope: <strong class="text-foreground">{portalData.customBudget}</strong>
+												</p>
+											)}
 										</div>
-										<span class="text-xl font-bold text-foreground">
+										<span class="text-xl font-bold text-foreground shrink-0">
 											{formatUsd(portalData.totalAmountCents)}
 										</span>
 									</div>
 
 									{isBalancePaid ? (
-										<div class="text-xs font-semibold text-green-600 dark:text-green-400">
-											✓ Paid in Full {portalData.balancePaidAt ? `on ${new Date(portalData.balancePaidAt).toLocaleDateString()}` : ""}
+										<div class="flex flex-col gap-2">
+											<div class="text-xs font-semibold text-green-600 dark:text-green-400">
+												✓ Paid in Full {portalData.balancePaidAt ? `on ${new Date(portalData.balancePaidAt).toLocaleDateString()}` : ""}
+											</div>
+											{(portalData.stripeDepositInvoiceUrl || portalData.stripeDepositInvoicePdfUrl) && (
+												<div class="flex flex-wrap gap-2">
+													{portalData.stripeDepositInvoiceUrl && (
+														<a
+															href={portalData.stripeDepositInvoiceUrl}
+															target="_blank"
+															rel="noopener noreferrer"
+															class="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors"
+														>
+															View Invoice Receipt &nearr;
+														</a>
+													)}
+													{portalData.stripeDepositInvoicePdfUrl && (
+														<a
+															href={portalData.stripeDepositInvoicePdfUrl}
+															target="_blank"
+															rel="noopener noreferrer"
+															class="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors"
+														>
+															Download Invoice PDF &darr;
+														</a>
+													)}
+												</div>
+											)}
 										</div>
 									) : (
-										<div class="flex flex-col gap-2.5 pt-1">
+										<div class="flex flex-col gap-3 pt-1">
+											{(portalData.stripeDepositInvoiceUrl || portalData.stripeDepositInvoicePdfUrl) && (
+												<div class="p-3 rounded-lg border border-primary/40 bg-primary/5 flex flex-col gap-2">
+													<div class="flex flex-wrap items-center justify-between gap-2">
+														<span class="text-xs font-bold text-primary">
+															Invoice Ready for Finance Approval
+														</span>
+														{portalData.stripeDepositInvoiceNumber && (
+															<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-background border border-border text-muted-foreground">
+																#{portalData.stripeDepositInvoiceNumber}
+															</span>
+														)}
+													</div>
+													<div class="flex flex-wrap gap-2">
+														{portalData.stripeDepositInvoiceUrl && (
+															<a
+																href={portalData.stripeDepositInvoiceUrl}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
+															>
+																Open Hosted Invoice &nearr;
+															</a>
+														)}
+														{portalData.stripeDepositInvoicePdfUrl && (
+															<a
+																href={portalData.stripeDepositInvoicePdfUrl}
+																target="_blank"
+																rel="noopener noreferrer"
+																class="px-3.5 py-1.5 rounded-lg border border-primary/40 bg-background text-primary text-xs font-semibold hover:bg-primary/10 transition-colors"
+															>
+																Download Invoice PDF &darr;
+															</a>
+														)}
+													</div>
+												</div>
+											)}
+
 											<div class="flex flex-wrap gap-2">
 												{portalData.stripeDepositCheckoutUrl ? (
 													<a
@@ -2963,41 +3051,77 @@ const pageDescription = !portalFound
 														Pay {formatUsd(portalData.totalAmountCents)} Now (Card / ACH) &rarr;
 													</button>
 												)}
-
-												{portalData.stripeDepositInvoiceUrl && (
-													<a
-														href={portalData.stripeDepositInvoiceUrl}
-														target="_blank"
-														rel="noopener noreferrer"
-														class="px-4 py-2 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition-colors"
-													>
-														View Corporate Invoice &nearr;
-													</a>
-												)}
 											</div>
 
-											<div class="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
-												<span class="text-[11px] text-muted-foreground font-medium">
-													Need AP / Net Terms?
-												</span>
-												<button
-													type="button"
-													data-milestone="full"
-													data-mode="invoice"
-													data-days="15"
-													class="stripe-action-btn px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors cursor-pointer"
-												>
-													Generate NET 15 Invoice
-												</button>
-												<button
-													type="button"
-													data-milestone="full"
-													data-mode="invoice"
-													data-days="30"
-													class="stripe-action-btn px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors cursor-pointer"
-												>
-													Generate NET 30 Invoice
-												</button>
+											<div class="flex flex-col gap-2.5 pt-2.5 border-t border-border/60">
+												<div class="flex items-center justify-between gap-2">
+													<span class="text-xs font-semibold text-foreground">
+														Generate Invoice for Finance / AP Approval
+													</span>
+													<span class="text-[11px] font-mono text-muted-foreground">
+														Optional PO &amp; AP metadata
+													</span>
+												</div>
+												<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+													<div class="flex flex-col gap-1">
+														<label for="portal-billing-email" class="text-[11px] font-semibold text-muted-foreground">
+															Accounts Payable / Billing Email
+														</label>
+														<input
+															type="email"
+															id="portal-billing-email"
+															name="billingEmail"
+															value={portalData.billingEmail || ""}
+															placeholder="ap@company.com"
+															class="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
+														/>
+													</div>
+													<div class="flex flex-col gap-1">
+														<label for="portal-po-number" class="text-[11px] font-semibold text-muted-foreground">
+															Purchase Order (PO) Number
+														</label>
+														<input
+															type="text"
+															id="portal-po-number"
+															name="poNumber"
+															value={portalData.poNumber || ""}
+															placeholder="e.g. PO-2026-0412"
+															class="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
+														/>
+													</div>
+													<div class="sm:col-span-2 flex flex-col gap-1">
+														<label for="portal-billing-address" class="text-[11px] font-semibold text-muted-foreground">
+															Billing Entity &amp; Address
+														</label>
+														<textarea
+															id="portal-billing-address"
+															name="billingAddress"
+															rows="2"
+															placeholder="Legal entity name, street address, city, state/country, VAT/Tax ID..."
+															class="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-foreground"
+														>{portalData.billingAddress || ""}</textarea>
+													</div>
+												</div>
+												<div class="flex flex-wrap items-center gap-2">
+													<button
+														type="button"
+														data-milestone="full"
+														data-mode="invoice"
+														data-days="15"
+														class="stripe-action-btn px-3.5 py-1.5 rounded-lg border border-primary/50 bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition-colors cursor-pointer"
+													>
+														Generate NET 15 Invoice for Approval
+													</button>
+													<button
+														type="button"
+														data-milestone="full"
+														data-mode="invoice"
+														data-days="30"
+														class="stripe-action-btn px-3.5 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors cursor-pointer"
+													>
+														Generate NET 30 Invoice for Approval
+													</button>
+												</div>
 											</div>
 										</div>
 									)}
@@ -3148,6 +3272,82 @@ const pageDescription = !portalFound
 				}
 			</div>
 		</section>
+
+		<!-- Sponsorship Details & Creative Brief -->
+		{(portalData.totalAmountCents > 0 || portalData.billingProvider === "passionfroot") && (
+			<section id="sponsorship-details" class="flex flex-col gap-4 p-6 rounded-2xl border border-border bg-card shadow-xs">
+				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+					<div>
+						<h2 class="text-xl font-bold tracking-tight">
+							Sponsorship Details &amp; Campaign Brief
+						</h2>
+						<p class="text-xs text-muted-foreground">
+							Share your ad-read talking points, primary CTA or UTM link, and target launch dates. Upload brand logos, slide decks, and creative assets in the vault below.
+						</p>
+					</div>
+					<a
+						href="#vault"
+						class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-colors shrink-0"
+					>
+						Upload Assets in Vault &darr;
+					</a>
+				</div>
+
+				<form id="sponsor-details-form" class="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 rounded-xl border border-border bg-background">
+					<div class="flex flex-col gap-1">
+						<label for="sponsor-cta-url" class="text-xs font-semibold text-foreground">
+							Primary CTA / UTM Link
+						</label>
+						<input
+							type="url"
+							id="sponsor-cta-url"
+							name="ctaUrl"
+							value={portalData.ctaUrl || ""}
+							placeholder="https://yourproduct.dev/?utm_source=codingcat"
+							class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+						/>
+					</div>
+					<div class="flex flex-col gap-1">
+						<label for="sponsor-target-launch-date" class="text-xs font-semibold text-foreground">
+							Target Launch / Hackathon Dates
+						</label>
+						<input
+							type="text"
+							id="sponsor-target-launch-date"
+							name="targetLaunchDate"
+							value={portalData.targetLaunchDate || ""}
+							placeholder="e.g. Week of May 12, 2026 or Hackathon June 5 to 7"
+							class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+						/>
+					</div>
+					<div class="md:col-span-2 flex flex-col gap-1">
+						<label for="sponsor-ad-talking-points" class="text-xs font-semibold text-foreground">
+							Ad-Read Script &amp; Key Talking Points
+						</label>
+						<textarea
+							id="sponsor-ad-talking-points"
+							name="adTalkingPoints"
+							rows="4"
+							placeholder="Key product value props, pronunciation notes, promo codes, or developer callouts Alex should highlight..."
+							class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+						>{portalData.adTalkingPoints || ""}</textarea>
+					</div>
+					<div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
+						<span class="text-[11px] text-muted-foreground">
+							Also saves any Accounts Payable details entered in Section 1.
+						</span>
+						<button
+							type="submit"
+							id="btn-save-sponsor-details"
+							class="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-colors cursor-pointer"
+						>
+							Save Sponsorship Details &rarr;
+						</button>
+					</div>
+					<div id="sponsor-details-feedback" class="hidden md:col-span-2 text-xs p-2.5 rounded-lg border border-border bg-muted/50"></div>
+				</form>
+			</section>
+		)}
 
 		<!-- Section 4 (#vault): 2-Way Sanity Media Library Asset Vault -->
 		<section id="vault" class="flex flex-col gap-5 p-6 rounded-2xl border-2 border-primary/40 bg-card shadow-xs">
@@ -4556,6 +4756,26 @@ const pageDescription = !portalFound
 		}
 	})();
 
+	function readApBillingInputs() {
+		const billingEmailEl = document.getElementById("portal-billing-email");
+		const poNumberEl = document.getElementById("portal-po-number");
+		const billingAddressEl = document.getElementById("portal-billing-address");
+		return {
+			billingEmail:
+				billingEmailEl && billingEmailEl instanceof HTMLInputElement
+					? billingEmailEl.value.trim()
+					: "",
+			poNumber:
+				poNumberEl && poNumberEl instanceof HTMLInputElement
+					? poNumberEl.value.trim()
+					: "",
+			billingAddress:
+				billingAddressEl && billingAddressEl instanceof HTMLTextAreaElement
+					? billingAddressEl.value.trim()
+					: "",
+		};
+	}
+
 	document.querySelectorAll(".stripe-action-btn").forEach((btn) => {
 		btn.addEventListener("click", async () => {
 			const milestone = btn.getAttribute("data-milestone") || "full";
@@ -4564,8 +4784,12 @@ const pageDescription = !portalFound
 			const daysUntilDue = daysAttr ? Number(daysAttr) : undefined;
 			const feedback = document.getElementById("stripe-feedback");
 			const originalText = btn.textContent;
+			const apDetails = readApBillingInputs();
 			btn.setAttribute("disabled", "true");
-			btn.textContent = "Generating Stripe Link...";
+			btn.textContent =
+				mode === "invoice"
+					? "Generating Stripe Invoice..."
+					: "Generating Stripe Link...";
 
 			try {
 				const res = await fetch("/api/stripe/milestone", {
@@ -4580,10 +4804,53 @@ const pageDescription = !portalFound
 						milestone,
 						mode,
 						...(daysUntilDue ? { daysUntilDue } : {}),
+						...(apDetails.billingEmail
+							? { billingEmail: apDetails.billingEmail }
+							: {}),
+						...(apDetails.poNumber ? { poNumber: apDetails.poNumber } : {}),
+						...(apDetails.billingAddress
+							? { billingAddress: apDetails.billingAddress }
+							: {}),
 					}),
 				});
 				const data = await res.json();
 				if (res.ok && data.url) {
+					if (mode === "invoice" && feedback) {
+						feedback.textContent = "";
+						const heading = document.createElement("div");
+						heading.className = "font-bold text-emerald-700 dark:text-emerald-300 mb-1.5";
+						heading.textContent = data.invoiceNumber
+							? `✓ Invoice #${data.invoiceNumber} generated for approval (NET ${daysUntilDue || 15}).`
+							: `✓ Stripe Invoice generated for approval (NET ${daysUntilDue || 15}).`;
+						feedback.appendChild(heading);
+
+						const linksRow = document.createElement("div");
+						linksRow.className = "flex flex-wrap gap-2";
+
+						const hostedLink = document.createElement("a");
+						hostedLink.href = data.url;
+						hostedLink.target = "_blank";
+						hostedLink.rel = "noopener noreferrer";
+						hostedLink.className =
+							"px-3 py-1.5 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90";
+						hostedLink.textContent = "Open Hosted Invoice ↗";
+						linksRow.appendChild(hostedLink);
+
+						if (data.invoicePdfUrl) {
+							const pdfLink = document.createElement("a");
+							pdfLink.href = data.invoicePdfUrl;
+							pdfLink.target = "_blank";
+							pdfLink.rel = "noopener noreferrer";
+							pdfLink.className =
+								"px-3 py-1.5 rounded-lg border border-primary/40 bg-background text-primary font-semibold hover:bg-primary/10";
+							pdfLink.textContent = "Download Invoice PDF ↓";
+							linksRow.appendChild(pdfLink);
+						}
+
+						feedback.appendChild(linksRow);
+						feedback.classList.remove("hidden");
+						return;
+					}
 					window.location.href = data.url;
 					return;
 				}
@@ -4605,6 +4872,79 @@ const pageDescription = !portalFound
 			}
 		});
 	});
+
+	// Sponsorship Details & Creative Brief Handler (/api/portal/sponsor-details)
+	const sponsorDetailsForm = document.getElementById("sponsor-details-form");
+	const sponsorDetailsBtn = document.getElementById("btn-save-sponsor-details");
+	const sponsorDetailsFeedback = document.getElementById(
+		"sponsor-details-feedback",
+	);
+	if (sponsorDetailsForm && sponsorDetailsForm instanceof HTMLFormElement) {
+		sponsorDetailsForm.addEventListener("submit", async (e) => {
+			e.preventDefault();
+			const ctaUrlEl = document.getElementById("sponsor-cta-url");
+			const targetLaunchDateEl = document.getElementById(
+				"sponsor-target-launch-date",
+			);
+			const adTalkingPointsEl = document.getElementById(
+				"sponsor-ad-talking-points",
+			);
+			const apDetails = readApBillingInputs();
+
+			const payload = {
+				token: portalToken,
+				ctaUrl:
+					ctaUrlEl && ctaUrlEl instanceof HTMLInputElement
+						? ctaUrlEl.value.trim()
+						: "",
+				targetLaunchDate:
+					targetLaunchDateEl && targetLaunchDateEl instanceof HTMLInputElement
+						? targetLaunchDateEl.value.trim()
+						: "",
+				adTalkingPoints:
+					adTalkingPointsEl && adTalkingPointsEl instanceof HTMLTextAreaElement
+						? adTalkingPointsEl.value.trim()
+						: "",
+				billingEmail: apDetails.billingEmail,
+				poNumber: apDetails.poNumber,
+				billingAddress: apDetails.billingAddress,
+			};
+
+			if (sponsorDetailsBtn) {
+				sponsorDetailsBtn.setAttribute("disabled", "true");
+				sponsorDetailsBtn.textContent = "Saving...";
+			}
+			if (sponsorDetailsFeedback) {
+				sponsorDetailsFeedback.classList.add("hidden");
+			}
+
+			try {
+				const res = await fetch("/api/portal/sponsor-details", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(payload),
+				});
+				const data = await res.json();
+				if (sponsorDetailsFeedback) {
+					sponsorDetailsFeedback.textContent = res.ok
+						? `✓ ${data.message || "Sponsorship details saved."}`
+						: data.message || "Could not save sponsorship details.";
+					sponsorDetailsFeedback.classList.remove("hidden");
+				}
+			} catch {
+				if (sponsorDetailsFeedback) {
+					sponsorDetailsFeedback.textContent =
+						"Network error while saving sponsorship details. Please try again.";
+					sponsorDetailsFeedback.classList.remove("hidden");
+				}
+			} finally {
+				if (sponsorDetailsBtn) {
+					sponsorDetailsBtn.removeAttribute("disabled");
+					sponsorDetailsBtn.textContent = "Save Sponsorship Details →";
+				}
+			}
+		});
+	}
 
 	// Sanity Media Library 2-Way Asset Vault Upload Handler
 	const vaultForm = document.getElementById("vault-upload-form");

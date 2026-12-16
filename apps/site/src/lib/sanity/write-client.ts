@@ -10,6 +10,7 @@ export interface SponsorPackageTier {
 	balanceAmountCents: number;
 	tagline: string;
 	description: string;
+	isCustom?: boolean;
 	deliverables: Array<{
 		title: string;
 		channel: string;
@@ -26,7 +27,7 @@ export const SPONSOR_PACKAGE_TIERS: SponsorPackageTier[] = [
 		balanceAmountCents: 0,
 		tagline: "Most Popular \u00b7 Complete Multi-Channel DevTool Launch",
 		description:
-			"Dedicated YouTube technical deep-dive (61K+ subscribers) + 4 vertical Shorts published across 7 platforms (28 native video posts via Postiz) + Canonical SEO & Agent-Ready (AEO / WebMCP / llms.txt) article on codingcat.dev syndicated to Dev.to & Hashnode + Dual-account social amplification (@CodingCatDev + @codercatdev) + Live ROI Deal Room.",
+			"Dedicated YouTube technical deep-dive (62.5K+ subscribers) + 4 vertical Shorts published across 7 platforms (28 native video posts via Postiz) + Canonical SEO & Agent-Ready (AEO / WebMCP / llms.txt) article on codingcat.dev syndicated to Dev.to & Hashnode + Dual-account social amplification (@CodingCatDev + @codercatdev) + Live ROI Deal Room.",
 		deliverables: [
 			{
 				title: "Dedicated YouTube Technical Deep-Dive Video",
@@ -167,6 +168,28 @@ export const SPONSOR_PACKAGE_TIERS: SponsorPackageTier[] = [
 			},
 		],
 	},
+	{
+		id: "custom-hackathon",
+		name: "Custom / Hackathon / Event Sponsorship",
+		priceUsd: 250,
+		totalAmountCents: 25000,
+		depositAmountCents: 0,
+		balanceAmountCents: 0,
+		isCustom: true,
+		tagline: "Hackathons, Prize Pools & Custom DevRel Budgets",
+		description:
+			"Flexible sponsorship for hackathon prize pools, live stream integrations, event recaps, or custom multi-channel bundles tailored to your DevRel budget.",
+		deliverables: [
+			{
+				title: "Custom Scope (Hackathon, Livestream, or Multi-Asset Bundle)",
+				channel: "youtube",
+			},
+			{
+				title: "Dedicated Deal Room, Invoice & Asset Vault",
+				channel: "blog",
+			},
+		],
+	},
 ];
 
 export function resolveSponsorTier(
@@ -181,11 +204,18 @@ export function resolveSponsorTier(
 		}
 	}
 	if (
+		text.includes("hackathon") ||
+		text.includes("event") ||
+		text.includes("custom-hackathon") ||
+		(text.includes("custom") && !text.includes("bundle"))
+	) {
+		return SPONSOR_PACKAGE_TIERS[7];
+	}
+	if (
 		text.includes("full-stack") ||
 		text.includes("bundle") ||
 		text.includes("1,000") ||
 		text.includes("1000") ||
-		text.includes("custom") ||
 		text.includes("series")
 	) {
 		return SPONSOR_PACKAGE_TIERS[0];
