@@ -271,7 +271,7 @@
 				<button
 					type="button"
 					class="modal-decision-pill rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
-					data-decision-provider="gemini-decision-2-eap"
+					data-decision-provider="gemini-decision-2"
 					aria-pressed="false"
 				>
 					Decision 2
@@ -311,7 +311,7 @@
 		searchQuery: string | null;
 		source:
 			| "clairic"
-			| "gemini-decision-2-eap"
+			| "gemini-decision-2"
 			| "gemini-decision-1"
 			| "gemini-decisions"
 			| "fastpath";
@@ -345,7 +345,7 @@
 	const STORAGE_RECENT_ASKS_KEY = "cc_aj_recent_asks";
 	const STORAGE_RECENT_VIEWED_KEY = "cc_recently_viewed";
 	const STORAGE_DECISION_PROVIDER_KEY = "cc_aj_decision_provider";
-	type DecisionProviderChoice = "clairic" | "gemini-decision-2-eap";
+	type DecisionProviderChoice = "clairic" | "gemini-decision-2";
 
 	const modal = document.getElementById("search-modal") as HTMLDialogElement | null;
 	const form = document.getElementById("search-modal-form") as HTMLFormElement | null;
@@ -362,7 +362,7 @@
 	const modalProviderLatencies: Partial<Record<DecisionProviderChoice, number>> = {};
 
 	function normalizeDecisionChoice(raw: string | null | undefined): DecisionProviderChoice {
-		return raw === "gemini-decision-2-eap" ? "gemini-decision-2-eap" : "clairic";
+		return raw === "gemini-decision-2" || raw === "gemini-decision-2-eap" ? "gemini-decision-2" : "clairic";
 	}
 
 	function loadDecisionChoice(): DecisionProviderChoice {
@@ -376,7 +376,7 @@
 	let activeDecisionProvider: DecisionProviderChoice = loadDecisionChoice();
 
 	function formatModalProviderLabel(source: string): string {
-		if (source === "gemini-decision-2-eap") return "Decision 2 EAP";
+		if (source === "gemini-decision-2") return "Decision 2";
 		if (source === "gemini-decision-1") return "Decision 1";
 		if (source === "fastpath") return "Fastpath";
 		return "Clairic";
@@ -841,9 +841,9 @@
 					if (
 						modalLatencyCompare &&
 						typeof modalProviderLatencies.clairic === "number" &&
-						typeof modalProviderLatencies["gemini-decision-2-eap"] === "number"
+						typeof modalProviderLatencies["gemini-decision-2"] === "number"
 					) {
-						modalLatencyCompare.textContent = `Clairic ${modalProviderLatencies.clairic}ms vs D2 ${modalProviderLatencies["gemini-decision-2-eap"]}ms`;
+						modalLatencyCompare.textContent = `Clairic ${modalProviderLatencies.clairic}ms vs D2 ${modalProviderLatencies["gemini-decision-2"]}ms`;
 						modalLatencyCompare.classList.remove("hidden");
 					}
 				} else {

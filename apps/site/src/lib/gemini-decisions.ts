@@ -3,19 +3,18 @@
  *
  * Provides a clean toggle between:
  * 1. Current default: Cloudflare Workers AI Clairic (`@cf/cloudflare/clairic`)
- * 2. Gemini Decision 2 EAP (`gemini-decision-2-eap` on Google's `/v1beta/decisions`
+ * 2. Gemini Decision 2 (`gemini-decision-2` on Google's `/v1beta/decisions`
  *    endpoint, compatible with `@google/genai` v3.2+ `ai.decisions.create` and
  *    edge-native Cloudflare Workers `fetch`).
  *
- * Internal testing note:
- * `gemini-decision-2-eap` is for internal testing only (requires a `GEMINI_API_KEY`
- * belonging to allowlisted Google Cloud project `379125899149`) and is a drop-in
- * model ID swap on `/v1beta/decisions` alongside `gemini-decision-1`.
+ * GA model ID:
+ * `gemini-decision-2` is the generally available production model ID on
+ * `/v1beta/decisions` (a drop-in model ID swap with `gemini-decision-1`).
  */
 
 export const CLAIRIC_MODEL_ID = "@cf/cloudflare/clairic";
 export const GEMINI_DECISION_1_MODEL_ID = "gemini-decision-1";
-export const GEMINI_DECISION_2_EAP_MODEL_ID = "gemini-decision-2-eap";
+export const GEMINI_DECISION_2_MODEL_ID = "gemini-decision-2";
 export const GEMINI_DECISIONS_API_VERSION = "v1beta";
 export const GEMINI_DECISIONS_BASE_URL =
 	"https://generativelanguage.googleapis.com";
@@ -26,7 +25,7 @@ export type DecisionProvider = "clairic" | "gemini-decisions";
 
 export type ExtractionSource =
 	| "clairic"
-	| "gemini-decision-2-eap"
+	| "gemini-decision-2"
 	| "gemini-decision-1"
 	| "gemini-decisions"
 	| "fastpath";
@@ -257,17 +256,18 @@ function parseProviderToken(
 	if (token === "clairic" || token === "@cf/cloudflare/clairic") {
 		return {
 			provider: "clairic",
-			geminiModel: explicitGeminiModel || GEMINI_DECISION_2_EAP_MODEL_ID,
+			geminiModel: explicitGeminiModel || GEMINI_DECISION_2_MODEL_ID,
 		};
 	}
 	if (
+		token === "gemini-decision-2" ||
+		token === "models/gemini-decision-2" ||
 		token === "gemini-decision-2-eap" ||
-		token === "models/gemini-decision-2-eap" ||
-		token === "gemini-decision-2"
+		token === "models/gemini-decision-2-eap"
 	) {
 		return {
 			provider: "gemini-decisions",
-			geminiModel: explicitGeminiModel || GEMINI_DECISION_2_EAP_MODEL_ID,
+			geminiModel: explicitGeminiModel || GEMINI_DECISION_2_MODEL_ID,
 		};
 	}
 	if (token === "gemini-decision-1" || token === "models/gemini-decision-1") {
@@ -283,7 +283,7 @@ function parseProviderToken(
 	) {
 		return {
 			provider: "gemini-decisions",
-			geminiModel: explicitGeminiModel || GEMINI_DECISION_2_EAP_MODEL_ID,
+			geminiModel: explicitGeminiModel || GEMINI_DECISION_2_MODEL_ID,
 		};
 	}
 	return null;
@@ -307,19 +307,19 @@ export function resolveDecisionConfig(
 		isTruthyFlag(readEnvString(cfEnv, "AJ_ALLOW_DECISION_OVERRIDE"));
 
 	const explicitGeminiModel = readEnvString(cfEnv, "GEMINI_DECISION_MODEL");
-	const useGemini2EapFlag = isTruthyFlag(
-		readEnvString(cfEnv, "USE_GEMINI_DECISION_2_EAP"),
-	);
+	const useGemini2Flag =
+		isTruthyFlag(readEnvString(cfEnv, "USE_GEMINI_DECISION_2")) ||
+		isTruthyFlag(readEnvString(cfEnv, "USE_GEMINI_DECISION_2_EAP"));
 	const rawEnvProvider =
 		readEnvString(cfEnv, "AJ_DECISION_PROVIDER") ||
 		readEnvString(cfEnv, "DECISION_PROVIDER");
 
 	let provider: DecisionProvider = "clairic";
-	let geminiModel = explicitGeminiModel || GEMINI_DECISION_2_EAP_MODEL_ID;
+	let geminiModel = explicitGeminiModel || GEMINI_DECISION_2_MODEL_ID;
 
-	if (useGemini2EapFlag) {
+	if (useGemini2Flag) {
 		provider = "gemini-decisions";
-		geminiModel = explicitGeminiModel || GEMINI_DECISION_2_EAP_MODEL_ID;
+		geminiModel = explicitGeminiModel || GEMINI_DECISION_2_MODEL_ID;
 	} else {
 		const parsedEnv = parseProviderToken(rawEnvProvider, explicitGeminiModel);
 		if (parsedEnv) {
@@ -576,8 +576,8 @@ function extractGeminiTopicQuery(prompt: string): string | null {
 
 function resolveGeminiDecisionSource(modelId: string): ExtractionSource {
 	const normalized = modelId.toLowerCase().trim();
-	if (normalized.includes("gemini-decision-2-eap")) {
-		return "gemini-decision-2-eap";
+	if (normalized.includes("gemini-decision-2")) {
+		return "gemini-decision-2";
 	}
 	if (normalized.includes("gemini-decision-1")) {
 		return "gemini-decision-1";
@@ -757,7 +757,7 @@ export async function extractIntentWithGeminiDecision(
 		return null;
 	}
 	const promptLower = trimmed.toLowerCase();
-	const targetModel = (options?.model || GEMINI_DECISION_2_EAP_MODEL_ID).trim();
+	const targetModel = (options?.model || GEMINI_DECISION_2_MODEL_ID).trim();
 	const confidenceThreshold =
 		typeof options?.confidenceThreshold === "number"
 			? Math.min(1, Math.max(0, options.confidenceThreshold))

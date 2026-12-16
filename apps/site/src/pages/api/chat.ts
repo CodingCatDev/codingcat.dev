@@ -17,7 +17,7 @@ import {
 	extractIntentWithClairic,
 	extractIntentWithGeminiDecision,
 	GEMINI_DECISION_1_MODEL_ID,
-	GEMINI_DECISION_2_EAP_MODEL_ID,
+	GEMINI_DECISION_2_MODEL_ID,
 	GEMINI_DECISIONS_API_VERSION,
 	GEMINI_DECISIONS_BASE_URL,
 	type GeminiDecisionClientLike,
@@ -50,7 +50,7 @@ export {
 	extractIntentWithClairic,
 	extractIntentWithGeminiDecision,
 	GEMINI_DECISION_1_MODEL_ID,
-	GEMINI_DECISION_2_EAP_MODEL_ID,
+	GEMINI_DECISION_2_MODEL_ID,
 	GEMINI_DECISIONS_API_VERSION,
 	GEMINI_DECISIONS_BASE_URL,
 	resolveDecisionConfig,
@@ -513,7 +513,7 @@ export const POST: APIRoute = async ({ request }) => {
 			return normalized;
 		};
 
-		// 1. Step 1 (Extract / Decide): Run configured decision cascade (Clairic default, or Gemini Decision 2 EAP on v1beta/decisions)
+		// 1. Step 1 (Extract / Decide): Run configured decision cascade (Clairic default, or Gemini Decision 2 on v1beta/decisions)
 		const { config: decisionConfig, extracted } = await extractAgentDecision(
 			latestUserMessage,
 			{

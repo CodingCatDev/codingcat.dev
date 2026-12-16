@@ -7,11 +7,11 @@ SANITY_CONTEXT_TOKEN=
 SANITY_AUTH_TOKEN=
 # Optional: Decision / intent routing provider toggle for Agent AJ (/api/chat and /api/search).
 # Defaults to "clairic" (@cf/cloudflare/clairic on Workers AI).
-# Set AJ_DECISION_PROVIDER=gemini-decision-2-eap (or USE_GEMINI_DECISION_2_EAP=true) to switch to Google's v1beta/decisions API via @google/genai (v3.2+).
-# Internal testing note: gemini-decision-2-eap requires a GEMINI_API_KEY from allowlisted GCP project 379125899149 (drop-in model ID swap with gemini-decision-1).
+# Set AJ_DECISION_PROVIDER=gemini-decision-2 (or USE_GEMINI_DECISION_2=true) to switch to Google's v1beta/decisions API via @google/genai (v3.2+).
+# GA model ID: gemini-decision-2 (drop-in model ID swap with gemini-decision-1).
 AJ_DECISION_PROVIDER=clairic
 GEMINI_API_KEY=
-GEMINI_DECISION_MODEL=gemini-decision-2-eap
+GEMINI_DECISION_MODEL=gemini-decision-2
 GEMINI_DECISION_CONFIDENCE_THRESHOLD=0.5
 # Optional: PostHog project key for visitor flows, funnels, and LMS telemetry via /ingest proxy
 PUBLIC_POSTHOG_KEY=
