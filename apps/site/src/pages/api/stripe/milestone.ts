@@ -19,6 +19,9 @@ export const POST: APIRoute = async ({ request, url }) => {
 		milestone?: "full" | "deposit" | "balance";
 		mode?: "checkout" | "invoice";
 		daysUntilDue?: number;
+		billingEmail?: string;
+		poNumber?: string;
+		billingAddress?: string;
 	} = {};
 
 	try {
@@ -97,6 +100,9 @@ export const POST: APIRoute = async ({ request, url }) => {
 		body.contactEmail?.trim() ||
 		existingLead?.contactEmail ||
 		"alex@codingcat.dev";
+	const billingEmail = body.billingEmail?.trim() || undefined;
+	const poNumber = body.poNumber?.trim() || undefined;
+	const billingAddress = body.billingAddress?.trim() || undefined;
 
 	const workerEnv = (env ?? {}) as unknown as Record<
 		string,
@@ -116,6 +122,9 @@ export const POST: APIRoute = async ({ request, url }) => {
 			portalToken,
 			companyName,
 			contactEmail,
+			...(billingEmail ? { billingEmail } : {}),
+			...(poNumber ? { poNumber } : {}),
+			...(billingAddress ? { billingAddress } : {}),
 			packageName: tier.name,
 			milestone,
 			amountCents,
@@ -148,6 +157,15 @@ export const POST: APIRoute = async ({ request, url }) => {
 							: {
 									stripeDepositInvoiceId: invoice.invoiceId,
 									stripeDepositInvoiceUrl: invoice.hostedInvoiceUrl,
+									...(invoice.invoicePdfUrl
+										? { stripeDepositInvoicePdfUrl: invoice.invoicePdfUrl }
+										: {}),
+									...(invoice.invoiceNumber
+										? { stripeDepositInvoiceNumber: invoice.invoiceNumber }
+										: {}),
+									...(billingEmail ? { billingEmail } : {}),
+									...(poNumber ? { poNumber } : {}),
+									...(billingAddress ? { billingAddress } : {}),
 									paymentTerms: `net${daysUntilDue}`,
 									...(canAdvanceStatus ? { status: "deposit_sent" } : {}),
 								},
@@ -166,6 +184,8 @@ export const POST: APIRoute = async ({ request, url }) => {
 				daysUntilDue,
 				invoiceId: invoice.invoiceId,
 				url: invoice.hostedInvoiceUrl,
+				invoicePdfUrl: invoice.invoicePdfUrl,
+				invoiceNumber: invoice.invoiceNumber,
 			}),
 			{ status: 200, headers: { "Content-Type": "application/json" } },
 		);

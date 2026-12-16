@@ -2,11 +2,15 @@ import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
 import { sendCodingCatEmail } from "@/lib/email";
 import { createGoogleCalendarBookingEvent } from "@/lib/google-calendar";
+import { createPortalSessionCookieHeader } from "@/lib/portal-security";
 import {
 	getSanityServerClient,
 	resolveSponsorTier,
 } from "@/lib/sanity/write-client";
-import { createStripeMilestoneCheckout } from "@/lib/stripe";
+import {
+	createStripeMilestoneCheckout,
+	createStripeMilestoneInvoice,
+} from "@/lib/stripe";
 
 interface SponsorshipPayload {
 	name?: string;
@@ -18,6 +22,11 @@ interface SponsorshipPayload {
 	tier?: string | string[];
 	sponsorshipTier?: string | string[];
 	paymentPreference?: "checkout" | "invoice";
+	daysUntilDue?: number | string;
+	budget?: string;
+	billingEmail?: string;
+	poNumber?: string;
+	billingAddress?: string;
 	kickoffSlotStartAt?: string;
 	message?: string;
 }
@@ -84,6 +93,13 @@ export const POST: APIRoute = async ({ request, url }) => {
 		(data.company ?? data.companyName)?.trim() || name || "Sponsor Partner";
 	const website = data.website?.trim();
 	const rawTier = data.tier ?? data.sponsorshipTier;
+	const paymentPreference =
+		data.paymentPreference === "invoice" ? "invoice" : "checkout";
+	const daysUntilDue = Number(data.daysUntilDue) === 30 ? 30 : 15;
+	const customBudget = data.budget?.trim();
+	const billingEmail = data.billingEmail?.trim();
+	const poNumber = data.poNumber?.trim();
+	const billingAddress = data.billingAddress?.trim();
 	const kickoffSlotStartAt = data.kickoffSlotStartAt?.trim();
 	const message = data.message?.trim();
 
@@ -164,24 +180,65 @@ export const POST: APIRoute = async ({ request, url }) => {
 		}
 	}
 
-	// 2. Optional Stripe 100% Checkout session (NET 15 / NET 30 invoices are generated on-demand in Deal Room)
+	// 2. Stripe Invoice (for Finance Approval) or 100% Checkout session
 	let stripeDepositCheckoutUrl: string | undefined;
+	let stripeDepositInvoiceId: string | undefined;
+	let stripeDepositInvoiceUrl: string | undefined;
+	let stripeDepositInvoicePdfUrl: string | undefined;
+	let stripeDepositInvoiceNumber: string | undefined;
 
-	try {
-		const checkout = await createStripeMilestoneCheckout({
-			leadId,
-			portalToken,
-			companyName: company,
-			contactEmail: email,
-			packageName: selectedTier.name,
-			milestone: "full",
-			amountCents: selectedTier.totalAmountCents,
-			siteUrl,
-		});
-		stripeDepositCheckoutUrl = checkout?.checkoutUrl;
-	} catch {
-		// Non-fatal if Stripe is not configured in local dev
+	if (paymentPreference === "invoice") {
+		try {
+			const invoice = await createStripeMilestoneInvoice({
+				leadId,
+				portalToken,
+				companyName: company,
+				contactEmail: email,
+				...(billingEmail ? { billingEmail } : {}),
+				...(poNumber ? { poNumber } : {}),
+				...(billingAddress ? { billingAddress } : {}),
+				packageName: selectedTier.name,
+				milestone: "full",
+				amountCents: selectedTier.totalAmountCents,
+				siteUrl,
+				daysUntilDue,
+			});
+			if (invoice) {
+				stripeDepositInvoiceId = invoice.invoiceId;
+				stripeDepositInvoiceUrl = invoice.hostedInvoiceUrl;
+				stripeDepositInvoicePdfUrl = invoice.invoicePdfUrl;
+				stripeDepositInvoiceNumber = invoice.invoiceNumber;
+			}
+		} catch {
+			// Non-fatal if Stripe is not configured in local dev
+		}
 	}
+
+	if (!stripeDepositInvoiceUrl) {
+		try {
+			const checkout = await createStripeMilestoneCheckout({
+				leadId,
+				portalToken,
+				companyName: company,
+				contactEmail: email,
+				packageName: selectedTier.name,
+				milestone: "full",
+				amountCents: selectedTier.totalAmountCents,
+				siteUrl,
+			});
+			stripeDepositCheckoutUrl = checkout?.checkoutUrl;
+		} catch {
+			// Non-fatal if Stripe is not configured in local dev
+		}
+	}
+
+	const allowedEmails = Array.from(
+		new Set(
+			[email, ...(billingEmail ? [billingEmail] : [])].map((e) =>
+				e.toLowerCase(),
+			),
+		),
+	);
 
 	// 3. Persist sponsorLead directly in Sanity
 	const { client, canWrite } = getSanityServerClient();
@@ -193,12 +250,19 @@ export const POST: APIRoute = async ({ request, url }) => {
 				companyName: company,
 				contactName: name,
 				contactEmail: email,
+				allowedEmails,
 				...(website ? { website } : {}),
+				...(customBudget ? { customBudget } : {}),
+				...(billingEmail ? { billingEmail } : {}),
+				...(poNumber ? { poNumber } : {}),
+				...(billingAddress ? { billingAddress } : {}),
 				portalToken,
 				source: "inbound",
+				paymentTerms:
+					paymentPreference === "invoice" ? `net${daysUntilDue}` : "upfront",
 				status: kickoffSlotStartAt
 					? "booked"
-					: stripeDepositCheckoutUrl
+					: stripeDepositInvoiceUrl || stripeDepositCheckoutUrl
 						? "deposit_sent"
 						: "new",
 				rateCard: selectedTier.id,
@@ -206,6 +270,10 @@ export const POST: APIRoute = async ({ request, url }) => {
 				depositAmountCents: 0,
 				balanceAmountCents: 0,
 				...(stripeDepositCheckoutUrl ? { stripeDepositCheckoutUrl } : {}),
+				...(stripeDepositInvoiceId ? { stripeDepositInvoiceId } : {}),
+				...(stripeDepositInvoiceUrl ? { stripeDepositInvoiceUrl } : {}),
+				...(stripeDepositInvoicePdfUrl ? { stripeDepositInvoicePdfUrl } : {}),
+				...(stripeDepositInvoiceNumber ? { stripeDepositInvoiceNumber } : {}),
 				intent:
 					message ||
 					`Selected package: ${selectedTier.name} ($${selectedTier.priceUsd})`,
@@ -230,7 +298,13 @@ export const POST: APIRoute = async ({ request, url }) => {
 			"New Sponsorship Inquiry on CodingCat.dev",
 			`Company: ${company}`,
 			`Contact: ${name} <${email}>`,
-			`Package: ${selectedTier.name} ($${selectedTier.priceUsd} total, 100% upfront or NET 15/30 if requested)`,
+			`Package: ${selectedTier.name} ($${selectedTier.priceUsd} total, ${paymentPreference === "invoice" ? `NET ${daysUntilDue} Invoice` : "100% Card/ACH"})`,
+			...(customBudget ? [`Custom Budget / Scope: ${customBudget}`] : []),
+			...(billingEmail ? [`Billing / AP Email: ${billingEmail}`] : []),
+			...(poNumber ? [`PO Number: ${poNumber}`] : []),
+			...(stripeDepositInvoiceUrl
+				? [`Stripe Invoice URL: ${stripeDepositInvoiceUrl}`]
+				: []),
 			...(kickoffSlotStartAt
 				? [`15-Min Kickoff Slot Booked: ${kickoffSlotStartAt}`]
 				: []),
@@ -238,6 +312,12 @@ export const POST: APIRoute = async ({ request, url }) => {
 			`Deal Room URL: ${portalUrl}`,
 			`Message: ${message || "(none)"}`,
 		].join("\n"),
+	});
+
+	const sessionCookie = await createPortalSessionCookieHeader({
+		token: portalToken,
+		email,
+		isHttps: siteUrl.startsWith("https://"),
 	});
 
 	return new Response(
@@ -252,11 +332,18 @@ export const POST: APIRoute = async ({ request, url }) => {
 			kickoffSlotStartAt,
 			calendarEventUrl,
 			totalAmountUsd: selectedTier.priceUsd,
+			paymentPreference,
 			stripeDepositCheckoutUrl,
+			stripeDepositInvoiceUrl,
+			stripeDepositInvoicePdfUrl,
+			stripeDepositInvoiceNumber,
 		}),
 		{
 			status: 200,
-			headers: { "Content-Type": "application/json" },
+			headers: {
+				"Content-Type": "application/json",
+				"Set-Cookie": sessionCookie,
+			},
 		},
 	);
 };

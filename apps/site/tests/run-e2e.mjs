@@ -11,7 +11,10 @@ const TIERS = [
 	{
 		tier: 1,
 		name: "Tier 1 - Feature Coverage",
-		file: path.resolve(__dirname, "tier1-features.test.mjs"),
+		files: [
+			path.resolve(__dirname, "tier1-features.test.mjs"),
+			path.resolve(__dirname, "sponsorship-portal.test.mjs"),
+		],
 		areas: [
 			"Public content routes (/, /blog, /post/:slug, /podcasts, /podcast/:slug, /authors, /guests, /sponsors, /[slug], /404, /search, /sponsorships)",
 			"RSS & JSON feeds (/blog/rss.xml, /blog/rss.json, /podcasts/rss.xml, /podcasts/rss.json)",
@@ -82,7 +85,7 @@ async function main() {
 		process.exit(1);
 	}
 
-	const filesToRun = targetTiers.map((t) => t.file);
+	const filesToRun = targetTiers.flatMap((t) => (t.files ? t.files : [t.file]));
 	console.log(
 		"Running target tier(s): " +
 			targetTiers.map((t) => `Tier ${t.tier}`).join(", ") +
