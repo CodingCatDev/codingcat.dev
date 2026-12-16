@@ -13,6 +13,7 @@ const TIERS = [
 		name: "Tier 1 - Feature Coverage",
 		files: [
 			path.resolve(__dirname, "tier1-features.test.mjs"),
+			path.resolve(__dirname, "gemini-decisions.test.mjs"),
 			path.resolve(__dirname, "sponsorship-portal.test.mjs"),
 		],
 		areas: [
@@ -22,6 +23,7 @@ const TIERS = [
 			"Robots text endpoint (/robots.txt)",
 			"Dynamic OG image endpoints (/api/og/default.png, blog.png, podcast.png, person.png)",
 			"Draft mode contracts and preview resolution (/api/draft-mode/enable, disable)",
+			"Agent AJ decision provider toggle (Cloudflare Clairic default vs. Gemini Decision 2 on v1beta/decisions)",
 		],
 	},
 	{

@@ -158,10 +158,13 @@ describe("Tier 1 - Feature Coverage", () => {
 		});
 
 		it("1.7 search.astro and SearchModal render semantic search UI with filters, modal, and breadcrumbs", () => {
-			const searchFile = fs.readFileSync(
-				path.resolve(SRC_DIR, "pages/search.astro"),
-				"utf-8",
-			);
+			const searchFile =
+				fs.readFileSync(path.resolve(SRC_DIR, "pages/search.astro"), "utf-8") +
+				"\n" +
+				fs.readFileSync(
+					path.resolve(SRC_DIR, "components/SearchPlayground.astro"),
+					"utf-8",
+				);
 			const modalFile = fs.readFileSync(
 				path.resolve(SRC_DIR, "components/SearchModal.astro"),
 				"utf-8",
@@ -1981,10 +1984,13 @@ describe("Tier 1 - Feature Coverage", () => {
 				"Must remove floating bottom-right Ask Agent AJ button",
 			);
 
-			const searchPageSource = fs.readFileSync(
-				path.resolve(SRC_DIR, "pages/search.astro"),
-				"utf-8",
-			);
+			const searchPageSource =
+				fs.readFileSync(path.resolve(SRC_DIR, "pages/search.astro"), "utf-8") +
+				"\n" +
+				fs.readFileSync(
+					path.resolve(SRC_DIR, "components/SearchPlayground.astro"),
+					"utf-8",
+				);
 			assert.ok(searchPageSource.includes("search-mode-ai-btn"));
 			assert.ok(searchPageSource.includes("search-clairic-pill"));
 			assert.ok(searchPageSource.includes('toolname="search_content"'));
