@@ -125,6 +125,7 @@ export const contentFields = `
 `;
 
 export const podcastFields = `
+  episodeNumber,
   season,
   episode,
   recordingDate,

@@ -1,0 +1,27 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { Props as PtProps } from "astro-portabletext/types";
+import NanoBananaStudio from "@/components/NanoBananaStudio.astro";
+
+type NanoBananaStudioNode = {
+	_type: "nanoBananaStudio";
+	title?: string;
+	subtitle?: string;
+	ajNote?: string;
+	repoUrl?: string;
+};
+
+type Props = PtProps<NanoBananaStudioNode>;
+
+const { node } = Astro.props;
+---
+
+<NanoBananaStudio
+	title={stegaClean(node.title) || "Interactive Nano Banana 3 Layer & SVG Studio"}
+	subtitle={stegaClean(node.subtitle) ||
+		"Inspect 3-to-6 registered RGBA layers in 3D, swap Layer 0 backgrounds, live-edit layered SVG text, test alpha < 16 threshold cleanup, paint binary hard masks, or run live with your own Gemini API key."}
+	ajNote={stegaClean(node.ajNote) ||
+		"Start in Instant Demo Mode at $0 cost, then toggle Live API Mode (BYOK) to run real gemini-nano-banana-3 calls against your own scene."}
+	repoUrl={stegaClean(node.repoUrl) ||
+		"https://github.com/CodingCatDev/nano-banana-3-layers-starter"}
+/>

@@ -108,26 +108,57 @@ export default defineConfig({
 		},
 		"/course/deterministic-html5-video-rendering-hyperframes-gsap": {
 			status: 301,
-			destination: "/post/deterministic-html5-video-rendering-hyperframes-gsap",
+			destination:
+				"/course/deterministic-html-motion-hyperframes-gsap-devtools-mcp",
+		},
+		"/post/deterministic-html5-video-rendering-hyperframes-gsap": {
+			status: 301,
+			destination:
+				"/course/deterministic-html-motion-hyperframes-gsap-devtools-mcp",
 		},
 		"/course/local-rtx-5090-voice-cloning-f5-tts-chatterbox-whisper": {
 			status: 301,
 			destination:
-				"/post/local-rtx-5090-voice-cloning-f5-tts-chatterbox-whisper",
+				"/course/local-gpu-audio-diffusion-chatterbox-faster-whisper-comfyui",
+		},
+		"/post/local-rtx-5090-voice-cloning-f5-tts-chatterbox-whisper": {
+			status: 301,
+			destination:
+				"/course/local-gpu-audio-diffusion-chatterbox-faster-whisper-comfyui",
 		},
 		"/course/visual-qa-reference-grammar-chrome-devtools-mcp-ffmpeg": {
 			status: 301,
-			destination:
-				"/post/visual-qa-reference-grammar-chrome-devtools-mcp-ffmpeg",
+			destination: "/course/chrome-devtools-mcp-visual-agent-loops",
+		},
+		"/post/visual-qa-reference-grammar-chrome-devtools-mcp-ffmpeg": {
+			status: 301,
+			destination: "/course/chrome-devtools-mcp-visual-agent-loops",
 		},
 		"/course/hybrid-web-ai-gemini-nano-firebase-workers": {
 			status: 301,
-			destination: "/course/hybrid-web-ai-gemini-nano-webmcp-firebase",
+			destination:
+				"/post/hybrid-web-ai-routing-gemini-nano-firebase-ai-logic-workers",
+		},
+		"/course/hybrid-web-ai-gemini-nano-webmcp-firebase": {
+			status: 301,
+			destination:
+				"/post/hybrid-web-ai-routing-gemini-nano-firebase-ai-logic-workers",
 		},
 		"/course/odin-react-19-and-typescript": {
 			status: 301,
 			destination: "/course/odin-modern-react-and-typescript",
 		},
+		"/podcast": { status: 301, destination: "/sponsorships" },
+		"/code-with-codingcatdev": { status: 301, destination: "/sponsorships" },
+		"/blog-sponsorship": { status: 301, destination: "/sponsorships" },
+		"/pro": { status: 301, destination: "/courses" },
+		"/course/intro-to-svelte": { status: 301, destination: "/course/svelte" },
+		"/posts": { status: 301, destination: "/blog" },
+		"/tutorials": { status: 301, destination: "/courses" },
+		"/frameworks": { status: 301, destination: "/topics" },
+		"/languages": { status: 301, destination: "/topics" },
+		"/categories": { status: 301, destination: "/topics" },
+		"/tags": { status: 301, destination: "/topics" },
 	},
 	vite: {
 		plugins: [tailwindcss(), rawFonts([".ttf", ".otf"])],

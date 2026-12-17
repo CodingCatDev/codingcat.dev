@@ -39,7 +39,7 @@ export const tierItemType = defineType({
 			initialValue: "A",
 			options: {
 				list: [
-					{ title: "S - Purrfect (Production Gold)", value: "S" },
+					{ title: "S - Top Pick (Production Gold)", value: "S" },
 					{ title: "A - Strong Pick (Production Ready)", value: "A" },
 					{ title: "B - Solid w/ Caveats", value: "B" },
 					{ title: "C - Situational / Niche", value: "C" },
@@ -119,13 +119,13 @@ const tierListType = defineType({
 			title: "Subtitle / Methodology Note",
 			type: "string",
 			initialValue:
-				"Ranked from S-Tier (Purrfect Production Pick) to D-Tier based on security boundaries, memory architecture, and real-world DX.",
+				"Ranked from S-Tier (Top Production Pick) to D-Tier based on security boundaries, memory architecture, and real-world DX.",
 		}),
 		defineField({
 			name: "ajComment",
-			title: "AJ's Sticky-Note Comment Bubble",
+			title: "AJ's Speech Bubble Comment",
 			type: "string",
-			initialValue: "I ranked all of them! Watch out for shared VMs... 👀🐾",
+			initialValue: "I ranked all of them. Watch out for shared VMs.",
 		}),
 		defineField({
 			name: "items",

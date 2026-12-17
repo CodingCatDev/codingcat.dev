@@ -92,18 +92,18 @@ const COLOR_MAP: Record<
 		nodeFill: "#0C4A6E",
 	},
 	orange: {
-		hex: "#FEF08A",
-		patternId: "hatch-yellow",
-		border: "#FACC15",
-		textOnBadge: "#713F12",
-		nodeFill: "#422006",
+		hex: "#FCA5A5",
+		patternId: "hatch-pink",
+		border: "#F87171",
+		textOnBadge: "#7F1D1D",
+		nodeFill: "#450A0A",
 	},
 	yellow: {
-		hex: "#FEF08A",
-		patternId: "hatch-yellow",
-		border: "#FACC15",
-		textOnBadge: "#713F12",
-		nodeFill: "#422006",
+		hex: "#EDE9FE",
+		patternId: "hatch-purple",
+		border: "#C084FC",
+		textOnBadge: "#2A1155",
+		nodeFill: "#332645",
 	},
 	purple: {
 		hex: "#EDE9FE",
@@ -124,7 +124,6 @@ const COLOR_MAP: Record<
 const PALETTE_CYCLE: ExcalidrawColor[] = [
 	"purple",
 	"blue",
-	"yellow",
 	"green",
 	"red",
 ];
@@ -384,10 +383,11 @@ const a11ySummary = nodes
 	{/* Top Diagram Canvas Header Bar */}
 	<div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#2A1155]/15 pb-3 dark:border-white/15">
 		<div class="flex min-w-0 items-center gap-2">
-			<span class="inline-flex size-3.5 shrink-0 rounded-full border border-[#2A1155] bg-[#EDE9FE] dark:border-black/60 dark:bg-[#C084FC]"></span>
-			<span class="inline-flex size-3.5 shrink-0 rounded-full border border-[#2A1155] bg-[#BAE6FD] dark:border-black/60 dark:bg-[#38BDF8]"></span>
-			<span class="inline-flex size-3.5 shrink-0 rounded-full border border-[#2A1155] bg-[#86EFAC] dark:border-black/60 dark:bg-[#86EFAC]"></span>
-			<span class="ml-1.5 min-w-0 flex-1 break-words font-hand text-xl font-bold tracking-wide text-[#2A1155] dark:text-white">
+			<span
+				aria-hidden="true"
+				class="inline-flex size-3 shrink-0 rounded-full border border-[#2A1155] bg-[#86EFAC] dark:border-[#C084FC] dark:bg-[#7C3AED]"
+			></span>
+			<span class="min-w-0 flex-1 break-words font-hand text-xl font-bold tracking-wide text-[#2A1155] dark:text-white">
 				✏️ {title}
 			</span>
 		</div>
@@ -401,8 +401,8 @@ const a11ySummary = nodes
 		</div>
 	</div>
 
-	{/* Responsive Hand-Drawn SVG Canvas */}
-	<div class="w-full overflow-x-auto rounded-2xl border-2 border-[#2A1155] bg-[#060E20] p-3 dark:border-white/20">
+	{/* Responsive Hand-Drawn SVG Canvas (Warm Plum-Charcoal, Zero Yellow) */}
+	<div class="w-full overflow-x-auto rounded-2xl border-2 border-[#2A1155] bg-[#140E1C] p-3 dark:border-white/20">
 		<svg
 			viewBox={`0 0 ${svgWidth} ${svgHeight}`}
 			class="mx-auto h-auto w-full min-w-[600px] select-none"
@@ -419,9 +419,6 @@ const a11ySummary = nodes
 				</pattern>
 				<pattern id="hatch-sky" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
 					<line x1="0" y1="0" x2="0" y2="10" stroke="#38BDF8" stroke-width="3" stroke-opacity="0.3" />
-				</pattern>
-				<pattern id="hatch-yellow" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-					<line x1="0" y1="0" x2="0" y2="10" stroke="#FACC15" stroke-width="3" stroke-opacity="0.3" />
 				</pattern>
 				<pattern id="hatch-purple" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
 					<line x1="0" y1="0" x2="0" y2="10" stroke="#C084FC" stroke-width="3.5" stroke-opacity="0.35" />
@@ -516,7 +513,7 @@ const a11ySummary = nodes
 										width="12"
 										height={svgHeight - 148}
 										rx="4"
-										fill="#0B1326"
+										fill="#1D1528"
 										stroke={palette.border}
 										stroke-width="2"
 									/>
@@ -542,8 +539,8 @@ const a11ySummary = nodes
 									{/* Forward Call */}
 									<line x1={x1} y1={ySync} x2={x2} y2={ySync} stroke="#FFFFFF" stroke-width="2.4" />
 									<polygon points={`${x2},${ySync} ${x2 - 10},${ySync - 5} ${x2 - 10},${ySync + 5}`} fill="#FFFFFF" />
-									<rect x={midX - reqPillW / 2} y={ySync - 21} width={reqPillW} height="20" rx="7" fill="#050811" stroke="#B4A7D6" stroke-width="1.2" />
-									<text x={midX} y={ySync - 7} text-anchor="middle" fill="#FEF08A" style="font-family: var(--font-hand); font-size: 13.5px; font-weight: 700;">
+									<rect x={midX - reqPillW / 2} y={ySync - 21} width={reqPillW} height="20" rx="7" fill="#140E1C" stroke="#B4A7D6" stroke-width="1.2" />
+									<text x={midX} y={ySync - 7} text-anchor="middle" fill="#EDE9FE" style="font-family: var(--font-hand); font-size: 13.5px; font-weight: 700;">
 										{reqLabel}
 									</text>
 
@@ -582,7 +579,7 @@ const a11ySummary = nodes
 									<rect x={bandX + 2} y={bandY - 2} width={bandW} height={bandH} rx="15" fill="none" stroke={palette.border} stroke-width="1.8" />
 
 									{/* Tier Pill */}
-									<rect x={bandX + 16} y={bandY + 14} width="148" height="24" rx="8" fill="#0B1326" stroke={palette.border} stroke-width="1.6" />
+									<rect x={bandX + 16} y={bandY + 14} width="148" height="24" rx="8" fill="#1D1528" stroke={palette.border} stroke-width="1.6" />
 									<text x={bandX + 90} y={bandY + 30} text-anchor="middle" fill={palette.hex} style="font-family: var(--font-mono); font-size: 11px; font-weight: 800;">
 										{node.badge || `TIER 0${idx + 1}`}
 									</text>
@@ -591,12 +588,12 @@ const a11ySummary = nodes
 									<text x={bandX + 186} y={bandY + 32} fill="#FFFFFF" style="font-family: var(--font-hand); font-size: 19px; font-weight: 700;">
 										{node.label}
 									</text>
-									<text x={bandX + 186} y={bandY + 56} fill="#FEF08A" style="font-family: var(--font-hand); font-size: 15px;">
+									<text x={bandX + 186} y={bandY + 56} fill="#86EFAC" style="font-family: var(--font-hand); font-size: 15px;">
 										{node.sublabel || "Deterministic runtime boundary"}
 									</text>
 
 									{/* Right-Side Component Pills */}
-									<rect x={bandX + bandW - 230} y={bandY + 18} width="208" height="38" rx="10" fill="#0B1326" stroke="#FFFFFF" stroke-width="1.6" />
+									<rect x={bandX + bandW - 230} y={bandY + 18} width="208" height="38" rx="10" fill="#1D1528" stroke="#FFFFFF" stroke-width="1.6" />
 									<text x={bandX + bandW - 126} y={bandY + 42} text-anchor="middle" fill="#86EFAC" style="font-family: var(--font-mono); font-size: 12px; font-weight: 700;">
 										{edges[idx]?.label || "Typed Contract"}
 									</text>
@@ -885,7 +882,7 @@ const a11ySummary = nodes
 													x={x + boxW / 2}
 													y={y + 76}
 													text-anchor="middle"
-													fill="#FEF08A"
+													fill="#86EFAC"
 													style="font-family: var(--font-hand); font-size: 14.5px; font-weight: 400;"
 												>
 													{node.sublabel.length > 30
@@ -924,7 +921,7 @@ const a11ySummary = nodes
 									{layout === "uml-class" ? (
 										<polygon
 											points={`${nextX - 4},${nextY + boxH / 2} ${nextX - 14},${nextY + boxH / 2 - 6} ${nextX - 24},${nextY + boxH / 2} ${nextX - 14},${nextY + boxH / 2 + 6}`}
-											fill="#FEF08A"
+											fill="#C084FC"
 											stroke="#FFFFFF"
 											stroke-width="1.5"
 										/>
@@ -932,7 +929,7 @@ const a11ySummary = nodes
 										<path
 											d={`M ${nextX - 18} ${nextY + boxH / 2 - 8} L ${nextX - 5} ${nextY + boxH / 2} L ${nextX - 17} ${nextY + boxH / 2 + 8}`}
 											fill="none"
-											stroke="#FEF08A"
+											stroke="#86EFAC"
 											stroke-width="3.2"
 											stroke-linecap="round"
 											stroke-linejoin="round"
@@ -946,7 +943,7 @@ const a11ySummary = nodes
 												width={pillW}
 												height="24"
 												rx="12"
-												fill="#0B1326"
+												fill="#1D1528"
 												fill-opacity="0.92"
 												stroke="#D8B4FE"
 												stroke-width="1.5"
@@ -955,7 +952,7 @@ const a11ySummary = nodes
 												x={midX}
 												y={labelY}
 												text-anchor="middle"
-												fill="#FEF08A"
+												fill="#EDE9FE"
 												style="font-family: var(--font-hand); font-size: 14.5px; font-weight: 700;"
 											>
 												{edge.label}
@@ -972,13 +969,13 @@ const a11ySummary = nodes
 								<path
 									d={`M ${Math.round((nodes.length - 1) * stepSpan + stepSpan / 2)} ${boxY + boxH + 8} C ${svgWidth * 0.72} ${svgHeight - 10}, ${svgWidth * 0.28} ${svgHeight - 10}, ${Math.round(stepSpan / 2)} ${boxY + boxH + 8}`}
 									fill="none"
-									stroke="#FACC15"
+									stroke="#86EFAC"
 									stroke-width="2.4"
 									stroke-dasharray="7 5"
 								/>
 								<polygon
 									points={`${Math.round(stepSpan / 2)},${boxY + boxH + 6} ${Math.round(stepSpan / 2) - 6},${boxY + boxH + 16} ${Math.round(stepSpan / 2) + 8},${boxY + boxH + 15}`}
-									fill="#FACC15"
+									fill="#86EFAC"
 								/>
 								<rect
 									x={svgWidth / 2 - 110}
@@ -986,15 +983,15 @@ const a11ySummary = nodes
 									width="220"
 									height="22"
 									rx="10"
-									fill="#0B1326"
-									stroke="#FACC15"
+									fill="#1D1528"
+									stroke="#86EFAC"
 									stroke-width="1.5"
 								/>
 								<text
 									x={svgWidth / 2}
 									y={svgHeight - 21}
 									text-anchor="middle"
-									fill="#FACC15"
+									fill="#86EFAC"
 									style="font-family: var(--font-mono); font-size: 11px; font-weight: 800;"
 								>
 									[feedback loop] verify & refine
@@ -1008,7 +1005,7 @@ const a11ySummary = nodes
 	</div>
 
 	{/* High-Contrast WCAG AAA Accessible Explanation Strip */}
-	<figcaption class="mt-4 flex flex-col justify-between gap-2 rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] px-4 py-3 text-left dark:border-white/20 dark:bg-[#0B1326] sm:flex-row sm:items-center">
+	<figcaption class="mt-4 flex flex-col justify-between gap-2 rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] px-4 py-3 text-left dark:border-white/20 dark:bg-[#1D1528] sm:flex-row sm:items-center">
 		<div class="font-hand text-xl font-bold text-[#2A1155] dark:text-slate-100">
 			<span class="mr-1.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
 				[Diagram Walkthrough]

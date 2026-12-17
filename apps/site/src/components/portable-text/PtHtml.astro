@@ -6,8 +6,10 @@ type HtmlNode = { _type: "htmlBlock"; html?: string };
 type Props = PtProps<HtmlNode>;
 
 const { node } = Astro.props;
-/*
- * Author-written HTML block from Sanity Studio.
+
+/**
+ * Raw HTML authored in the Studio, rendered unescaped by design, because this block
+ * exists so editors can embed markup the other block types do not cover.
  * It is trusted because only authenticated Studio users can write it.
  *
  * Strip zero-width Stega watermark characters (when previewing drafts) so inline
@@ -18,4 +20,133 @@ const STEGA_REGEX = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]|\uDB40[\uDC
 const html = typeof node.html === "string" ? node.html.replace(STEGA_REGEX, "") : undefined;
 ---
 
-{html && <div class="not-prose my-6" set:html={html} />}
+{html && <div class="not-prose my-6 pt-html-root" set:html={html} />}
+
+<style>
+	.pt-html-root :global(.cc-lockup-banner) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1.25rem;
+		padding: 0.9rem 1.2rem;
+		border-radius: 1.25rem;
+		border: 2px solid #2a1155;
+		background: #faf9fc;
+		box-shadow: 4px 4px 0 #2a1155;
+	}
+
+	:global(.dark) .pt-html-root :global(.cc-lockup-banner) {
+		border-color: rgba(255, 255, 255, 0.16);
+		background: #0d1528;
+		box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+	}
+
+	.pt-html-root :global(.cc-lockup-for-light) {
+		display: block;
+		height: auto;
+		max-height: 44px;
+		width: auto;
+		max-width: 100%;
+	}
+
+	.pt-html-root :global(.cc-lockup-for-dark) {
+		display: none;
+		height: auto;
+		max-height: 44px;
+		width: auto;
+		max-width: 100%;
+	}
+
+	:global(.dark) .pt-html-root :global(.cc-lockup-for-light) {
+		display: none;
+	}
+
+	:global(.dark) .pt-html-root :global(.cc-lockup-for-dark) {
+		display: block;
+	}
+
+	.pt-html-root :global(.cc-lockup-meta) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: #2a1155;
+	}
+
+	:global(.dark) .pt-html-root :global(.cc-lockup-meta) {
+		color: #cbd5e1;
+	}
+
+	.pt-html-root :global(.cc-media-grid) {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1.25rem;
+	}
+
+	@media (min-width: 768px) {
+		.pt-html-root :global(.cc-media-grid) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.pt-html-root :global(.cc-media-card) {
+		margin: 0;
+		border-radius: 1.25rem;
+		border: 2px solid #2a1155;
+		background: #faf9fc;
+		box-shadow: 4px 4px 0 #2a1155;
+		overflow: hidden;
+	}
+
+	:global(.dark) .pt-html-root :global(.cc-media-card) {
+		border-color: rgba(255, 255, 255, 0.16);
+		background: #281e36;
+		box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+	}
+
+	.pt-html-root :global(.cc-media-video) {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		background: #140e1c;
+	}
+
+	.pt-html-root :global(.cc-media-video--square) {
+		aspect-ratio: 1 / 1;
+		max-height: 460px;
+		object-fit: contain;
+		background: #140e1c;
+	}
+
+	.pt-html-root :global(.cc-media-caption) {
+		padding: 0.85rem 1rem;
+		border-top: 1px solid rgba(42, 17, 85, 0.14);
+		font-size: 0.85rem;
+		line-height: 1.5;
+		color: #2a1155;
+	}
+
+	:global(.dark) .pt-html-root :global(.cc-media-caption) {
+		border-top-color: rgba(255, 255, 255, 0.12);
+		color: #cbd5e1;
+	}
+
+	.pt-html-root :global(.cc-media-badge) {
+		display: inline-block;
+		margin-bottom: 0.35rem;
+		padding: 0.15rem 0.5rem;
+		border-radius: 999px;
+		background: #7c3aed;
+		color: #ffffff;
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+</style>

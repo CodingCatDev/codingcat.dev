@@ -49,6 +49,7 @@ export const coursesQuery =
 export const courseQuery =
 	defineQuery(`*[_type == "course" && slug.current == $slug][0] {
   ${baseFieldsNoContent},
+  archived,
   ${contentFields},
   sections[]{
     title,

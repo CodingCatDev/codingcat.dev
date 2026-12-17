@@ -2,6 +2,7 @@
 import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 import CoverImage from "@/components/CoverImage.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
+import NewsletterTearOff from "@/components/NewsletterTearOff.astro";
 import TagPills from "@/components/TagPills.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { newsletterListQuery } from "@/lib/sanity/queries";
@@ -27,26 +28,21 @@ const issues = ((await sanity.loadQuery(newsletterListQuery)) ?? []) as Array<{
 ---
 
 <BaseLayout
-	title="The Purrfect Dispatch Newsletter | CodingCat.dev"
-	description="Weekly Web Dev & AI engineering signals, visual architecture diagrams, new CodingCat.dev courses, podcast episodes, blog posts, and Favorite Cat of the Week."
-	ogFallback={{
-		title: "The Purrfect Dispatch",
-		subtitle: "Weekly Web Dev & AI engineering newsletter by Alex Patterson & AJ.",
-		type: "Blog",
-	}}
+	title="Weekly Architect Briefing & Newsletter | CodingCat.dev"
+	description="Weekly Web Dev & AI signals, one architecture diagram every Tuesday, new CodingCat.dev courses, podcast episodes, and blog posts."
 >
 	<section class="py-8 md:py-12">
 		<div class="mb-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
 			<div>
-				<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-					✉️ Weekly Engineering Dispatch
+				<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-[#332645] dark:text-[#DDD6FE] hand-border shadow-sketch-sm">
+					Weekly Engineering Dispatch
 				</span>
-				<h1 class="mt-4 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-6xl">
-					the purrfect <span class="text-[#7C3AED] dark:text-[#C084FC]">dispatch</span>
+				<h1 class="mt-4 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-[#F5F3FF] sm:text-6xl">
+					weekly architect <span class="text-[#7C3AED] dark:text-[#C084FC]">briefing</span>
 					<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 				</h1>
-				<p class="font-hand mt-2 max-w-2xl text-2xl font-bold text-[#4C1D95] dark:text-purple-200">
-					Every Friday: Web Dev &amp; AI signals, visual architecture diagrams, new courses, podcast episodes, blog posts, and our Favorite Cat of the Week.
+				<p class="font-hand mt-2 max-w-2xl text-2xl font-bold text-[#4C1D95] dark:text-[#DDD6FE]">
+					One Architecture Diagram every Tuesday: Web Dev &amp; AI patterns, new courses, podcast episodes, and blog posts.
 				</p>
 			</div>
 			<div class="hidden shrink-0 sm:block">
@@ -55,47 +51,14 @@ const issues = ((await sanity.loadQuery(newsletterListQuery)) ?? []) as Array<{
 					state="ship-it-laptop"
 					angle="three-quarter-left"
 					cls="w-28 h-auto"
-					caption="Purrfect!"
+					caption="Diagram Ready!"
 				/>
 			</div>
 		</div>
 
-		{/* Subscribe Banner */}
-		<div class="duo-card hand-border mb-10 bg-[#EDE9FE] p-6 md:p-8 dark:bg-purple-950/50">
-			<div class="grid items-center gap-6 lg:grid-cols-12">
-				<div class="lg:col-span-7">
-					<h2 class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
-						Subscribe to The Purrfect Dispatch
-					</h2>
-					<p class="mt-1 text-sm font-medium text-[#2A1155]/80 dark:text-purple-200">
-						Sent from <code class="font-mono font-bold text-[#7C3AED] dark:text-[#C084FC]">newsletter@codingcat.dev</code> every Friday morning. Zero fluff, 1-click unsubscribe anytime.
-					</p>
-				</div>
-				<div class="lg:col-span-5">
-					<form
-						class="flex flex-col gap-3 sm:flex-row"
-						action="https://buttondown.com/api/emails/embed-subscribe/codingcatdev"
-						method="post"
-					>
-						<label class="sr-only" for="archive-newsletter-email">Email</label>
-						<input
-							id="archive-newsletter-email"
-							name="email"
-							type="email"
-							required
-							placeholder="you@domain.dev"
-							class="h-11 flex-1 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2 text-sm font-medium text-[#2A1155] placeholder:text-[#2A1155]/40 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:border-white/25 dark:bg-[#060E20] dark:text-white dark:placeholder:text-slate-500"
-						/>
-						<input type="hidden" value="1" name="embed" />
-						<button
-							type="submit"
-							class="tactile-btn h-11 px-6 font-display text-sm font-black"
-						>
-							Subscribe →
-						</button>
-					</form>
-				</div>
-			</div>
+		{/* Concept #39 Subscribe & Tear-Off Sheet Banner */}
+		<div class="mb-10">
+			<NewsletterTearOff idPrefix="archive-tearoff" compact />
 		</div>
 
 		{/* Issues List */}

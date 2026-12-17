@@ -338,6 +338,7 @@ interface PodcastEpisodeInput {
 	excerpt?: string | null;
 	date?: string | null;
 	imageUrl?: string;
+	episodeNumber?: number | null;
 	season?: number | null;
 	episode?: number | null;
 	audioUrl?: string | null;
@@ -358,8 +359,12 @@ export function podcastEpisodeSchema(
 		description: cleanDescription(content.excerpt, content.title),
 		...(content.date ? { datePublished: content.date } : {}),
 		...(content.imageUrl ? { image: content.imageUrl } : {}),
-		...(content.season ? { seasonNumber: content.season } : {}),
-		...(content.episode ? { episodeNumber: content.episode } : {}),
+		...(content.episodeNumber
+			? { episodeNumber: content.episodeNumber }
+			: {
+					...(content.season ? { seasonNumber: content.season } : {}),
+					...(content.episode ? { episodeNumber: content.episode } : {}),
+				}),
 		...(content.audioUrl
 			? {
 					associatedMedia: {

@@ -21,7 +21,7 @@ const TIERS = [
 			"RSS & JSON feeds (/blog/rss.xml, /blog/rss.json, /podcasts/rss.xml, /podcasts/rss.json)",
 			"Sitemap XML endpoint (/sitemap.xml)",
 			"Robots text endpoint (/robots.txt)",
-			"Dynamic OG image endpoints (/api/og/default.png, blog.png, podcast.png, person.png)",
+			"Strict 2027 social covers & static fallback (zero /api/og/* Satori routes)",
 			"Draft mode contracts and preview resolution (/api/draft-mode/enable, disable)",
 			"Agent AJ decision provider toggle (Cloudflare Clairic default vs. Gemini Decision 2 on v1beta/decisions)",
 		],
@@ -46,7 +46,7 @@ const TIERS = [
 		areas: [
 			"Redirect rules (listing stubs /blog/page -> /1 (302), /authors (302), /guests (302), /sponsors (302), legacy feeds (301))",
 			"Canonical URL resolution via Astro.locals.siteUrl (production, dev worker, origin normalization, path joining)",
-			"Dynamic OG fallback scaling & long titles (<=40: 56px, 41-60: 48px, >60: 42px, extreme length, special chars, monograms)",
+			"Strict social cover resolution, MIME inference, and stega cleaning",
 			"Draft mode cookie handling & cache poisoning prevention (__sanity_preview -> no-store, private & noindex, nofollow)",
 		],
 	},
@@ -87,7 +87,7 @@ async function main() {
 		process.exit(1);
 	}
 
-	const filesToRun = targetTiers.flatMap((t) => t.files || [t.file]);
+	const filesToRun = targetTiers.flatMap((t) => (t.files ? t.files : [t.file]));
 	console.log(
 		"Running target tier(s): " +
 			targetTiers.map((t) => `Tier ${t.tier}`).join(", ") +

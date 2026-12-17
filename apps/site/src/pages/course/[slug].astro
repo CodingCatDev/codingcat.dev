@@ -6,7 +6,6 @@ import Avatar from "@/components/Avatar.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
 import CoverMedia from "@/components/CoverMedia.astro";
-import ExcalidrawBlueprintCard from "@/components/ExcalidrawBlueprintCard.astro";
 import PortableTextContent from "@/components/portable-text/PortableTextContent.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import TagPills from "@/components/TagPills.astro";
@@ -18,6 +17,7 @@ import {
 } from "@/lib/related-content";
 import { courseQuery, relatedCandidatesQuery } from "@/lib/sanity/queries";
 import type { CoverImage as CoverImageType } from "@/lib/sanity/types.gen";
+import { isCourseIndexable } from "@/lib/seo-indexability";
 import { matchTopicsForText } from "@/lib/topics";
 
 interface CourseLesson {
@@ -39,6 +39,7 @@ interface CourseDetail {
 	_id: string;
 	title: string;
 	slug?: string | null;
+	archived?: boolean | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
 	ogImage?: CoverImageType | null;
@@ -88,6 +89,14 @@ const allLessons: CourseLesson[] = sections.flatMap((sec) =>
 	(sec?.lesson ?? []).filter((l): l is CourseLesson => Boolean(l?.slug)),
 );
 const firstLesson = allLessons[0] ?? null;
+const courseIndexable = isCourseIndexable({
+	slug,
+	archived: course.archived,
+	hasVideo: Boolean(course.youtube || course.videoCloudinary?.asset?._ref),
+	hasAnyLessonVideo: allLessons.some((l) =>
+		Boolean(l.youtube || l.videoCloudinary?.asset?._ref),
+	),
+});
 
 const ogSocialImage = course.ogImage
 	? sanity.resolveOpenGraphImage(course.ogImage, 1200, 630)
@@ -108,12 +117,8 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 	title={`${course.title} | CodingCat.dev Course`}
 	description={course.excerpt}
 	image={ogSocialImage}
-	ogFallback={{
-		title: course.title,
-		subtitle: course.excerpt,
-		type: "Blog",
-	}}
 	canonical={`/course/${slug}`}
+	robots={!courseIndexable ? "noindex, follow" : undefined}
 >
 	<div class="mx-auto max-w-4xl">
 		<Breadcrumbs
@@ -132,7 +137,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 				</div>
 				{
 					allLessons.length > 0 && (
-						<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-slate-200">
+						<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-slate-200">
 							{allLessons.length} {allLessons.length === 1 ? "Lesson" : "Lessons"}
 						</span>
 					)
@@ -153,7 +158,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 					}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="inline-flex items-center gap-2 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:border-[#FF0000] hover:bg-[#FEF2F2] hover:text-[#DC2626] dark:border-white/25 dark:bg-[#131B2E] dark:text-white dark:hover:border-red-400"
+					class="inline-flex items-center gap-2 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:border-[#FF0000] hover:bg-[#FEF2F2] hover:text-[#DC2626] dark:border-white/25 dark:bg-[#281E36] dark:text-white dark:hover:border-red-400"
 				>
 					<span>▶ Watch Course Playlist on YouTube ↗</span>
 				</a>
@@ -232,7 +237,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 													{lessonHref ? (
 														<a
 															href={lessonHref}
-															class="group flex h-full min-w-0 max-w-full flex-col justify-between gap-3 overflow-hidden rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#F3E8FF]/60 dark:border-white/20 dark:bg-[#0B1326] dark:hover:border-[#C084FC] dark:hover:bg-[#131B2E]"
+															class="group flex h-full min-w-0 max-w-full flex-col justify-between gap-3 overflow-hidden rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#F3E8FF]/60 dark:border-white/20 dark:bg-[#1D1528] dark:hover:border-[#C084FC] dark:hover:bg-[#281E36]"
 														>
 															<div class="flex min-w-0 items-start gap-3">
 																<span class="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md border border-[#7C3AED]/40 bg-[#EDE9FE] px-2 py-0.5 font-mono text-xs font-extrabold text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-[#C084FC]">
@@ -269,7 +274,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 															</div>
 														</a>
 													) : (
-														<div class="flex min-w-0 items-start gap-3 rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm dark:border-white/20 dark:bg-[#0B1326]">
+														<div class="flex min-w-0 items-start gap-3 rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm dark:border-white/20 dark:bg-[#1D1528]">
 															<span class="shrink-0 font-mono text-xs font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
 																{sIdx + 1}.{lIdx + 1}
 															</span>
@@ -303,12 +308,6 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 				</section>
 			)
 		}
-
-		<ExcalidrawBlueprintCard
-			title={course.title}
-			kind="course"
-			tags={sections.map((s) => s?.title)}
-		/>
 	</article>
 
 	{

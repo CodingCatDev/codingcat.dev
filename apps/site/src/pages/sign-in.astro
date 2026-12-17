@@ -20,6 +20,8 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 <BaseLayout
 	title="Sign In | CodingCat.dev"
 	description="Sign in to CodingCat.dev Studio Portals, Mascot Lab, and Model Context Protocol (MCP) sessions via Better-Auth."
+	canonical="/sign-in"
+	robots="noindex, follow"
 >
 	<div class="min-h-[70vh] flex items-center justify-center px-4 py-12">
 		<div class="duo-card hand-border max-w-md w-full p-8 text-center">
@@ -78,7 +80,7 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 					<button
 						type="button"
 						id="btn-signin-google"
-						class="w-full flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-3 text-sm font-extrabold text-[#2A1155] hover:bg-purple-50 dark:border-purple-400/40 dark:bg-[#0B1326] dark:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
+						class="w-full flex items-center justify-center gap-2.5 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-3 text-sm font-extrabold text-[#2A1155] hover:bg-purple-50 dark:border-purple-400/40 dark:bg-[#1D1528] dark:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
 					>
 						<svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
 							<path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
@@ -111,7 +113,7 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 								type="email"
 								required
 								placeholder="you@company.com"
-								class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2.5 text-sm font-bold text-[#2A1155] dark:border-purple-400/40 dark:bg-[#0B1326] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]"
+								class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2.5 text-sm font-bold text-[#2A1155] dark:border-purple-400/40 dark:bg-[#1D1528] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]"
 							/>
 						</div>
 
@@ -150,7 +152,7 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 							maxlength="6"
 							autocomplete="one-time-code"
 							placeholder="123456"
-							class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2.5 text-center font-mono text-lg font-extrabold tracking-[0.35em] text-[#2A1155] dark:border-purple-400/40 dark:bg-[#0B1326] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]"
+							class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2.5 text-center font-mono text-lg font-extrabold tracking-[0.35em] text-[#2A1155] dark:border-purple-400/40 dark:bg-[#1D1528] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7C3AED]"
 						/>
 						<button
 							type="submit"

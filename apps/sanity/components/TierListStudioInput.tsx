@@ -44,11 +44,11 @@ const TIER_CONFIG: Record<
 		text: string;
 	}
 > = {
-	S: { rank: "S", label: "Purrfect", bg: "#FF7F7F", text: "#2A1155" },
-	A: { rank: "A", label: "Strong Pick", bg: "#FFBF7F", text: "#2A1155" },
-	B: { rank: "B", label: "Solid w/ Caveats", bg: "#FFDF7F", text: "#2A1155" },
-	C: { rank: "C", label: "Situational", bg: "#BFFF7F", text: "#2A1155" },
-	D: { rank: "D", label: "Pass / Caution", bg: "#7FFFFF", text: "#2A1155" },
+	S: { rank: "S", label: "Top Pick", bg: "#7C3AED", text: "#FFFFFF" },
+	A: { rank: "A", label: "Strong Pick", bg: "#86EFAC", text: "#166534" },
+	B: { rank: "B", label: "Solid w/ Caveats", bg: "#DDD6FE", text: "#2A1155" },
+	C: { rank: "C", label: "Situational", bg: "#EDE9FE", text: "#2A1155" },
+	D: { rank: "D", label: "Pass / Caution", bg: "#FCA5A5", text: "#991B1B" },
 };
 
 function makeKey(prefix = "ti"): string {
@@ -349,7 +349,7 @@ export function TierListStudioInput(props: any) {
 			style={{
 				border: "2px solid #2A1155",
 				borderRadius: "20px",
-				background: "#0B1326",
+				background: "#1D1528",
 				color: "#F8FAFC",
 				overflow: "hidden",
 				boxShadow: "3px 4px 0 #2A1155",
@@ -359,7 +359,7 @@ export function TierListStudioInput(props: any) {
 			{/* Top Bar: Header + AJ Sticky Note Preview + Action Buttons */}
 			<div
 				style={{
-					background: "#131B2E",
+					background: "#281E36",
 					borderBottom: "2px solid rgba(255,255,255,0.16)",
 					padding: "16px",
 				}}
@@ -415,7 +415,7 @@ export function TierListStudioInput(props: any) {
 							type="button"
 							onClick={handleOpenMarkdownModal}
 							style={{
-								background: "#1E293B",
+								background: "#332645",
 								color: "#E2E8F0",
 								border: "1px solid rgba(255,255,255,0.25)",
 								borderRadius: "10px",
@@ -459,7 +459,7 @@ export function TierListStudioInput(props: any) {
 							style={{
 								width: "100%",
 								boxSizing: "border-box",
-								background: "#0B1326",
+								background: "#1D1528",
 								color: "#FFFFFF",
 								border: "1px solid rgba(255,255,255,0.22)",
 								borderRadius: "8px",
@@ -476,22 +476,22 @@ export function TierListStudioInput(props: any) {
 								display: "block",
 								fontSize: "11px",
 								fontWeight: 800,
-								color: "#FEF08A",
+								color: "#EDE9FE",
 								textTransform: "uppercase",
 								marginBottom: "4px",
 							}}
 						>
-							🐾 AJ's Peeking Sticky-Note Comment
+							AJ's Speech Bubble Comment
 						</label>
 						<input
 							type="text"
 							value={current.ajComment ?? ""}
-							placeholder="I ranked all of them! Watch out for shared VMs... 👀🐾"
+							placeholder="I ranked all of them. Watch out for shared VMs."
 							onChange={(e) => updateRoot({ ajComment: e.currentTarget.value })}
 							style={{
 								width: "100%",
 								boxSizing: "border-box",
-								background: "#FEF08A",
+								background: "#EDE9FE",
 								color: "#2A1155",
 								border: "2px solid #2A1155",
 								borderRadius: "8px",
@@ -524,7 +524,7 @@ export function TierListStudioInput(props: any) {
 						style={{
 							width: "100%",
 							boxSizing: "border-box",
-							background: "#0B1326",
+							background: "#1D1528",
 							color: "#E2E8F0",
 							border: "1px solid rgba(255,255,255,0.18)",
 							borderRadius: "8px",
@@ -551,7 +551,7 @@ export function TierListStudioInput(props: any) {
 						type="button"
 						onClick={() => setFilterTier("ALL")}
 						style={{
-							background: filterTier === "ALL" ? "#7C3AED" : "#1E293B",
+							background: filterTier === "ALL" ? "#7C3AED" : "#332645",
 							color: "#FFFFFF",
 							border: "1px solid rgba(255,255,255,0.2)",
 							borderRadius: "6px",
@@ -570,7 +570,7 @@ export function TierListStudioInput(props: any) {
 							onClick={() => setFilterTier(r)}
 							style={{
 								background:
-									filterTier === r ? TIER_CONFIG[r].bg : "#1E293B",
+									filterTier === r ? TIER_CONFIG[r].bg : "#332645",
 								color:
 									filterTier === r ? TIER_CONFIG[r].text : "#E2E8F0",
 								border: "1px solid rgba(255,255,255,0.2)",
@@ -591,7 +591,7 @@ export function TierListStudioInput(props: any) {
 			{showMarkdownModal && (
 				<div
 					style={{
-						background: "#1E293B",
+						background: "#332645",
 						borderBottom: "2px solid rgba(255,255,255,0.2)",
 						padding: "16px",
 					}}
@@ -629,7 +629,7 @@ export function TierListStudioInput(props: any) {
 						style={{
 							width: "100%",
 							boxSizing: "border-box",
-							background: "#0B1326",
+							background: "#1D1528",
 							color: "#F8FAFC",
 							border: "1px solid rgba(255,255,255,0.25)",
 							borderRadius: "8px",
@@ -787,7 +787,7 @@ export function TierListStudioInput(props: any) {
 											<div
 												key={item._key}
 												style={{
-													background: isEditing ? "#1E293B" : "#131B2E",
+													background: isEditing ? "#332645" : "#281E36",
 													border: isEditing
 														? "2px solid #C084FC"
 														: "1px solid rgba(255,255,255,0.18)",
@@ -819,7 +819,7 @@ export function TierListStudioInput(props: any) {
 															style={{
 																display: "inline-flex",
 																gap: "2px",
-																background: "#0B1326",
+																background: "#1D1528",
 																padding: "2px",
 																borderRadius: "6px",
 																border: "1px solid rgba(255,255,255,0.15)",
@@ -902,7 +902,7 @@ export function TierListStudioInput(props: any) {
 															}
 															title="Move up in tier"
 															style={{
-																background: "#0B1326",
+																background: "#1D1528",
 																color: "#CBD5E1",
 																border: "1px solid rgba(255,255,255,0.15)",
 																borderRadius: "6px",
@@ -920,7 +920,7 @@ export function TierListStudioInput(props: any) {
 															}
 															title="Move down in tier"
 															style={{
-																background: "#0B1326",
+																background: "#1D1528",
 																color: "#CBD5E1",
 																border: "1px solid rgba(255,255,255,0.15)",
 																borderRadius: "6px",
@@ -937,7 +937,7 @@ export function TierListStudioInput(props: any) {
 																setEditingKey(isEditing ? null : item._key)
 															}
 															style={{
-																background: isEditing ? "#7C3AED" : "#0B1326",
+																background: isEditing ? "#7C3AED" : "#1D1528",
 																color: "#FFFFFF",
 																border: "1px solid rgba(255,255,255,0.22)",
 																borderRadius: "6px",
@@ -1027,7 +1027,7 @@ export function TierListStudioInput(props: any) {
 																	style={{
 																		width: "100%",
 																		boxSizing: "border-box",
-																		background: "#0B1326",
+																		background: "#1D1528",
 																		color: "#FFFFFF",
 																		border: "1px solid rgba(255,255,255,0.25)",
 																		borderRadius: "6px",
@@ -1063,7 +1063,7 @@ export function TierListStudioInput(props: any) {
 																	style={{
 																		width: "100%",
 																		boxSizing: "border-box",
-																		background: "#0B1326",
+																		background: "#1D1528",
 																		color: "#FFFFFF",
 																		border: "1px solid rgba(255,255,255,0.25)",
 																		borderRadius: "6px",
@@ -1098,7 +1098,7 @@ export function TierListStudioInput(props: any) {
 																	style={{
 																		width: "100%",
 																		boxSizing: "border-box",
-																		background: "#0B1326",
+																		background: "#1D1528",
 																		color: "#FFFFFF",
 																		border: "1px solid rgba(255,255,255,0.25)",
 																		borderRadius: "6px",
@@ -1133,7 +1133,7 @@ export function TierListStudioInput(props: any) {
 																style={{
 																	width: "100%",
 																	boxSizing: "border-box",
-																	background: "#0B1326",
+																	background: "#1D1528",
 																	color: "#FFFFFF",
 																	border: "1px solid rgba(255,255,255,0.25)",
 																	borderRadius: "6px",
@@ -1180,7 +1180,7 @@ export function TierListStudioInput(props: any) {
 																		});
 																	}}
 																	style={{
-																		background: "#0B1326",
+																		background: "#1D1528",
 																		color: "#C5E86C",
 																		border:
 																			"1px solid rgba(197, 232, 108, 0.4)",
@@ -1229,7 +1229,7 @@ export function TierListStudioInput(props: any) {
 																			}}
 																			style={{
 																				width: "160px",
-																				background: "#0B1326",
+																				background: "#1D1528",
 																				color: "#C084FC",
 																				border:
 																					"1px solid rgba(255,255,255,0.2)",
@@ -1257,7 +1257,7 @@ export function TierListStudioInput(props: any) {
 																			}}
 																			style={{
 																				flex: 1,
-																				background: "#0B1326",
+																				background: "#1D1528",
 																				color: "#F8FAFC",
 																				border:
 																					"1px solid rgba(255,255,255,0.2)",

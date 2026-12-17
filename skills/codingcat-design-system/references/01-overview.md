@@ -1,24 +1,26 @@
 # 01. Overview: Brand Ethos & Core Identity
 
-## Brand Identity
+## Brand Identity & 2027 Niche Positioning
 - **Brand Name**: CodingCat.dev
-- **Tagline**: "Purrfect Web Tutorials"
+- **2027 Core Wedge**: **AI-First Web Engineering on Google and Cloudflare**: Gemini, Chrome Built-in AI (Gemini Nano), WebMCP, Firebase AI Logic, Google Stitch, and Antigravity paired with Cloudflare Workers, Agents, D1, and Astro/TypeScript, backed by **Sanity** as the real-world Content Operating System.
 - **Founder & Host**: Alex Patterson (`@alex.patterson`), Senior Solutions Architect, Google Developer Expert (GDE), and AWS Community Builder.
-- **Mascot**: **AJ the Cat**, an anthropomorphic black coding cat with large expressive Electric Lime Green (`#C5E86C`) eyes, a Soft Lavender (`#B4A7D6`) collar with a pastel rainbow hexagonal `"AJ"` tag, and over-ear Royal Purple/Lavender headphones (`"CodingCat.dev Podcast"` across the headband) that properly cover his ears.
+- **Multi-Author Platform**: Built so external Developer Advocates can draft, lint, and preview technical posts via scoped OAuth 2.1 MCP (`codingcat.dev/mcp`) while Alex retains final editorial publish authority.
+- **Mascot**: **AJ the Cat**, an anthropomorphic black coding cat with large Electric Lime Green (`#C5E86C`) eyes, Soft Lavender (`#B4A7D6`) collar with pastel rainbow hexagonal `"AJ"` tag, and over-ear Royal Purple/Lavender headphones (`"CodingCat.dev Podcast"` across the headband) covering his ears.
 
-## Aesthetic Philosophy
-CodingCat.dev is **dark-mode-first**, built for high-contrast developer ergonomics while remaining playful, welcoming, and deeply technical:
-1. **Crisp Modern Dark UI**: Built on Canvas Obsidian (`#0F172A`) and Surface Slate (`#1E293B`) with tactile Royal Purple (`#4B2E83`), Soft Lavender (`#B4A7D6`), and Electric Lime Green (`#C5E86C`) accents.
-2. **Chunky Display + Clean Technical Hierarchy**: Pairs friendly extra-bold `Nunito` (`800`/`900`) `H1` display titles with crisp `Inter` (`H2`-`H6` and prose), `JetBrains Mono` (code and metadata badges), and hand-drawn `Virgil` / `Excalifont` diagram annotations.
-3. **Hand-Drawn Dark-Mode Excalidraw Architecture**: Technical concepts are explained visually using pure black (`#000000`) or deep slate (`#0F172A`) Excalidraw canvases with white (`#FFFFFF`) and lavender (`#B4A7D6`) sketchy strokes, Mint (`#86EFAC`) or Lime (`#C5E86C`) checkmarks for recommended patterns, and Coral (`#FCA5A5`) `X` marks for anti-patterns.
+## Aesthetic Philosophy (Warm Chalkboard & Warm Plum-Charcoal)
+CodingCat.dev is **dual-theme first**, balancing editorial engineering authority with tactile warmth and playful craft:
+1. **Light Mode (`:root`, Warm Chalkboard Paper)**: Warm off-white `#FAF9FC` with `#D8B4FE` dot grid, crisp `#FFFFFF` cards, deep Royal Purple ink (`#2A1155`), hard-offset sketch shadows, and Layered Kit non-yellow accents (`#7C3AED` Royal Purple, `#F87171` Coral, `#86EFAC` Mint Washi-Tape, `#EDE9FE` Soft Lavender).
+2. **Dark Mode (`.dark`, Warm Plum-Charcoal)**: Warm deep plum `#1D1528` canvas (`#281E36` surface, `#332645` elevated card, `#140E1C` void) with subtle plum-violet glows, `rgba(216, 180, 254, 0.12)` dot grid, `#F5F3FF` warm chalk text, and `#7C3AED` / `#C084FC` highlights. Strictly ZERO cold blue-slate `#0B1326`.
+3. **Scene-Integrated Studio Photography (No Cutout Stickers)**: YouTube covers, social cards, and hero portraits use fresh `-40 lbs` closed-mouth portraits anchored in crisp generated alternating purple/charcoal ribbed acoustic foam (`assets/alex-studio/acoustic-foam-wall-ref.jpg`), strictly ONE face per composition.
+4. **Intentional Architecture Diagrams & 2D Motion**: Diagrams inside articles and Remotion / DaVinci Resolve B-roll match the site's Warm Chalkboard and Warm Plum-Charcoal tokens and are paired with real voice only on YouTube (zero cheap throwaway TTS factory videos).
 
 ## When to Use AJ the Mascot vs. Alex Patterson
 
 | Context | Primary Subject | Visual & Editorial Guidance |
 | :--- | :--- | :--- |
-| **Brand Graphics & Empty States** | **AJ Mascot** | Use 2D vector AJ (`assets/AJHeadphones.png` or `assets/AJ-2D-Bipedal.jpg`) for site emblems, 404 states, badges, and stickers. |
-| **Callout & Pro-Tip Boxes** | **AJ Mascot** | Pair AJ's head emblem with a left-border accent (`#C5E86C` or `#B4A7D6`) for quick architectural callouts. |
-| **3D Bumper Animations & Toys** | **AJ Mascot (3D)** | Use the 3D vinyl-toy turnaround renders (`assets/AJ-3D-Headphones-Front.jpg`, `Left`, `Right`) for video bumpers and hero showcases. |
-| **YouTube Thumbnails (16:9)** | **AJ Mascot or Alex Patterson** | Place a high-contrast cutout of AJ reacting to a diagram/logo, or a die-cut cutout of Alex Patterson (and podcast guests) in the left or right third. |
-| **Tutorial Narration & Opinions** | **Alex Patterson** | First-person architectural takes, "What the F*ck is..." explainers, DevRel event cards, and presenter camera cutaways always feature Alex Patterson directly. |
-| **Excalidraw Diagram Canvas** | **Separate from Presenter** | Keep `@alex.patterson` camera cutaways separate from the Excalidraw diagram canvas so architecture labels remain unobstructed. |
+| **Brand Emblems, Badges & Empty States** | **AJ Mascot** | Use `assets/AJHeadphones.png`, `<AjHeadphones />` inside a **pure-white circular medallion**, or `<AjAnimatedMascot />`. Never pair `🐾` with `codingcat.dev`. |
+| **Callout & Pro-Tip Boxes** | **AJ Mascot** | Pair AJ's head emblem (`<AjAnimatedMascot variant="head" />`) with `.cc-lavender-callout` or `.cc-rubber-stamp-mint` (zero yellow sticky notes). |
+| **Bumper Animations & Interactive 3D** | **AJ Mascot (3D)** | Use `assets/aj-3d-mascot.glb` or 3D vinyl-toy turnaround renders for bumpers and dedicated showcases. |
+| **YouTube Thumbnails & Social Covers (`1920x1080`)** | **Single Scene-Integrated Alex Patterson** | Generate fresh closed-mouth `-40 lbs` portraits against crisp alternating purple/charcoal foam (`acoustic-foam-wall-ref.jpg`) using `alex-2027-likeness-sheet.jpg` and `ref-01..08` (max 1 face). |
+| **Tutorial Narration & Flagship Videos** | **Alex Patterson (Real Camera & Real Voice)** | Public `@CodingCatDev` videos use real-camera Alex with Remotion 2D motion (`brand-2027`) + Resolve `V4` B-roll, never synthetic TTS voices. |
+| **In-Article Visual Diagrams** | **Architecture Diagram Only** | Keep technical diagrams clean, readable, non-yellow, and free of human portraits. |

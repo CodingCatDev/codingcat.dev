@@ -1,0 +1,453 @@
+---
+/**
+ * Interactive AWS Kiro & Kiro Crew Browser Playground (`KiroCrewPlayground.astro`).
+ *
+ * Edge-native, zero-extra-infra interactive simulator embedded in CodingCat.dev
+ * Podcast Episodes and Blog Posts. Lets visitors step through Kiro's 3-phase
+ * Spec-Driven workflow, query Local Semantic Memory, approve self-generating
+ * SKILL.md packs, and test Remote Crew via AWS SSM without shell/RCE risk.
+ */
+
+interface Props {
+	title?: string;
+}
+
+const {
+	title = "Interactive Lab: Try AWS Kiro Specs & Kiro Crew Semantic Memory",
+} = Astro.props;
+
+const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<section
+	id={uid}
+	class="kiro-playground not-prose my-10 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#1D1528] text-[#F8FAFC] shadow-sketch dark:border-[#7C3AED]/70"
+	aria-label={title}
+>
+	{/* Top Studio Bar */}
+	<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#7C3AED]/35 bg-[#281E36] px-5 py-3.5">
+		<div class="flex items-center gap-3">
+			<span class="inline-flex items-center gap-1.5 rounded-full border border-[#C5E86C]/60 bg-[#C5E86C]/15 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#C5E86C]">
+				<span class="inline-block size-2 rounded-full bg-[#C5E86C] animate-pulse"></span>
+				Interactive Sandbox
+			</span>
+			<h3 class="m-0 font-display text-base font-black tracking-tight text-white sm:text-lg">
+				{title}
+			</h3>
+		</div>
+		<span class="font-mono text-[11px] text-[#B4A7D6]">
+			codingcat.dev · Edge Simulator
+		</span>
+	</div>
+
+	{/* Mode Tabs */}
+	<div class="flex flex-wrap gap-2 border-b border-white/10 bg-[#0F172A] px-5 py-3" role="tablist">
+		<button
+			type="button"
+			role="tab"
+			aria-selected="true"
+			data-tab="specs"
+			class="kiro-tab cursor-pointer rounded-xl border border-[#C5E86C] bg-[#C5E86C] px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#1D1528] transition-all"
+		>
+			1. Spec-Driven Engine (.kiro/specs)
+		</button>
+		<button
+			type="button"
+			role="tab"
+			aria-selected="false"
+			data-tab="memory"
+			class="kiro-tab cursor-pointer rounded-xl border border-white/15 bg-[#1E293B] px-3.5 py-1.5 font-mono text-xs font-bold text-[#E2E8F0] transition-all hover:border-[#C084FC]"
+		>
+			2. Kiro Crew Semantic Memory & Skills
+		</button>
+		<button
+			type="button"
+			role="tab"
+			aria-selected="false"
+			data-tab="remote"
+			class="kiro-tab cursor-pointer rounded-xl border border-white/15 bg-[#1E293B] px-3.5 py-1.5 font-mono text-xs font-bold text-[#E2E8F0] transition-all hover:border-[#C084FC]"
+		>
+			3. Steering, Hooks & Remote SSM
+		</button>
+	</div>
+
+	{/* PANEL 1: SPEC-DRIVEN ENGINE */}
+	<div data-panel="specs" class="kiro-panel p-5 sm:p-6">
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="font-mono text-xs uppercase tracking-wider text-[#B4A7D6]">Spec Phase:</span>
+				<button type="button" data-phase="req" class="spec-phase-btn cursor-pointer rounded-lg border border-[#C5E86C] bg-[#C5E86C]/20 px-3 py-1 font-mono text-xs font-bold text-[#C5E86C]">
+					1. requirements.md
+				</button>
+				<button type="button" data-phase="design" class="spec-phase-btn cursor-pointer rounded-lg border border-white/15 bg-[#1E293B] px-3 py-1 font-mono text-xs font-bold text-slate-300 hover:border-[#C084FC]">
+					2. design.md + Properties
+				</button>
+				<button type="button" data-phase="tasks" class="spec-phase-btn cursor-pointer rounded-lg border border-white/15 bg-[#1E293B] px-3 py-1 font-mono text-xs font-bold text-slate-300 hover:border-[#C084FC]">
+					3. tasks.md (Run Tasks)
+				</button>
+			</div>
+			<button
+				type="button"
+				class="run-spec-check cursor-pointer rounded-xl border-2 border-[#7C3AED] bg-[#7C3AED] px-3.5 py-1.5 font-mono text-xs font-bold text-white shadow-sm transition-transform hover:scale-[1.02] active:scale-95"
+			>
+				Run Neurosymbolic + Property Check
+			</button>
+		</div>
+
+		<div class="grid gap-4 lg:grid-cols-5">
+			<div class="lg:col-span-3 rounded-2xl border border-white/10 bg-[#140E1C] p-4">
+				<div class="mb-2 flex items-center justify-between border-b border-white/10 pb-2 font-mono text-[11px] text-[#B4A7D6]">
+					<span class="spec-filepath">.kiro/specs/progressive-presentation-overlay/requirements.md</span>
+					<span class="rounded bg-[#7C3AED]/30 px-2 py-0.5 text-[#E9D5FF]">Darko's Live Demo</span>
+				</div>
+				<pre class="spec-code m-0 max-h-72 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#E2E8F0]"></pre>
+			</div>
+
+			<div class="lg:col-span-2 flex flex-col justify-between gap-3 rounded-2xl border border-[#7C3AED]/35 bg-[#281E36] p-4">
+				<div>
+					<div class="mb-2 font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
+						Verification & Traceability
+					</div>
+					<p class="spec-summary m-0 text-xs leading-relaxed text-slate-300">
+						Kiro separates pure behavioral requirements from implementation details so the agent cannot hallucinate framework lock-in before you approve the design.
+					</p>
+					<ul class="spec-checks mt-3 space-y-2 p-0 list-none font-mono text-[11px]">
+						<li class="flex items-start gap-2 text-[#86EFAC]">
+							<span>[PASS]</span>
+							<span>REQ-1.1: Borderless click-through overlay stays non-focusing</span>
+						</li>
+						<li class="flex items-start gap-2 text-[#86EFAC]">
+							<span>[PASS]</span>
+							<span>REQ-2.1: Global shortcut advances stage exactly once</span>
+						</li>
+						<li class="flex items-start gap-2 text-[#FCA5A5]">
+							<span>[PENDING]</span>
+							<span>PROP-3: Visibility round-trip preserves active stage index</span>
+						</li>
+					</ul>
+				</div>
+				<div class="spec-status rounded-xl border border-white/10 bg-[#1D1528] px-3 py-2 font-mono text-[11px] text-[#B4A7D6]">
+					Status: Click "Run Neurosymbolic + Property Check" to verify invariants.
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{/* PANEL 2: KIRO CREW SEMANTIC MEMORY & SKILLS */}
+	<div data-panel="memory" class="kiro-panel hidden p-5 sm:p-6">
+		<div class="grid gap-5 lg:grid-cols-2">
+			{/* Local Semantic Memory Search */}
+			<div class="rounded-2xl border border-white/10 bg-[#140E1C] p-4">
+				<div class="mb-2 flex items-center justify-between">
+					<span class="font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
+						Local Semantic Memory (In-Process Embeddings)
+					</span>
+					<span class="memory-count rounded-full bg-[#7C3AED]/30 px-2.5 py-0.5 font-mono text-[11px] text-[#E9D5FF]">
+						4 indexed memories
+					</span>
+				</div>
+				<div class="mb-3 flex gap-2">
+					<input
+						type="text"
+						class="memory-query w-full rounded-xl border border-white/15 bg-[#281E36] px-3 py-2 font-mono text-xs text-white placeholder-slate-400 focus:border-[#C5E86C] focus:outline-none"
+						placeholder="Search memory (e.g. headless node, obsidian, wifi, pacman)..."
+						value="headless node"
+					/>
+					<button
+						type="button"
+						class="memory-search-btn cursor-pointer rounded-xl bg-[#7C3AED] px-3.5 py-2 font-mono text-xs font-bold text-white hover:bg-[#6D28D9]"
+					>
+						Query
+					</button>
+				</div>
+				<div class="memory-results space-y-2.5"></div>
+			</div>
+
+			{/* Auto-Suggested SKILL.md Gate */}
+			<div class="rounded-2xl border border-[#C5E86C]/35 bg-[#281E36] p-4">
+				<div class="mb-2 flex items-center justify-between">
+					<span class="font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
+						Auto-Suggested Skill Awaiting Review
+					</span>
+					<span class="skill-badge rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-300">
+						Approval Required
+					</span>
+				</div>
+				<div class="mb-3 rounded-xl border border-white/10 bg-[#140E1C] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
+					<div class="text-[#C084FC]">---</div>
+					<div>name: auto/diagnose-headless-native-node-module-failure</div>
+					<div>trigger: systemd service exits silently after Node ABI upgrade</div>
+					<div class="text-[#C084FC]">---</div>
+					<div class="mt-1.5 text-slate-300">
+						1. Compare `node -v` against cached native `.node` binary ABI.<br />
+						2. Verify `/etc/pacman.d/hooks/obsidian-headless-rebuild.hook`.<br />
+						3. Run dry-run rebuild before restarting headless systemd unit.
+					</div>
+				</div>
+				<div class="flex flex-wrap items-center gap-2.5">
+					<button
+						type="button"
+						class="approve-skill-btn cursor-pointer rounded-xl bg-[#C5E86C] px-4 py-2 font-mono text-xs font-extrabold text-[#1D1528] transition-transform hover:scale-[1.02] active:scale-95"
+					>
+						Approve & Save to Team Skills
+					</button>
+					<button
+						type="button"
+						class="reject-skill-btn cursor-pointer rounded-xl border border-white/20 bg-[#1E293B] px-3.5 py-2 font-mono text-xs font-bold text-slate-300 hover:border-rose-400 hover:text-rose-300"
+					>
+						Dismiss
+					</button>
+				</div>
+				<p class="skill-feedback mt-3 mb-0 font-mono text-[11px] text-[#B4A7D6]">
+					Kiro Crew drafts reusable skills from real debugging sessions and waits for your sign-off before activating them.
+				</p>
+			</div>
+		</div>
+	</div>
+
+	{/* PANEL 3: STEERING, HOOKS & REMOTE SSM */}
+	<div data-panel="remote" class="kiro-panel hidden p-5 sm:p-6">
+		<div class="grid gap-5 lg:grid-cols-2">
+			<div class="space-y-3 rounded-2xl border border-white/10 bg-[#140E1C] p-4">
+				<div class="font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
+					Steering & Agent Hooks Controls
+				</div>
+				<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#281E36] p-3">
+					<input type="checkbox" checked class="hook-toggle mt-0.5 accent-[#C5E86C]" data-hook="steering" />
+					<span class="text-xs">
+						<strong class="block font-mono text-white">.kiro/steering/tech.md (always)</strong>
+						<span class="text-slate-300">Enforce Astro 7, TypeScript strict mode, and zero em-dashes automatically.</span>
+					</span>
+				</label>
+				<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#281E36] p-3">
+					<input type="checkbox" checked class="hook-toggle mt-0.5 accent-[#C5E86C]" data-hook="postsave" />
+					<span class="text-xs">
+						<strong class="block font-mono text-white">.kiro/hooks/post-save-test.json (PostFileSave)</strong>
+						<span class="text-slate-300">Deterministically runs `pnpm test` after every agent file write.</span>
+					</span>
+				</label>
+				<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#281E36] p-3">
+					<input type="checkbox" checked class="hook-toggle mt-0.5 accent-[#C5E86C]" data-hook="ssm" />
+					<span class="text-xs">
+						<strong class="block font-mono text-white">Remote Crew Tunnel (AWS SSM, 0 Open Ports)</strong>
+						<span class="text-slate-300">Routes Telegram/Slack messages to local `kirocrew gateway :5476` without exposing inbound ports.</span>
+					</span>
+				</label>
+			</div>
+
+			<div class="flex flex-col justify-between rounded-2xl border border-[#7C3AED]/40 bg-[#281E36] p-4">
+				<div>
+					<div class="mb-2 flex items-center justify-between">
+						<span class="font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
+							Simulated Crewmate Dispatch ("Racky")
+						</span>
+						<span class="font-mono text-[11px] text-[#86EFAC]">SSM Connected</span>
+					</div>
+					<div class="ssm-log max-h-48 overflow-auto rounded-xl border border-white/10 bg-[#140E1C] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
+						<div><span class="text-[#C084FC]">[Telegram -&gt; SSM]</span> @racky check pacman hook on obsidianhost</div>
+						<div><span class="text-[#86EFAC]">[kirocrew :5476]</span> Matched skill: obsidian-headless-rebuild</div>
+						<div><span class="text-[#C084FC]">[Hook: PreToolUse]</span> Read-only dry run verified (--print-only)</div>
+						<div><span class="text-[#86EFAC]">[Racky]</span> Hook missing in /etc/pacman.d/hooks/. Ready to stage fix.</div>
+					</div>
+				</div>
+				<button
+					type="button"
+					class="dispatch-ssm-btn mt-3 cursor-pointer rounded-xl bg-[#7C3AED] px-4 py-2 font-mono text-xs font-bold text-white hover:bg-[#6D28D9]"
+				>
+					Simulate Remote Crewmate Check
+				</button>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script define:vars={{ uid }}>
+	(() => {
+		const root = document.getElementById(uid);
+		if (!root) return;
+
+		// Tab switching
+		const tabs = root.querySelectorAll(".kiro-tab");
+		const panels = root.querySelectorAll(".kiro-panel");
+		tabs.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const target = btn.getAttribute("data-tab");
+				tabs.forEach((t) => {
+					const active = t === btn;
+					t.setAttribute("aria-selected", String(active));
+					t.className = active
+						? "kiro-tab cursor-pointer rounded-xl border border-[#C5E86C] bg-[#C5E86C] px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#1D1528] transition-all"
+						: "kiro-tab cursor-pointer rounded-xl border border-white/15 bg-[#1E293B] px-3.5 py-1.5 font-mono text-xs font-bold text-[#E2E8F0] transition-all hover:border-[#C084FC]";
+				});
+				panels.forEach((p) => {
+					p.classList.toggle("hidden", p.getAttribute("data-panel") !== target);
+				});
+			});
+		});
+
+		// Panel 1: Spec phases
+		const SPEC_DOCS = {
+			req: {
+				path: ".kiro/specs/progressive-presentation-overlay/requirements.md",
+				summary:
+					"Pure behavioral requirements from Darko's handwritten notebook sketch: zero language or OS lock-in until acceptance criteria are clear.",
+				code: `# Requirements Document\n\n## Requirement 1: Show and Hide Overlay\nUser Story: As a presenter, I want a click-through diagram overlay above my live AWS Console demo without stealing keyboard focus.\n\nAcceptance Criteria:\n- [1.1] Overlay renders borderless above active display.\n- [1.2] Unmapped pointer and keyboard events pass through to demo app.\n\n## Requirement 2: Deterministic Stage Progression\n- [2.1] Global hotkey advances diagram stage exactly once.\n- [2.2] Stage index stays strictly clamped within [0, N-1].`,
+			},
+			design: {
+				path: ".kiro/specs/progressive-presentation-overlay/design.md",
+				summary:
+					"Translates requirements into concrete macOS AppKit adapters plus Property-Based Testing invariants that verify correctness across thousands of random sequences.",
+				code: `# Design Document: Progressive Presentation Overlay\n\n## Architecture\n- Pure state reducer (platform-agnostic) + thin AppKit/CoreAnimation adapter.\n- Declarative JSON stage packages validated before session activation.\n\n## Correctness Properties (Property-Based Testing)\n- Property 1: Any sequence of Next/Prev commands keeps index in [0, len-1].\n- Property 2: Visibility toggle round-trip (hide -> show) preserves exact stage.\n- Property 3: Sanitized logs never expose raw local file paths or secrets.`,
+			},
+			tasks: {
+				path: ".kiro/specs/progressive-presentation-overlay/tasks.md",
+				summary:
+					"Dependency-ordered implementation tasks mapped directly to Requirement IDs so Kiro executes and audits every step traceably.",
+				code: `# Implementation Plan\n\n- [x] 3.1 Build pure stage reducer & bounds clamping (Req: 2.1, 2.2)\n- [x] 3.2 Add SwiftCheck property tests for visibility round-trip (Prop: 2)\n- [x] 4.1 Implement click-through NSWindow adapter (Req: 1.1, 1.2)\n- [ ] 5.3 Sanitize error logs & validate stage JSON codecs (Req: 5.7, Prop: 3)\n- [ ] 5.4 Run full property test suite (1,000 generated command sequences)`,
+			},
+		};
+
+		const specCode = root.querySelector(".spec-code");
+		const specPath = root.querySelector(".spec-filepath");
+		const specSummary = root.querySelector(".spec-summary");
+		const specStatus = root.querySelector(".spec-status");
+		const specChecks = root.querySelector(".spec-checks");
+		const phaseBtns = root.querySelectorAll(".spec-phase-btn");
+
+		function setPhase(key) {
+			const doc = SPEC_DOCS[key];
+			if (!doc || !specCode || !specPath || !specSummary) return;
+			specPath.textContent = doc.path;
+			specCode.textContent = doc.code;
+			specSummary.textContent = doc.summary;
+			phaseBtns.forEach((b) => {
+				const active = b.getAttribute("data-phase") === key;
+				b.className = active
+					? "spec-phase-btn cursor-pointer rounded-lg border border-[#C5E86C] bg-[#C5E86C]/20 px-3 py-1 font-mono text-xs font-bold text-[#C5E86C]"
+					: "spec-phase-btn cursor-pointer rounded-lg border border-white/15 bg-[#1E293B] px-3 py-1 font-mono text-xs font-bold text-slate-300 hover:border-[#C084FC]";
+			});
+		}
+		phaseBtns.forEach((b) => b.addEventListener("click", () => setPhase(b.getAttribute("data-phase"))));
+		setPhase("req");
+
+		const runCheckBtn = root.querySelector(".run-spec-check");
+		runCheckBtn?.addEventListener("click", () => {
+			if (specChecks) {
+				specChecks.innerHTML = `
+					<li class="flex items-start gap-2 text-[#86EFAC]"><span>[PASS]</span><span>REQ-1.1 & 1.2: Zero focus steal verified across 250 inputs</span></li>
+					<li class="flex items-start gap-2 text-[#86EFAC]"><span>[PASS]</span><span>REQ-2.1 & 2.2: Neurosymbolic spec check found 0 conflicting criteria</span></li>
+					<li class="flex items-start gap-2 text-[#86EFAC]"><span>[PASS]</span><span>PROP-1..3: 1,000 property-based test sequences passed (0 counterexamples)</span></li>
+				`;
+			}
+			if (specStatus) {
+				specStatus.textContent = "Verified: All requirements & property invariants passed. Ready to execute tasks.md.";
+				specStatus.className = "spec-status rounded-xl border border-[#86EFAC]/40 bg-[#064E3B]/40 px-3 py-2 font-mono text-[11px] text-[#86EFAC]";
+			}
+		});
+
+		// Panel 2: Local Semantic Memory Search
+		const MEMORIES = [
+			{
+				key: "obsidian-headless-node-abi",
+				scoreBase: 0.94,
+				tags: "headless native node module failure systemd abi rebuild pacman hook obsidian",
+				text: "When obsidian-headless fails silently after a Node upgrade, verify native .node ABI and install /etc/pacman.d/hooks/obsidian-headless-rebuild.hook.",
+			},
+			{
+				key: "homelab-racky-wifi",
+				scoreBase: 0.89,
+				tags: "wifi unifi frigate racky homelab house move network setup",
+				text: "Crewmate Racky tracks home lab migration tasks, UniFi Wi-Fi drop rules, and Frigate camera configs.",
+			},
+			{
+				key: "kiro-crew-ssm-remote",
+				scoreBase: 0.91,
+				tags: "ssm remote crew telegram slack ports gateway security tunnel",
+				text: "Remote Crew connects over AWS SSM with zero open inbound ports; local gateway listens on 127.0.0.1:5476.",
+			},
+			{
+				key: "diagram-style-preference",
+				scoreBase: 0.87,
+				tags: "architecture diagram visual style clean sparse dark mode",
+				text: "Preference: prioritize clean, sparse architecture diagrams with explicit dataflow arrows over cluttered boxes.",
+			},
+		];
+
+		const memInput = root.querySelector(".memory-query");
+		const memResults = root.querySelector(".memory-results");
+		const memCount = root.querySelector(".memory-count");
+
+		function renderMemories() {
+			if (!memResults || !memInput) return;
+			const terms = memInput.value.toLowerCase().split(/\s+/).filter(Boolean);
+			const scored = MEMORIES.map((m) => {
+				const hay = `${m.key} ${m.tags} ${m.text}`.toLowerCase();
+				const hits = terms.reduce((acc, t) => acc + (hay.includes(t) ? 1 : 0), 0);
+				const sim = terms.length ? Math.min(0.99, 0.35 + (hits / terms.length) * 0.62) : m.scoreBase;
+				return { ...m, sim };
+			}).sort((a, b) => b.sim - a.sim);
+
+			memResults.innerHTML = scored
+				.slice(0, 3)
+				.map(
+					(m) => `
+					<div class="rounded-xl border border-white/10 bg-[#281E36] p-3">
+						<div class="mb-1 flex items-center justify-between font-mono text-[11px]">
+							<span class="font-bold text-[#C084FC]">${m.key}</span>
+							<span class="rounded bg-[#C5E86C]/15 px-2 py-0.5 font-bold text-[#C5E86C]">sim ${m.sim.toFixed(2)}</span>
+						</div>
+						<p class="m-0 text-xs text-slate-300">${m.text}</p>
+					</div>
+				`,
+				)
+				.join("");
+		}
+
+		root.querySelector(".memory-search-btn")?.addEventListener("click", renderMemories);
+		memInput?.addEventListener("input", renderMemories);
+		renderMemories();
+
+		// Approve / Dismiss skill
+		const approveBtn = root.querySelector(".approve-skill-btn");
+		const rejectBtn = root.querySelector(".reject-skill-btn");
+		const skillBadge = root.querySelector(".skill-badge");
+		const skillFeedback = root.querySelector(".skill-feedback");
+
+		approveBtn?.addEventListener("click", () => {
+			if (skillBadge) {
+				skillBadge.textContent = "Approved & Active";
+				skillBadge.className = "skill-badge rounded-full border border-[#86EFAC]/60 bg-[#86EFAC]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#86EFAC]";
+			}
+			if (skillFeedback) {
+				skillFeedback.textContent = "Skill saved to ~/.kiro/skills/ and indexed into Local Semantic Memory. With Shared Kiro Crew (re:Invent 2026), your whole team gets this fix automatically.";
+			}
+			if (memCount) memCount.textContent = "5 indexed memories";
+		});
+
+		rejectBtn?.addEventListener("click", () => {
+			if (skillBadge) {
+				skillBadge.textContent = "Dismissed";
+				skillBadge.className = "skill-badge rounded-full border border-slate-500 bg-slate-800 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-slate-300";
+			}
+			if (skillFeedback) {
+				skillFeedback.textContent = "Skill dismissed. Kiro Crew will not activate unapproved procedures.";
+			}
+		});
+
+		// Panel 3: Remote SSM simulation
+		const ssmLog = root.querySelector(".ssm-log");
+		root.querySelector(".dispatch-ssm-btn")?.addEventListener("click", () => {
+			if (!ssmLog) return;
+			const useSteering = root.querySelector('[data-hook="steering"]')?.checked;
+			const usePostSave = root.querySelector('[data-hook="postsave"]')?.checked;
+			const useSsm = root.querySelector('[data-hook="ssm"]')?.checked;
+			const lines = [
+				`<div><span class="text-[#C084FC]">[Dispatch]</span> ${useSsm ? "Routing via AWS SSM (0 open ports)" : "Warning: Direct local call only (SSM disabled)"}</div>`,
+				`<div><span class="text-[#86EFAC]">[Steering]</span> ${useSteering ? "Loaded .kiro/steering/tech.md (strict TypeScript + Astro 7)" : "Skipped steering rules"}</div>`,
+				`<div><span class="text-[#86EFAC]">[PostFileSave]</span> ${usePostSave ? "Hook triggered: pnpm test -> 18/18 passed" : "Post-save test hook disabled"}</div>`,
+			];
+			ssmLog.insertAdjacentHTML("beforeend", lines.join(""));
+			ssmLog.scrollTop = ssmLog.scrollHeight;
+		});
+	})();
+</script>

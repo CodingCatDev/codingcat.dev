@@ -47,7 +47,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 						type="button"
 						data-topics-cat="featured"
 						aria-selected="false"
-						class="topics-cat-tab rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:-translate-y-0.5 hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100 cursor-pointer"
+						class="topics-cat-tab rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:-translate-y-0.5 hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100 cursor-pointer"
 					>
 						★ Featured Stack ({FEATURED_TOPICS.length})
 					</button>
@@ -57,7 +57,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 								type="button"
 								data-topics-cat={cat.id}
 								aria-selected="false"
-								class="topics-cat-tab rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:-translate-y-0.5 hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100 cursor-pointer"
+								class="topics-cat-tab rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:-translate-y-0.5 hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100 cursor-pointer"
 							>
 								{cat.shortLabel}
 							</button>
@@ -72,7 +72,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 							placeholder="Search vendors, frameworks & tags..."
 							aria-label="Search topics and vendor hubs"
 							data-topics-search
-							class="w-full rounded-full border-2 border-[#2A1155] bg-white px-4 py-2 font-sans text-xs font-bold text-[#2A1155] placeholder-[#2A1155]/45 focus:border-[#7C3AED] focus:outline-none dark:border-white/25 dark:bg-[#0B1326] dark:text-white dark:placeholder-slate-400 dark:focus:border-[#C084FC]"
+							class="w-full rounded-full border-2 border-[#2A1155] bg-white px-4 py-2 font-sans text-xs font-bold text-[#2A1155] placeholder-[#2A1155]/45 focus:border-[#7C3AED] focus:outline-none dark:border-white/25 dark:bg-[#1D1528] dark:text-white dark:placeholder-slate-400 dark:focus:border-[#C084FC]"
 						/>
 					</div>
 				</div>
@@ -123,14 +123,14 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 									<span class="rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/80 dark:text-purple-200">
 										{topic.badge}
 									</span>
-									<span class="rounded-full border border-[#2A1155] bg-[#FEF08A] px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase text-[#713F12]">
+									<span class="cc-rubber-stamp-mint">
 										★ Core Hub
 									</span>
 								</div>
 
 								{/* Official Vendor / Brand Lockup Box (only for kind === "brand") */}
 								{topic.kind === "brand" && topic.logoLight && topic.logoDark && (
-									<div class="mb-4 flex h-16 items-center justify-center rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] px-5 py-3 dark:border-white/15 dark:bg-[#0B1326]">
+									<div class="mb-4 flex h-16 items-center justify-center rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] px-5 py-3 dark:border-white/15 dark:bg-[#1D1528]">
 										<img
 											src={topic.logoLight}
 											alt={`${topic.title} logo`}
@@ -213,11 +213,11 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 										data-topic-cat={topic.category}
 										data-topic-featured={topic.featured ? "true" : "false"}
 										data-topic-haystack={`${topic.title} ${topic.slug} ${(topic.aliases ?? []).join(" ")} ${topic.tagline} ${topic.description} ${topic.keywords.join(" ")}`.toLowerCase()}
-										class="group flex min-w-0 max-w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-[#2A1155]/25 bg-white px-3.5 py-2.5 transition-all hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#EDE9FE]/50 dark:border-white/20 dark:bg-[#0B1326] dark:hover:border-[#C084FC] dark:hover:bg-purple-950/40 shadow-sketch-sm"
+										class="group flex min-w-0 max-w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-[#2A1155]/25 bg-white px-3.5 py-2.5 transition-all hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#EDE9FE]/50 dark:border-white/20 dark:bg-[#1D1528] dark:hover:border-[#C084FC] dark:hover:bg-purple-950/40 shadow-sketch-sm"
 									>
 										<div class="flex min-w-0 flex-1 items-center gap-2.5">
 											{topic.kind === "brand" && topic.symbolLight ? (
-												<div class="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#2A1155]/15 bg-[#FAF9FC] p-1.5 dark:border-white/15 dark:bg-[#131B2E]">
+												<div class="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#2A1155]/15 bg-[#FAF9FC] p-1.5 dark:border-white/15 dark:bg-[#281E36]">
 													<img
 														src={topic.symbolLight}
 														alt=""
@@ -245,7 +245,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 													</span>
 													{topic.featured && (
 														<span
-															class="shrink-0 text-[10px] text-[#CA8A04] dark:text-[#FACC15]"
+															class="shrink-0 text-[10px] text-[#7C3AED] dark:text-[#86EFAC]"
 															title="Featured Core Hub"
 														>
 															★
@@ -378,7 +378,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 							tab.classList.remove(
 								"bg-white",
 								"text-[#2A1155]",
-								"dark:bg-[#131B2E]",
+								"dark:bg-[#281E36]",
 								"dark:text-slate-100",
 							);
 						} else {
@@ -390,7 +390,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 							tab.classList.add(
 								"bg-white",
 								"text-[#2A1155]",
-								"dark:bg-[#131B2E]",
+								"dark:bg-[#281E36]",
 								"dark:text-slate-100",
 							);
 						}

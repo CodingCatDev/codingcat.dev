@@ -42,7 +42,7 @@ const isExtraActiveTopic = Boolean(
 	class:list={[
 		"topic-filter-strip-root relative flex flex-wrap items-center gap-1.5",
 		variant === "bar" &&
-			"my-4 rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] px-4 py-2.5 shadow-sketch-sm dark:border-white/15 dark:bg-[#131B2E]/80",
+			"my-4 rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] px-4 py-2.5 shadow-sketch-sm dark:border-white/15 dark:bg-[#281E36]/80",
 	]}
 	aria-label="Filter by Topic or Vendor"
 	data-topic-filter-strip={basePath ? "in-page" : "hub"}
@@ -57,41 +57,58 @@ const isExtraActiveTopic = Boolean(
 	}
 
 	{/* "All" Reset Pill */}
-	<a
-		href={allHref}
-		data-topic-pill={basePath ? "" : undefined}
-		data-topic-title={basePath ? allLabel : undefined}
-		aria-current={!activeSlug ? "true" : undefined}
-		class:list={[
-			"topic-filter-pill inline-flex items-center gap-1.5 rounded-full border-2 border-[#2A1155] px-3 py-1 font-display text-xs font-black transition-all hover:-translate-y-0.5 shadow-sketch-sm",
-			!activeSlug
-				? "bg-[#7C3AED] text-white dark:border-white/50"
-				: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B132E] dark:text-slate-100 dark:hover:bg-purple-950/60",
-		]}
-	>
-		<span>{allLabel}</span>
-	</a>
+	{
+		basePath ? (
+			<button
+				type="button"
+				data-topic-pill=""
+				data-topic-title={allLabel}
+				aria-current={!activeSlug ? "true" : undefined}
+				class:list={[
+					"topic-filter-pill inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#2A1155] px-3 py-1 font-display text-xs font-black transition-all hover:-translate-y-0.5 shadow-sketch-sm",
+					!activeSlug
+						? "bg-[#7C3AED] text-white dark:border-white/50"
+						: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B132E] dark:text-slate-100 dark:hover:bg-purple-950/60",
+				]}
+			>
+				<span>{allLabel}</span>
+			</button>
+		) : (
+			<a
+				href={allHref}
+				aria-current={!activeSlug ? "true" : undefined}
+				class:list={[
+					"topic-filter-pill inline-flex items-center gap-1.5 rounded-full border-2 border-[#2A1155] px-3 py-1 font-display text-xs font-black transition-all hover:-translate-y-0.5 shadow-sketch-sm",
+					!activeSlug
+						? "bg-[#7C3AED] text-white dark:border-white/50"
+						: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B132E] dark:text-slate-100 dark:hover:bg-purple-950/60",
+				]}
+			>
+				<span>{allLabel}</span>
+			</a>
+		)
+	}
 
 	{/* 6 Core Quick-Filter Pills (visible on sm+ screens to keep mobile 1-row clean) */}
 	<div class="hidden flex-wrap items-center gap-1.5 md:flex">
 		{
 			QUICK_FILTER_TOPICS.map((topic) => {
 				const isActive = activeSlug === topic.slug;
-				const pillHref = basePath
-					? `${basePath}?topic=${topic.slug}`
-					: `/topic/${topic.slug}`;
+				const QuickEl = basePath ? "button" : "a";
 				return (
-					<a
-						href={pillHref}
+					<QuickEl
+						type={basePath ? "button" : undefined}
+						href={basePath ? undefined : `/topic/${topic.slug}`}
 						data-topic-pill={basePath ? topic.slug : undefined}
 						data-topic-title={topic.title}
 						data-topic-hub={`/topic/${topic.slug}`}
 						aria-current={isActive ? "true" : undefined}
 						class:list={[
 							"topic-filter-pill inline-flex items-center gap-1.5 rounded-full border-2 border-[#2A1155] px-3 py-1 font-display text-xs font-black transition-all hover:-translate-y-0.5 shadow-sketch-sm",
+							basePath && "cursor-pointer",
 							isActive
 								? "bg-[#7C3AED] text-white dark:border-white/50"
-								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B1326] dark:text-slate-100 dark:hover:bg-purple-950/60",
+								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-slate-100 dark:hover:bg-purple-950/60",
 						]}
 					>
 						{topic.kind === "brand" && topic.symbolLight ? (
@@ -122,7 +139,7 @@ const isExtraActiveTopic = Boolean(
 							</span>
 						)}
 						<span>{topic.title}</span>
-					</a>
+					</QuickEl>
 				);
 			})
 		}
@@ -167,7 +184,7 @@ const isExtraActiveTopic = Boolean(
 			data-topic-popover-panel
 			role="dialog"
 			aria-label="Search and select a topic or vendor tag"
-			class="hidden fixed inset-x-3 top-20 z-50 rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch dark:border-white/25 dark:bg-[#131B2E] sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[min(92vw,34rem)]"
+			class="hidden fixed inset-x-3 top-20 z-50 rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch dark:border-white/25 dark:bg-[#281E36] sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[min(92vw,34rem)]"
 		>
 			{/* Search Input + Close Button */}
 			<div class="flex items-center gap-2">
@@ -177,14 +194,14 @@ const isExtraActiveTopic = Boolean(
 						placeholder="Search 110+ vendors, frameworks, languages & tags..."
 						aria-label="Search tags by name"
 						data-strip-tag-search
-						class="w-full rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1.5 font-sans text-xs font-bold text-[#2A1155] placeholder-[#2A1155]/45 focus:border-[#7C3AED] focus:outline-none dark:border-white/25 dark:bg-[#0B1326] dark:text-white dark:placeholder-slate-400"
+						class="w-full rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1.5 font-sans text-xs font-bold text-[#2A1155] placeholder-[#2A1155]/45 focus:border-[#7C3AED] focus:outline-none dark:border-white/25 dark:bg-[#1D1528] dark:text-white dark:placeholder-slate-400"
 					/>
 				</div>
 				<button
 					type="button"
 					data-topic-popover-close
 					aria-label="Close tag filter menu"
-					class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#2A1155]/30 bg-white font-mono text-xs font-extrabold text-[#2A1155] hover:bg-[#EDE9FE] dark:border-white/20 dark:bg-[#0B1326] dark:text-slate-200"
+					class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#2A1155]/30 bg-white font-mono text-xs font-extrabold text-[#2A1155] hover:bg-[#EDE9FE] dark:border-white/20 dark:bg-[#1D1528] dark:text-slate-200"
 				>
 					✕
 				</button>
@@ -206,7 +223,7 @@ const isExtraActiveTopic = Boolean(
 							type="button"
 							data-strip-cat-tab={cat.id}
 							aria-pressed="false"
-							class="strip-cat-btn cursor-pointer rounded-full border border-[#2A1155]/30 bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2A1155] transition hover:bg-[#EDE9FE] dark:border-white/20 dark:bg-[#0B1326] dark:text-slate-200"
+							class="strip-cat-btn cursor-pointer rounded-full border border-[#2A1155]/30 bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2A1155] transition hover:bg-[#EDE9FE] dark:border-white/20 dark:bg-[#1D1528] dark:text-slate-200"
 						>
 							{cat.shortLabel}
 						</button>
@@ -231,12 +248,11 @@ const isExtraActiveTopic = Boolean(
 					TOPICS.map((topic) => {
 						const isActive = activeSlug === topic.slug;
 						const showInitially = Boolean(topic.featured || isActive);
-						const pillHref = basePath
-							? `${basePath}?topic=${topic.slug}`
-							: `/topic/${topic.slug}`;
+						const PopoverPillEl = basePath ? "button" : "a";
 						return (
-							<a
-								href={pillHref}
+							<PopoverPillEl
+								type={basePath ? "button" : undefined}
+								href={basePath ? undefined : `/topic/${topic.slug}`}
 								data-topic-pill={basePath ? topic.slug : undefined}
 								data-topic-slug={topic.slug}
 								data-topic-title={topic.title}
@@ -247,9 +263,10 @@ const isExtraActiveTopic = Boolean(
 								aria-current={isActive ? "true" : undefined}
 								class:list={[
 									"topic-filter-pill inline-flex items-center gap-1.5 rounded-full border border-[#2A1155] px-2.5 py-1 font-display text-xs font-bold transition-all hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25",
+									basePath && "cursor-pointer",
 									isActive
 										? "bg-[#7C3AED] text-white dark:border-white/50"
-										: "bg-white text-[#2A1155] dark:bg-[#0B1326] dark:text-slate-100 dark:hover:bg-purple-950/60",
+										: "bg-white text-[#2A1155] dark:bg-[#1D1528] dark:text-slate-100 dark:hover:bg-purple-950/60",
 									!showInitially && "hidden",
 								]}
 							>
@@ -281,7 +298,7 @@ const isExtraActiveTopic = Boolean(
 									</span>
 								)}
 								<span>{topic.title}</span>
-							</a>
+							</PopoverPillEl>
 						);
 					})
 				}
@@ -416,7 +433,7 @@ const isExtraActiveTopic = Boolean(
 							"text-[#2A1155]",
 							"bg-[#EDE9FE]",
 							"text-[#7C3AED]",
-							"dark:bg-[#0B1326]",
+							"dark:bg-[#1D1528]",
 							"dark:text-slate-200",
 						);
 					} else {
@@ -432,7 +449,7 @@ const isExtraActiveTopic = Boolean(
 							btn.classList.add(
 								"bg-white",
 								"text-[#2A1155]",
-								"dark:bg-[#0B1326]",
+								"dark:bg-[#1D1528]",
 								"dark:text-slate-200",
 							);
 						}

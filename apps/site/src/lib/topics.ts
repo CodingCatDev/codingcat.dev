@@ -87,7 +87,7 @@ export interface TopicDefinition {
 	badge: string;
 	/** Light-mode logo path (for Chalkboard Paper `#FAF9FC`), empty for concept tags */
 	logoLight: string;
-	/** Dark-mode logo path (for Obsidian Chalkboard `#0B1326`), empty for concept tags */
+	/** Dark-mode logo path (for Obsidian Chalkboard `#1D1528`), empty for concept tags */
 	logoDark: string;
 	/** Compact symbol/icon path for filter pills, empty for concept tags */
 	symbolLight: string;

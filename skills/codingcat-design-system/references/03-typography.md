@@ -9,7 +9,7 @@ CodingCat.dev pairs chunky, welcoming display titles (`Nunito`) with high-legibi
 | **Chunky H1 Display** | `'Nunito', 'Inter', system-ui, sans-serif` | `--font-display` | `800` (ExtraBold), `900` (Black) | Hero `H1` headlines, page titles, section display headers, and friendly callout titles. |
 | **UI Sans & H2-H6** | `'Inter', system-ui, -apple-system, sans-serif` | `--font-sans` | `400`, `500`, `600`, `700`, `800` | `H2`-`H6` subheadings, long-form article prose, navigation, buttons, and table cells. |
 | **Code & Badges** | `'JetBrains Mono', ui-monospace, monospace` | `--font-mono` | `400`, `500`, `700` | Code blocks, inline code snippets, terminal outputs, category badge tags, and episode metadata. |
-| **Excalidraw Hand-Drawn** | `'Virgil', 'Excalifont', 'Caveat', cursive, sans-serif` | `--font-hand` | `400`, `700` | Dark-mode Excalidraw diagram explanations, sketchy arrow labels, and whiteboard callout notes. |
+| **Hand-Drawn Annotations** | `'Virgil', 'Caveat', cursive, sans-serif` | `--font-hand` | `400`, `700` | Warm Chalkboard & Plum-Charcoal diagram explanations, sketchy arrow labels, and ink notes. |
 
 ## Type Scale & Line-Height Specification
 
@@ -30,4 +30,4 @@ CodingCat.dev pairs chunky, welcoming display titles (`Nunito`) with high-legibi
 - **Thumbnail Display Text**: Extra-bold uppercase or title-case `Nunito` (`900`) or `Inter` (`800`).
 - **Word Limit**: Maximum **3 to 5 words** per thumbnail so mobile viewers can read it in under a second.
 - **Color & Contrast**: High-contrast crisp white (`#FFFFFF`) paired with a single Electric Lime (`#C5E86C`) highlight keyword and a hard dark drop shadow (`--cc-thumbnail-drop`: `0 12px 24px rgba(0, 0, 0, 0.85)`).
-- **Excalidraw Labels**: Always render diagram labels in `Virgil` or `Excalifont` in pure white (`#FFFFFF`), Soft Lavender (`#B4A7D6`), or Electric Lime (`#C5E86C`) on `#000000` or `#0F172A` canvases.
+- **Diagram Labels**: Always render diagram labels in `Virgil` using high-contrast Deep Plum (`#2A1155`), Warm Chalk White (`#F5F3FF`), Soft Lavender (`#EDE9FE`), or Mint (`#86EFAC`) on `#FAF9FC` or `#1D1528` canvases (zero yellow).

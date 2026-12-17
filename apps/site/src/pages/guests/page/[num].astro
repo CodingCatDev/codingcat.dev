@@ -36,11 +36,15 @@ const featuredHref = featuredGuest?.slug
 	: undefined;
 
 const title = page === 1 ? "Podcast Guests" : `Podcast Guests: Page ${page}`;
+const description =
+	page === 1
+		? "Guests who have joined us on the Purrfect Web Development podcast."
+		: `Browse page ${page} of ${totalPages} of engineering leaders and open-source maintainers who joined the CodingCat.dev podcast.`;
 ---
 
 <BaseLayout
 	title={`${title} | CodingCat.dev`}
-	description="Guests who have joined us on the Purrfect Web Development podcast."
+	description={description}
 	canonical={`/guests/page/${page}`}
 >
 	<Fragment slot="head">
@@ -74,7 +78,7 @@ const title = page === 1 ? "Podcast Guests" : `Podcast Guests: Page ${page}`;
 							{featuredHref && (
 								<a
 									href={featuredHref}
-									class="group block size-28 shrink-0 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#2A1155] shadow-sketch-sm dark:border-white/25 dark:bg-[#060E20] sm:size-36"
+									class="group block size-28 shrink-0 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#2A1155] shadow-sketch-sm dark:border-white/25 dark:bg-[#140E1C] sm:size-36"
 								>
 									<CoverImage
 										image={featuredGuest.coverImage}
@@ -88,7 +92,7 @@ const title = page === 1 ? "Podcast Guests" : `Podcast Guests: Page ${page}`;
 								</a>
 							)}
 							<div>
-								<span class="inline-flex rounded-full border border-[#2A1155] bg-[#FEF08A] px-3 py-0.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#713F12]">
+								<span class="cc-rubber-stamp-mint">
 									★ Featured Guest
 								</span>
 								<h2 class="mt-2 font-display text-3xl font-black text-[#2A1155] dark:text-white">
@@ -121,7 +125,7 @@ const title = page === 1 ? "Podcast Guests" : `Podcast Guests: Page ${page}`;
 							</div>
 						</div>
 
-						<div class="flex flex-col justify-between gap-3 rounded-2xl border-2 border-dashed border-[#2A1155]/25 bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#0B1326] lg:col-span-5">
+						<div class="flex flex-col justify-between gap-3 rounded-2xl border-2 border-dashed border-[#2A1155]/25 bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] lg:col-span-5">
 							<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
 								🎧 Join the Show
 							</span>
@@ -157,9 +161,7 @@ const title = page === 1 ? "Podcast Guests" : `Podcast Guests: Page ${page}`;
 				priorityCount={2}
 				nounPlural="guests"
 			/>
-			<noscript>
-				<Pagination base="guests" page={page} totalPages={totalPages} />
-			</noscript>
+			<Pagination base="guests" page={page} totalPages={totalPages} />
 		</div>
 	</section>
 </BaseLayout>

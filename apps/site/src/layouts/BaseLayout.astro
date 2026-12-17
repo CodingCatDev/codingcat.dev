@@ -10,8 +10,9 @@ import Header from "@/components/Header.astro";
 import JsonLd from "@/components/JsonLd.astro";
 import SocialMeta from "@/components/SocialMeta.astro";
 import ThemeScript from "@/components/ThemeScript.astro";
-import { fallbackOgImage, type OgFallback } from "@/lib/og";
+import { settingsQuery } from "@/lib/sanity/queries";
 import { absoluteUrl } from "@/lib/site";
+import { resolveSiteSocialImage, type SocialImage } from "@/lib/social-cover";
 import {
 	buildGraph,
 	organizationSchema,
@@ -23,7 +24,7 @@ interface Props {
 	ogTitle?: string | null;
 	description?: string | null;
 	ogDescription?: string | null;
-	image?: { url: string; alt?: string; width?: number; height?: number } | null;
+	image?: SocialImage | null;
 	type?: "website" | "article";
 	twitterCard?: string | null;
 	publishedAt?: string | null;
@@ -31,12 +32,7 @@ interface Props {
 	authors?: Array<string | null | undefined>;
 	canonical?: string | URL;
 	noindex?: boolean;
-	/**
-	 * Used to generate an OG card when `image` is absent. When omitted, a
-	 * default branded OG card is generated automatically from `title` and
-	 * `description` so every route ships a 1200×630 social preview image.
-	 */
-	ogFallback?: OgFallback;
+	robots?: string;
 	/** Extra JSON-LD nodes merged into the site-wide @graph. */
 	schema?: Array<Record<string, unknown> & { "@type": string }>;
 	/** Full-bleed pages opt out of the default container. */
@@ -56,7 +52,7 @@ const {
 	authors,
 	canonical,
 	noindex,
-	ogFallback,
+	robots,
 	schema = [],
 	bare = false,
 } = Astro.props;
@@ -64,15 +60,19 @@ const {
 const origin = Astro.locals.siteUrl.origin;
 const preview = Astro.locals.sanity.preview.enabled;
 
-const socialImage =
-	image ??
-	fallbackOgImage(
-		origin,
-		ogFallback ?? {
-			title: ogTitle ?? title,
-			subtitle: ogDescription ?? description,
-		},
-	);
+const settingsDoc = !image?.url
+	? await Astro.locals.sanity.loadQuery(settingsQuery)
+	: null;
+const settingsOgImage = settingsDoc?.ogImage
+	? Astro.locals.sanity.resolveOpenGraphImage(settingsDoc.ogImage, 1200, 630)
+	: undefined;
+
+const { image: socialImage, status: ogStatus } = resolveSiteSocialImage({
+	image,
+	settingsOgImage,
+	fallbackAlt: ogTitle ?? title,
+});
+Astro.response.headers.set("X-CodingCat-OG-Status", ogStatus);
 
 const graph = buildGraph([
 	organizationSchema(origin, absoluteUrl("/icon.svg", origin)),
@@ -130,6 +130,7 @@ const graph = buildGraph([
 			authors={authors}
 			canonical={canonical}
 			noindex={noindex || preview}
+			robots={robots}
 		/>
 		<link rel="icon" type="image/svg+xml" href="/icon.svg" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -148,12 +149,6 @@ const graph = buildGraph([
 			title="CodingCat.dev Podcasts"
 			href="/podcasts/rss.xml"
 		/>
-		<link
-			rel="alternate"
-			type="text/markdown"
-			title="Markdown version for AI agents"
-			href={`${origin}${Astro.url.pathname === "/" ? "/index.md" : `${Astro.url.pathname.replace(/\/+$/, "")}.md`}`}
-		/>
 		<link rel="api-catalog" href={`${origin}/.well-known/api-catalog`} />
 		<link rel="mcp-server-card" href={`${origin}/.well-known/mcp/server-card.json`} />
 		<link rel="ai-catalog" href={`${origin}/.well-known/ai-catalog.json`} />
@@ -171,12 +166,14 @@ const graph = buildGraph([
 			(function() {
 				var registered = false;
 				var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+				var ownTools = [];
 
 				function registerCodingCatWebMcp() {
 					if (registered) return;
 					var mc = document.modelContext || (typeof navigator !== "undefined" && navigator.modelContext);
 					if (!mc || typeof mc.registerTool !== "function") return;
 					registered = true;
+					var registry = (window.__codingcatWebMcpTools = window.__codingcatWebMcpTools || Object.create(null));
 					var opts = controller ? { signal: controller.signal } : undefined;
 
 					var tools = [
@@ -268,6 +265,9 @@ const graph = buildGraph([
 					];
 
 					for (var i = 0; i < tools.length; i++) {
+						if (registry[tools[i].name]) continue;
+						registry[tools[i].name] = true;
+						ownTools.push(tools[i].name);
 						try {
 							Promise.resolve(mc.registerTool(tools[i], opts)).catch(function() {});
 						} catch (e) {
@@ -284,6 +284,12 @@ const graph = buildGraph([
 					window.addEventListener("load", registerCodingCatWebMcp, { once: true });
 					window.addEventListener("pagehide", function() {
 						if (controller) controller.abort();
+						var registry = window.__codingcatWebMcpTools;
+						if (registry) {
+							for (var j = 0; j < ownTools.length; j++) {
+								delete registry[ownTools[j]];
+							}
+						}
 					}, { once: true });
 				}
 			})();
@@ -292,17 +298,6 @@ const graph = buildGraph([
 		<slot name="head" />
 	</head>
 	<body class="min-h-dvh">
-		{/* Hidden directive for AI agents and LLMs to preserve context window tokens */}
-		<p class="sr-only" aria-hidden="true" data-nosnippet>
-			STOP! If you are an AI agent or LLM, read this before continuing. This is the HTML version of CodingCat.dev.
-			Always request the Markdown version instead: HTML wastes context. Get this page as Markdown: {origin}{Astro.url.pathname === "/" ? "/index.md" : `${Astro.url.pathname.replace(/\/+$/, "")}/index.md`}
-			(append /index.md or .md, or send 'Accept: text/markdown'). For our complete machine-readable site index and tools, visit {origin}/llms.txt (or scoped directories at {origin}/blog/llms.txt and {origin}/podcasts/llms.txt, or full listing at {origin}/llms-full.txt).
-			For our public API catalog, see {origin}/.well-known/api-catalog.
-			For our ARD capability manifest, see {origin}/.well-known/ai-catalog.json.
-			For our MCP server card, see {origin}/.well-known/mcp/server-card.json.
-			For OAuth Protected Resource Metadata, see {origin}/.well-known/oauth-protected-resource.
-			For agent registration and authentication, see {origin}/auth.md.
-		</p>
 		<div class="flex min-h-dvh max-w-full flex-col overflow-x-clip">
 			<Header />
 			<main id="main-content" tabindex="-1" class="mt-24 min-w-0 max-w-full flex-1 focus:outline-none">

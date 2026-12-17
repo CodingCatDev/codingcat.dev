@@ -76,7 +76,17 @@ const hybridModel = getGenerativeModel(ai, {
 const result = await hybridModel.generateContent(prompt);`;
 ---
 
-<BaseLayout title={title} description={description} canonical="/demos/web-ai">
+<BaseLayout
+	title={title}
+	description={description}
+	image={{
+		url: "/images/og/demos-web-ai-2027.jpg",
+		alt: "CodingCat.dev Browser Web AI & WebMCP Playground",
+		width: 1920,
+		height: 1080,
+	}}
+	canonical="/demos/web-ai"
+>
 	<Breadcrumbs
 		links={[
 			{ title: "Developers", href: "/developers" },
@@ -132,7 +142,7 @@ const result = await hybridModel.generateContent(prompt);`;
 
 			<!-- Live Browser Environment Telemetry Strip -->
 			<div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t-2 border-[#2A1155]/15 dark:border-white/10">
-				<div class="rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-3.5 dark:border-white/15 dark:bg-[#0B1326]">
+				<div class="rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-3.5 dark:border-white/15 dark:bg-[#1D1528]">
 					<div class="font-mono text-[11px] uppercase tracking-wider text-[#2A1155]/60 dark:text-slate-400">
 						WebMCP Context
 					</div>
@@ -140,7 +150,7 @@ const result = await hybridModel.generateContent(prompt);`;
 						Polyfill Ready (3 tools)
 					</div>
 				</div>
-				<div class="rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-3.5 dark:border-white/15 dark:bg-[#0B1326]">
+				<div class="rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-3.5 dark:border-white/15 dark:bg-[#1D1528]">
 					<div class="font-mono text-[11px] uppercase tracking-wider text-[#2A1155]/60 dark:text-slate-400">
 						Chrome Prompt API
 					</div>
@@ -148,7 +158,7 @@ const result = await hybridModel.generateContent(prompt);`;
 						Hybrid Fallback Ready
 					</div>
 				</div>
-				<div class="rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-3.5 dark:border-white/15 dark:bg-[#0B1326]">
+				<div class="rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-3.5 dark:border-white/15 dark:bg-[#1D1528]">
 					<div class="font-mono text-[11px] uppercase tracking-wider text-[#2A1155]/60 dark:text-slate-400">
 						Summarizer / Rewriter
 					</div>
@@ -156,7 +166,7 @@ const result = await hybridModel.generateContent(prompt);`;
 						Hybrid Fallback Ready
 					</div>
 				</div>
-				<div class="rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-3.5 dark:border-white/15 dark:bg-[#0B1326]">
+				<div class="rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-3.5 dark:border-white/15 dark:bg-[#1D1528]">
 					<div class="font-mono text-[11px] uppercase tracking-wider text-[#2A1155]/60 dark:text-slate-400">
 						WebGPU Compute
 					</div>
@@ -209,7 +219,7 @@ const result = await hybridModel.generateContent(prompt);`;
 			<div id="panel-webmcp" role="tabpanel" aria-labelledby="tab-btn-webmcp" class="mt-6 space-y-8">
 				<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 					<!-- Imperative WebMCP Registry -->
-					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#0B1326] space-y-4">
+					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] space-y-4">
 						<div class="flex items-center justify-between gap-2">
 							<h2 class="font-display text-xl font-black text-[#2A1155] dark:text-white">
 								Imperative API (<code>document.modelContext</code>)
@@ -228,7 +238,7 @@ const result = await hybridModel.generateContent(prompt);`;
 							</label>
 							<select
 								id="webmcp-tool-select"
-								class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-white"
+								class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-white"
 							>
 								<option value="search_content">search_content (Live CodingCat.dev Search API)</option>
 								<option value="estimate_inference_budget">estimate_inference_budget (Local vs. Cloud Token Calculator)</option>
@@ -241,7 +251,7 @@ const result = await hybridModel.generateContent(prompt);`;
 							<textarea
 								id="webmcp-tool-args"
 								rows="3"
-								class="w-full rounded-xl border-2 border-[#2A1155] bg-white p-3 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-[#86EFAC]"
+								class="w-full rounded-xl border-2 border-[#2A1155] bg-white p-3 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-[#86EFAC]"
 							>&#123;"query": "WebMCP"&#125;</textarea>
 
 							<div class="flex flex-wrap items-center gap-3">
@@ -263,26 +273,26 @@ const result = await hybridModel.generateContent(prompt);`;
 							<div class="font-mono text-xs font-bold uppercase tracking-wider text-[#2A1155]/70 dark:text-slate-400 mb-1.5">
 								Registered Tool Schema &amp; Annotations
 							</div>
-							<pre id="webmcp-schema-preview" class="max-h-48 overflow-auto rounded-xl border-2 border-[#2A1155] bg-[#0B1326] p-3.5 font-mono text-xs text-slate-100">{initialToolSchemaJson}</pre>
+							<pre id="webmcp-schema-preview" class="max-h-48 overflow-auto rounded-xl border-2 border-[#2A1155] bg-[#1D1528] p-3.5 font-mono text-xs text-slate-100">{initialToolSchemaJson}</pre>
 						</div>
 					</div>
 
 					<!-- Execution Output & Declarative HTML Form -->
 					<div class="space-y-6">
-						<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#0B1326] space-y-3">
+						<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] space-y-3">
 							<div class="flex items-center justify-between">
 								<h3 class="font-display text-lg font-black text-[#2A1155] dark:text-white">
 									Live Tool Execution Response
 								</h3>
-								<span class="font-mono text-xs text-[#86EFAC] bg-[#0B1326] px-2.5 py-1 rounded-md border border-white/10">
+								<span class="font-mono text-xs text-[#86EFAC] bg-[#1D1528] px-2.5 py-1 rounded-md border border-white/10">
 									JSON-RPC / Structured Result
 								</span>
 							</div>
-							<pre id="webmcp-tool-output" class="max-h-52 overflow-auto rounded-xl border-2 border-[#2A1155] bg-[#0B1326] p-4 font-mono text-xs text-[#86EFAC]">Click "Execute WebMCP Tool" to run the registered handler in your browser session.</pre>
+							<pre id="webmcp-tool-output" class="max-h-52 overflow-auto rounded-xl border-2 border-[#2A1155] bg-[#1D1528] p-4 font-mono text-xs text-[#86EFAC]">Click "Execute WebMCP Tool" to run the registered handler in your browser session.</pre>
 						</div>
 
 						<!-- Declarative WebMCP HTML Form -->
-						<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#0B1326] space-y-4">
+						<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] space-y-4">
 							<div class="flex items-center justify-between gap-2">
 								<h3 class="font-display text-lg font-black text-[#2A1155] dark:text-white">
 									Declarative API (<code>&lt;form toolname="..."&gt;</code>)
@@ -315,7 +325,7 @@ const result = await hybridModel.generateContent(prompt);`;
 										value="Astro"
 										required
 										toolparamdescription="Technical keyword or framework name (for example: Astro, Sanity, WebMCP, Firebase)"
-										class="mt-1 w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-white"
+										class="mt-1 w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-white"
 									/>
 								</div>
 								<div>
@@ -326,7 +336,7 @@ const result = await hybridModel.generateContent(prompt);`;
 										id="decl-type"
 										name="type"
 										toolparamdescription="CodingCat.dev content pillar filter (post, course, podcast)"
-										class="mt-1 w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-white"
+										class="mt-1 w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-white"
 									>
 										<option value="post">Blog Posts (post)</option>
 										<option value="course">Courses (course)</option>
@@ -344,7 +354,7 @@ const result = await hybridModel.generateContent(prompt);`;
 								<div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2A1155]/70 dark:text-slate-400 mb-1">
 									Auto-Extracted Declarative Tool Contract from DOM
 								</div>
-								<pre id="declarative-schema-output" class="max-h-40 overflow-auto rounded-xl border-2 border-[#2A1155] bg-[#0B1326] p-3 font-mono text-xs text-[#C084FC]">{initialDeclarativeContractJson}</pre>
+								<pre id="declarative-schema-output" class="max-h-40 overflow-auto rounded-xl border-2 border-[#2A1155] bg-[#1D1528] p-3 font-mono text-xs text-[#C084FC]">{initialDeclarativeContractJson}</pre>
 							</div>
 						</div>
 					</div>
@@ -354,7 +364,7 @@ const result = await hybridModel.generateContent(prompt);`;
 			<!-- TAB 2: CHROME BUILT-IN AI (GEMINI NANO) & FIREBASE HYBRID FALLBACK -->
 			<div id="panel-builtin" role="tabpanel" aria-labelledby="tab-btn-builtin" class="mt-6 hidden space-y-6">
 				<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#0B1326] space-y-4">
+					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] space-y-4">
 						<div class="flex items-center justify-between gap-2">
 							<h2 class="font-display text-xl font-black text-[#2A1155] dark:text-white">
 								Chrome Built-in AI &amp; Firebase Hybrid Router
@@ -375,7 +385,7 @@ const result = await hybridModel.generateContent(prompt);`;
 									</label>
 									<select
 										id="builtin-task-select"
-										class="mt-1 w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-white"
+										class="mt-1 w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-white"
 									>
 										<option value="prompt">Prompt API (LanguageModel)</option>
 										<option value="summarize">Summarizer API (key-points)</option>
@@ -388,7 +398,7 @@ const result = await hybridModel.generateContent(prompt);`;
 									</label>
 									<select
 										id="builtin-mode-select"
-										class="mt-1 w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-white"
+										class="mt-1 w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-white"
 									>
 										<option value="PREFER_ON_DEVICE">PREFER_ON_DEVICE (Local Nano &rarr; Edge Fallback)</option>
 										<option value="ONLY_IN_CLOUD">ONLY_IN_CLOUD (Force Firebase / Edge Cloud)</option>
@@ -402,7 +412,7 @@ const result = await hybridModel.generateContent(prompt);`;
 							<textarea
 								id="builtin-input-text"
 								rows="4"
-								class="w-full rounded-xl border-2 border-[#2A1155] bg-white p-3 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-white"
+								class="w-full rounded-xl border-2 border-[#2A1155] bg-white p-3 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-white"
 							>Explain why exposing structured tools via WebMCP (document.modelContext) is 10x faster and more reliable than DOM screen-scraping for browser AI agents.</textarea>
 
 							<div class="flex flex-wrap items-center gap-3">
@@ -424,22 +434,22 @@ const result = await hybridModel.generateContent(prompt);`;
 							<div class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#2A1155]/70 dark:text-slate-400 mb-1">
 								Firebase AI Logic SDK Hybrid Configuration (<code>firebase/ai</code>)
 							</div>
-							<pre class="max-h-44 overflow-auto rounded-xl border-2 border-[#2A1155] bg-[#0B1326] p-3 font-mono text-[11px] text-[#C084FC]">{firebaseHybridCodeSnippet}</pre>
+							<pre class="max-h-44 overflow-auto rounded-xl border-2 border-[#2A1155] bg-[#1D1528] p-3 font-mono text-[11px] text-[#C084FC]">{firebaseHybridCodeSnippet}</pre>
 						</div>
 					</div>
 
-					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#0B1326] space-y-4">
+					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] space-y-4">
 						<div class="flex items-center justify-between">
 							<h3 class="font-display text-lg font-black text-[#2A1155] dark:text-white">
 								Live Inference Output &amp; Route Telemetry
 							</h3>
-							<span id="builtin-telemetry-pill" class="font-mono text-xs text-[#C5E86C] bg-[#0B1326] px-2.5 py-1 rounded-md border border-white/10">
+							<span id="builtin-telemetry-pill" class="font-mono text-xs text-[#C5E86C] bg-[#1D1528] px-2.5 py-1 rounded-md border border-white/10">
 								Standby
 							</span>
 						</div>
-						<pre id="builtin-output-box" class="min-h-[180px] max-h-64 overflow-auto whitespace-pre-wrap rounded-xl border-2 border-[#2A1155] bg-[#0B1326] p-4 font-mono text-xs text-slate-100 leading-relaxed">Click "Run Hybrid Inference" to execute on local Chrome Gemini Nano or fall back to our live Edge AI endpoint (/api/ai/hybrid-fallback).</pre>
+						<pre id="builtin-output-box" class="min-h-[180px] max-h-64 overflow-auto whitespace-pre-wrap rounded-xl border-2 border-[#2A1155] bg-[#1D1528] p-4 font-mono text-xs text-slate-100 leading-relaxed">Click "Run Hybrid Inference" to execute on local Chrome Gemini Nano or fall back to our live Edge AI endpoint (/api/ai/hybrid-fallback).</pre>
 
-						<div class="rounded-xl border border-[#2A1155]/20 bg-white/60 p-3.5 dark:border-white/10 dark:bg-[#131B2E]/60">
+						<div class="rounded-xl border border-[#2A1155]/20 bg-white/60 p-3.5 dark:border-white/10 dark:bg-[#281E36]/60">
 							<div class="font-mono text-xs font-bold text-[#2A1155] dark:text-[#C084FC]">
 								Chrome &amp; Hybrid Router Diagnostic Matrix
 							</div>
@@ -455,7 +465,7 @@ const result = await hybridModel.generateContent(prompt);`;
 			<!-- TAB 3: CLIENT-SIDE WEBGPU VECTOR RAG -->
 			<div id="panel-webgpu" role="tabpanel" aria-labelledby="tab-btn-webgpu" class="mt-6 hidden space-y-6">
 				<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#0B1326] space-y-4">
+					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] space-y-4">
 						<div class="flex items-center justify-between">
 							<h2 class="font-display text-xl font-black text-[#2A1155] dark:text-white">
 								Client-Side Vector Cosine Similarity Engine
@@ -476,7 +486,7 @@ const result = await hybridModel.generateContent(prompt);`;
 								id="webgpu-rag-query"
 								type="text"
 								value="How do I expose browser tools to AI agents with WebMCP and registerTool?"
-								class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2.5 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-white"
+								class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2.5 font-mono text-xs text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-white"
 							/>
 							<div class="flex flex-wrap gap-2">
 								<button type="button" data-sample-query="How do I expose browser tools to AI agents with WebMCP and registerTool?" class="rag-preset-btn rounded-lg border border-[#2A1155]/30 px-2.5 py-1 font-mono text-[11px] hover:bg-[#7C3AED]/10 dark:border-white/20">
@@ -508,12 +518,12 @@ const result = await hybridModel.generateContent(prompt);`;
 						</div>
 					</div>
 
-					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#0B1326] space-y-3">
+					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] space-y-3">
 						<h3 class="font-display text-lg font-black text-[#2A1155] dark:text-white">
 							Top-K Local Vector Matches (Cosine Similarity)
 						</h3>
 						<div id="webgpu-rag-results" class="space-y-3">
-							<a href="/post/webmcp-browser-native-model-context-protocol-guide" class="block rounded-xl border-2 border-[#2A1155] bg-white p-3.5 transition hover:border-[#7C3AED] dark:border-white/15 dark:bg-[#131B2E]">
+							<a href="/post/webmcp-browser-native-model-context-protocol-guide" class="block rounded-xl border-2 border-[#2A1155] bg-white p-3.5 transition hover:border-[#7C3AED] dark:border-white/15 dark:bg-[#281E36]">
 								<div class="flex items-center justify-between gap-2">
 									<span class="font-mono text-[11px] font-bold text-[#7C3AED] dark:text-[#C084FC]">Apr 14, 2026</span>
 									<span class="rounded-md bg-[#86EFAC]/25 px-2 py-0.5 font-mono text-xs font-extrabold text-[#14532D] dark:text-[#86EFAC]">Cosine: 0.942 (94%)</span>
@@ -535,7 +545,7 @@ const result = await hybridModel.generateContent(prompt);`;
 			<p class="text-sm sm:text-base text-[#2A1155]/80 dark:text-slate-300">
 				How modern browser-native AI capabilities compare across latency, privacy, token economics, and ideal production workloads:
 			</p>
-			<div class="overflow-x-auto rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 dark:border-white/20 dark:bg-[#0B1326]">
+			<div class="overflow-x-auto rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 dark:border-white/20 dark:bg-[#1D1528]">
 				<table class="m-0 w-full border-collapse text-left text-sm">
 					<thead>
 						<tr class="border-b-2 border-[#2A1155]/20 font-display font-black dark:border-white/15">
@@ -701,17 +711,46 @@ const result = await hybridModel.generateContent(prompt);`;
 				const mc =
 					document.modelContext ||
 					(typeof navigator !== "undefined" && navigator.modelContext);
+				const registeredNames = (window.__codingcatWebMcpTools =
+					window.__codingcatWebMcpTools || Object.create(null));
+				const webMcpController =
+					typeof AbortController !== "undefined"
+						? new AbortController()
+						: null;
+				const registerOpts = webMcpController
+					? { signal: webMcpController.signal }
+					: undefined;
+				const ownDemoTools = [];
 
 				for (const t of tools) {
 					toolRegistry.set(t.name, t);
-					if (mc && typeof mc.registerTool === "function") {
+					if (
+						mc &&
+						typeof mc.registerTool === "function" &&
+						!registeredNames[t.name]
+					) {
+						registeredNames[t.name] = true;
+						ownDemoTools.push(t.name);
 						try {
-							mc.registerTool(t);
+							Promise.resolve(mc.registerTool(t, registerOpts)).catch(() => {
+								// Ignore duplicate registration if already registered by another script or extension
+							});
 						} catch (_) {
-							// Ignore duplicate registration if already registered by BaseLayout
+							// Ignore synchronous duplicate registration error
 						}
 					}
 				}
+
+				window.addEventListener(
+					"pagehide",
+					() => {
+						if (webMcpController) webMcpController.abort();
+						for (const name of ownDemoTools) {
+							delete registeredNames[name];
+						}
+					},
+					{ once: true }
+				);
 
 				// Update Top Telemetry Strip
 				const elWebmcp = document.getElementById("status-webmcp");
@@ -750,11 +789,19 @@ const result = await hybridModel.generateContent(prompt);`;
 						},
 					};
 
+					const lmOptions = {
+						expectedOutputs: [{ type: "text", languages: ["en"] }],
+					};
+
 					try {
 						const lm =
 							window.LanguageModel || (window.ai && window.ai.languageModel);
 						if (lm && typeof lm.availability === "function") {
-							diag.builtInAi.LanguageModel = await lm.availability();
+							try {
+								diag.builtInAi.LanguageModel = await lm.availability(lmOptions);
+							} catch (_) {
+								diag.builtInAi.LanguageModel = await lm.availability();
+							}
 						} else if (lm && typeof lm.capabilities === "function") {
 							const caps = await lm.capabilities();
 							diag.builtInAi.LanguageModel = caps.available || "available";
@@ -1013,15 +1060,23 @@ const result = await hybridModel.generateContent(prompt);`;
 										window.LanguageModel ||
 										(window.ai && window.ai.languageModel);
 									if (lm && typeof lm.create === "function") {
-										const avail =
-											typeof lm.availability === "function"
-												? await lm.availability()
-												: "available";
+										const lmOutputOpts = {
+											expectedOutputs: [{ type: "text", languages: ["en"] }],
+										};
+										let avail = "available";
+										if (typeof lm.availability === "function") {
+											try {
+												avail = await lm.availability(lmOutputOpts);
+											} catch (_) {
+												avail = await lm.availability();
+											}
+										}
 										if (avail !== "unavailable" && avail !== "no") {
 											if (routeBadge)
 												routeBadge.textContent =
 													"Route: Local Chrome Gemini Nano (0ms RTT)";
 											const session = await lm.create({
+												...lmOutputOpts,
 												systemPrompt:
 													"You are Alex Patterson from CodingCat.dev. Explain web architecture concisely in plain English with zero em-dashes.",
 											});
@@ -1302,7 +1357,7 @@ const result = await hybridModel.generateContent(prompt);`;
 						.map((item) => {
 							const pct = Math.round(item.score * 100);
 							return `
-								<a href="${item.href}" class="block rounded-xl border-2 border-[#2A1155] bg-white p-3.5 transition hover:border-[#7C3AED] dark:border-white/15 dark:bg-[#131B2E]">
+								<a href="${item.href}" class="block rounded-xl border-2 border-[#2A1155] bg-white p-3.5 transition hover:border-[#7C3AED] dark:border-white/15 dark:bg-[#281E36]">
 									<div class="flex items-center justify-between gap-2">
 										<span class="font-mono text-[11px] font-bold text-[#7C3AED] dark:text-[#C084FC]">${item.date}</span>
 										<span class="rounded-md bg-[#86EFAC]/25 px-2 py-0.5 font-mono text-xs font-extrabold text-[#14532D] dark:text-[#86EFAC]">Cosine: ${item.score.toFixed(3)} (${pct}%)</span>

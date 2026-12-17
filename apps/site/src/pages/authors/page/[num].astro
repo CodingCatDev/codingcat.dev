@@ -37,11 +37,15 @@ const featuredHref = featuredAuthor?.slug
 	: undefined;
 
 const title = page === 1 ? "Authors" : `Authors: Page ${page}`;
+const description =
+	page === 1
+		? "The engineers and educators writing tutorials and blog posts on CodingCat.dev."
+		: `Browse page ${page} of ${totalPages} of CodingCat.dev authors and developer educators.`;
 ---
 
 <BaseLayout
 	title={`${title} | CodingCat.dev`}
-	description="The engineers and educators writing tutorials and blog posts on CodingCat.dev."
+	description={description}
 	canonical={`/authors/page/${page}`}
 >
 	<Fragment slot="head">
@@ -73,7 +77,7 @@ const title = page === 1 ? "Authors" : `Authors: Page ${page}`;
 							{featuredHref && (
 								<a
 									href={featuredHref}
-									class="group block size-28 shrink-0 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#2A1155] shadow-sketch-sm dark:border-white/25 dark:bg-[#060E20] sm:size-36"
+									class="group block size-28 shrink-0 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#2A1155] shadow-sketch-sm dark:border-white/25 dark:bg-[#140E1C] sm:size-36"
 								>
 									<CoverImage
 										image={featuredAuthor.coverImage}
@@ -87,7 +91,7 @@ const title = page === 1 ? "Authors" : `Authors: Page ${page}`;
 								</a>
 							)}
 							<div>
-								<span class="inline-flex rounded-full border border-[#2A1155] bg-[#FEF08A] px-3 py-0.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#713F12]">
+								<span class="cc-rubber-stamp-mint">
 									★ Founder &amp; Lead Educator
 								</span>
 								<h2 class="mt-2 font-display text-3xl font-black text-[#2A1155] dark:text-white">
@@ -118,7 +122,7 @@ const title = page === 1 ? "Authors" : `Authors: Page ${page}`;
 							</div>
 						</div>
 
-						<div class="flex flex-col justify-between gap-3 rounded-2xl border-2 border-dashed border-[#2A1155]/25 bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#0B1326] lg:col-span-4">
+						<div class="flex flex-col justify-between gap-3 rounded-2xl border-2 border-dashed border-[#2A1155]/25 bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] lg:col-span-4">
 							<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
 								🧶 Explore Pillars
 							</span>
@@ -151,9 +155,7 @@ const title = page === 1 ? "Authors" : `Authors: Page ${page}`;
 				priorityCount={2}
 				nounPlural="authors"
 			/>
-			<noscript>
-				<Pagination base="authors" page={page} totalPages={totalPages} />
-			</noscript>
+			<Pagination base="authors" page={page} totalPages={totalPages} />
 		</div>
 	</section>
 </BaseLayout>

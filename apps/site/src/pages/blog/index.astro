@@ -4,10 +4,12 @@ import Avatar from "@/components/Avatar.astro";
 import CoverImage from "@/components/CoverImage.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import InfiniteContentGrid from "@/components/InfiniteContentGrid.astro";
+import Pagination from "@/components/Pagination.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import TagPills from "@/components/TagPills.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { ContentListItem } from "@/lib/content";
+import { PAGE_SIZE } from "@/lib/pagination";
 import {
 	latestPostQuery,
 	morePostQuery,
@@ -26,10 +28,12 @@ const [hero, rawTotalCount] = await Promise.all([
 ]);
 
 const INITIAL_BATCH = 8;
+const totalCountNum = typeof rawTotalCount === "number" ? rawTotalCount : 0;
+const totalPages = Math.max(1, Math.ceil(totalCountNum / PAGE_SIZE));
 let more: ContentListItem[] = [];
 let totalRemaining = Math.max(
 	0,
-	(typeof rawTotalCount === "number" ? rawTotalCount : 0) - (hero?._id ? 1 : 0),
+	totalCountNum - (hero?._id ? 1 : 0),
 );
 
 if (topicDef) {
@@ -52,24 +56,20 @@ if (topicDef) {
 }
 
 const heroHref = hero?.slug ? `/post/${hero.slug}` : undefined;
-const ogCardImageUrl = sanity
-	.urlForImage(hero?.coverImage ?? undefined)
-	?.width(640)
-	.height(360)
-	.fit("crop")
-	.url();
+const heroOgImage = hero?.coverImage
+	? sanity.resolveOpenGraphImage(hero.coverImage, 1200, 630)
+	: undefined;
 ---
 
 <BaseLayout
 	title="Blog & Tutorials | CodingCat.dev"
 	description="Purrfect web development blog posts, architecture guides, and hands-on tutorials."
-	ogFallback={{
-		title: "CodingCat.dev Blog",
-		subtitle: "Purrfect web development tutorials, articles, and guides.",
-		type: "Blog",
-		image: ogCardImageUrl,
-	}}
+	image={heroOgImage}
+	canonical="/blog"
 >
+	<Fragment slot="head">
+		{!topicDef && totalPages > 1 && <link rel="next" href="/blog/page/2" />}
+	</Fragment>
 	<section class="py-8 md:py-12">
 		<div class="mb-6 flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
 			<div>
@@ -111,7 +111,7 @@ const ogCardImageUrl = sanity
 					<div class="grid items-center gap-8 lg:grid-cols-12">
 						{heroHref && (
 							<a
-								class="group block overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#2A1155] dark:border-white/20 dark:bg-[#060E20] lg:col-span-7"
+								class="group block overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#2A1155] dark:border-white/20 dark:bg-[#140E1C] lg:col-span-7"
 								href={heroHref}
 							>
 								<CoverImage image={hero.coverImage} priority />
@@ -120,7 +120,7 @@ const ogCardImageUrl = sanity
 						<div class="flex flex-col justify-between space-y-4 lg:col-span-5">
 							<div>
 								<div class="mb-3 flex flex-wrap items-center gap-2">
-									<span class="rounded-full border border-[#2A1155] bg-[#FEF08A] px-3 py-0.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#713F12]">
+									<span class="cc-rubber-stamp-mint">
 										★ Featured Blog Post
 									</span>
 									{hero.date && (
@@ -205,6 +205,7 @@ const ogCardImageUrl = sanity
 				nounPlural="blog posts"
 				fallbackHref="/blog/page/1"
 			/>
+			{!topicDef && <Pagination base="blog" page={1} totalPages={totalPages} />}
 		</aside>
 	</section>
 </BaseLayout>

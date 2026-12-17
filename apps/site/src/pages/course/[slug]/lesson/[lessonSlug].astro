@@ -3,9 +3,9 @@
  * `/course/[slug]/lesson/[lessonSlug]` | Interactive Course Lesson Player & Tutorial Page.
  */
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
 import CoverMedia from "@/components/CoverMedia.astro";
-import ExcalidrawBlueprintCard from "@/components/ExcalidrawBlueprintCard.astro";
 import PortableTextContent from "@/components/portable-text/PortableTextContent.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import TagPills from "@/components/TagPills.astro";
@@ -17,6 +17,7 @@ import {
 } from "@/lib/related-content";
 import { courseQuery, relatedCandidatesQuery } from "@/lib/sanity/queries";
 import type { CoverImage as CoverImageType } from "@/lib/sanity/types.gen";
+import { isLessonIndexable, plainTextLength } from "@/lib/seo-indexability";
 import { matchTopicsForText } from "@/lib/topics";
 
 interface CourseLesson {
@@ -45,6 +46,7 @@ interface CourseDetail {
 	_id: string;
 	title: string;
 	slug?: string | null;
+	archived?: boolean | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
 	videoCloudinary?: { asset?: { _ref?: string } } | null;
@@ -149,18 +151,32 @@ const lessonCover = currentLesson.coverImage ?? course.coverImage;
 const ogSocialImage = lessonCover
 	? sanity.resolveOpenGraphImage(lessonCover, 1200, 630)
 	: undefined;
+const lessonIndexable = isLessonIndexable(
+	{
+		slug,
+		archived: course.archived,
+		hasVideo: Boolean(course.youtube || course.videoCloudinary?.asset?._ref),
+		hasAnyLessonVideo: indexedLessons.some((entry) =>
+			Boolean(
+				entry.lesson.youtube || entry.lesson.videoCloudinary?.asset?._ref,
+			),
+		),
+	},
+	{
+		hasVideo: Boolean(
+			currentLesson.youtube || currentLesson.videoCloudinary?.asset?._ref,
+		),
+		bodyCharCount: plainTextLength(sanitizedLessonContent),
+	},
+);
 ---
 
 <BaseLayout
 	title={`${lessonTitle} | ${course.title} | CodingCat.dev Course`}
 	description={lessonDescription}
 	image={ogSocialImage}
-	ogFallback={{
-		title: lessonTitle,
-		subtitle: `${course.title} · Lesson ${currentEntry.globalIndex} of ${indexedLessons.length}`,
-		type: "Blog",
-	}}
 	canonical={`/course/${slug}/lesson/${lessonSlug}`}
+	robots={!lessonIndexable ? "noindex, follow" : undefined}
 >
 	<Breadcrumbs
 		links={[
@@ -180,7 +196,7 @@ const ogSocialImage = lessonCover
 				>
 					🧶 {course.title}
 				</a>
-				<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-slate-200">
+				<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-[#DDD6FE]">
 					Section {currentEntry.sectionIndex}.{currentEntry.lessonIndex} · Lesson {currentEntry.globalIndex} of {indexedLessons.length}
 				</span>
 				<TagPills
@@ -196,7 +212,7 @@ const ogSocialImage = lessonCover
 					prevEntry?.lesson.slug && (
 						<a
 							href={`/course/${slug}/lesson/${prevEntry.lesson.slug}`}
-							class="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#2A1155] shadow-sketch-sm transition hover:border-[#7C3AED] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100 dark:hover:border-[#C084FC]"
+							class="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#2A1155] shadow-sketch-sm transition hover:border-[#7C3AED] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-[#F5F3FF] dark:hover:border-[#C084FC]"
 						>
 							← Prev Lesson
 						</a>
@@ -221,8 +237,8 @@ const ogSocialImage = lessonCover
 
 		<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
 			<!-- Main Lesson Player & Written Tutorial -->
-			<div class="min-w-0">
-				<div class="mb-6">
+			<div class="min-w-0 pb-20 md:pb-0">
+				<div class="mb-6 rounded-3xl border-2 border-[#2A1155] bg-[#1D1528] p-1.5 shadow-sketch-lg dark:border-[#C084FC]/50">
 					<CoverMedia
 						image={currentLesson.coverImage ?? course.coverImage}
 						video={currentLesson.videoCloudinary ?? course.videoCloudinary}
@@ -272,8 +288,8 @@ const ogSocialImage = lessonCover
 														class:list={[
 															"flex items-start gap-2 rounded-xl border-2 px-3 py-2 text-xs transition",
 															isActive
-																? "border-[#7C3AED] bg-[#EDE9FE] font-extrabold text-[#2A1155] dark:border-[#C084FC] dark:bg-purple-950/70 dark:text-white"
-																: "border-transparent bg-[#FAF9FC] font-semibold text-slate-700 hover:border-[#2A1155]/30 dark:bg-[#0B1326] dark:text-slate-300",
+																? "border-[#7C3AED] bg-[#EDE9FE] font-extrabold text-[#2A1155] dark:border-[#C084FC] dark:bg-[#332645] dark:text-white"
+																: "border-transparent bg-[#FAF9FC] font-semibold text-[#2A1155]/80 hover:border-[#2A1155]/30 dark:bg-[#1D1528] dark:text-[#DDD6FE]",
 														]}
 													>
 														<span class="mt-0.5 shrink-0 font-mono text-[11px] font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
@@ -309,12 +325,6 @@ const ogSocialImage = lessonCover
 						)
 					)
 				}
-
-				<ExcalidrawBlueprintCard
-					title={`${course.title}: ${lessonTitle}`}
-					kind="course"
-					tags={[currentEntry.sectionTitle, course.title]}
-				/>
 
 				<!-- Bottom Prev / Next Lesson Cards -->
 				<nav
@@ -434,8 +444,8 @@ const ogSocialImage = lessonCover
 													class:list={[
 														"flex items-start gap-2.5 rounded-xl border-2 px-3 py-2 text-xs transition",
 														isActive
-															? "border-[#7C3AED] bg-[#EDE9FE] font-extrabold text-[#2A1155] shadow-sketch-sm dark:border-[#C084FC] dark:bg-purple-950/70 dark:text-white"
-															: "border-transparent bg-[#FAF9FC] font-semibold text-slate-700 hover:border-[#2A1155]/30 hover:bg-white dark:bg-[#0B1326] dark:text-slate-300 dark:hover:border-white/25 dark:hover:bg-[#131B2E]",
+															? "border-[#7C3AED] bg-[#EDE9FE] font-extrabold text-[#2A1155] shadow-sketch-sm dark:border-[#C084FC] dark:bg-[#332645] dark:text-white"
+															: "border-transparent bg-[#FAF9FC] font-semibold text-[#2A1155]/80 hover:border-[#2A1155]/30 hover:bg-white dark:bg-[#1D1528] dark:text-[#DDD6FE] dark:hover:border-white/25 dark:hover:bg-[#281E36]",
 													]}
 												>
 													<span class="mt-0.5 shrink-0 font-mono text-[11px] font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
@@ -459,7 +469,7 @@ const ogSocialImage = lessonCover
 					}
 				</div>
 
-				<div class="mt-5 rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-3.5 shadow-sketch-sm dark:border-white/25 dark:bg-[#0B1326]">
+				<div class="mt-5 rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-3.5 shadow-sketch-sm dark:border-white/25 dark:bg-[#1D1528]">
 					<div class="flex items-center justify-between gap-2">
 						<span class="font-display text-xs font-black text-[#2A1155] dark:text-white">
 							@CodingCatDev on YouTube
@@ -483,4 +493,33 @@ const ogSocialImage = lessonCover
 			</aside>
 		</div>
 	</article>
+
+	{/* Concept #38 Sticky Mobile Course Lesson Action Bar */}
+	<div class="fixed inset-x-0 bottom-0 z-30 border-t-2 border-[#2A1155] bg-[#FAF9FC]/95 px-4 py-3 backdrop-blur-md dark:border-[#C084FC]/40 dark:bg-[#1D1528]/95 md:hidden">
+		<div class="relative mx-auto flex max-w-md items-center gap-3">
+			<div
+				class="pointer-events-none absolute -top-7 right-3 flex size-10 items-center justify-center rounded-full border-2 border-[#2A1155] bg-white shadow-sketch-sm"
+				aria-hidden="true"
+			>
+				<AjHeadphones cls="block size-7" />
+			</div>
+			{
+				nextEntry?.lesson.slug ? (
+					<a
+						href={`/course/${slug}/lesson/${nextEntry.lesson.slug}`}
+						class="tactile-btn w-full py-3 text-sm font-black shadow-sketch"
+					>
+						Next Lesson &rarr;
+					</a>
+				) : (
+					<a
+						href={`/course/${slug}`}
+						class="tactile-btn w-full py-3 text-sm font-black shadow-sketch"
+					>
+						Back to Course Overview &rarr;
+					</a>
+				)
+			}
+		</div>
+	</div>
 </BaseLayout>

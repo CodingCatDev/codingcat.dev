@@ -8,7 +8,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,30 +19,22 @@ const SKILLS_DIR = join(REPO_ROOT, "skills");
 const TOKENS_DIR = join(REPO_ROOT, "tokens");
 const OUT_DIR = join(REPO_ROOT, "dist", "gemini-web-skills");
 
-const GEMINI_STYLE_PRESET = `Always render visuals and copy in the CodingCat.dev Dark Whiteboard & Studio aesthetic:
-1. Dark Whiteboard Diagram Canvas: Flat 2D pure black (#000000) background with a faint dark gray (#212121) 20px technical gridline pattern. Zero 3D perspective, zero isometric angles, zero glossy bevels or drop shadows on diagram boxes.
-2. Hand-Drawn Diagram Mechanics (Rough.js / Excalidraw look): Every diagram box, UML class compartment, cylinder store, decision diamond, and layer container is drawn with TWO slightly offset, overlapping, hand-drawn sketchy white or soft lavender marker strokes (double-stroked wobble). Box interiors use visible 45-degree diagonal parallel marker hatch lines (hachure cross-hatching) in deep purple, sky blue, emerald green, or gold, never solid gradients.
-3. Content-Driven Diagram Topology (12 Archetypes - Never Default Every Diagram to X vs. Checkmark): Select the exact diagram archetype that fits the technical topic:
-   - sequence: UML Sequence Diagram with top participant boxes, vertical dashed lifelines, activation bars, and loop/alt fragment frames.
-   - uml-class: 3-Compartment UML Class & Rig Hierarchy Diagram («stereotype» ClassName | + fields | + methods) with diamond composition and hollow triangle inheritance arrows.
-   - state-machine: UML State Machine & Feedback Loop with initial bullseye dot, 4 rounded states, central decision diamond, and [guard] transition pills.
-   - layered-stack: 3 horizontal system tier bands (LAYER 1..3) with inner component pills and vertical protocol arrows.
-   - pipeline: 4-stage left-to-right dataflow pipeline with a 3D cylinder database store and decision diamond gate (zero Coral X or checkmark).
-   - erd: Crow's Foot Entity-Relationship Diagram with PK/FK/UK badges and 1:N cardinality connectors.
-   - c4-context: C4 Container & Trust-Boundary Diagram with dashed boundary containers (Browser Sandbox, Edge Isolate, Data Plane) and mTLS/RPC crossings.
-   - swimlane: UML Activity Swimlane Diagram with parallel actor/service lanes and cross-lane handoff arrows.
-   - timeline-gantt: Millisecond Latency & Streaming Waterfall Timeline comparing blocking stalls vs. parallel sub-5ms streams.
-   - tree-graph: Hierarchical AST, DOM, Server Island, or Git DAG tree with root, branch, and leaf nodes.
-   - quadrant-matrix: 2x2 Architectural Trade-Off Quadrant with intersecting X/Y axes and 4 plotted quadrants.
-   - comparison: Anti-Pattern (Coral Red X) vs. Recommended (Electric Lime Checkmark), reserved strictly for explicit myth-busting comparisons.
-   All text uses clean, legible white hand-drawn marker handwriting (Virgil font style), strictly fitting inside box bounds. Never print hex codes as text on the image.
-4. Presenter Likeness (@alex.patterson): When a presenter cutout or video is requested, depict Alex Patterson (Caucasian man in his mid-40s, short styled light-brown hair, warm blue-green eyes, neatly trimmed salt-and-pepper beard, NO glasses, fitted matte-black crew-neck t-shirt with the screen-printed CodingCat.dev AJ the Cat headphone mascot logo on the center chest, sleek round black Pixel Watch on left wrist, bare right wrist, no rings). In 16:9 thumbnails, overlay Alex's unclipped cutout cleanly on top (z-index: 20) in the Left Third or Right Third with a colored studio rim-light.
-5. Editorial Voice: Direct, pragmatic Senior Solutions Architect tone. Never use em-dashes anywhere. Always use Markdown tables when comparing two or more tools, frameworks, or architectural patterns.
+const GEMINI_STYLE_PRESET = `Always render visuals and copy in the CodingCat.dev 2027 Torn-Paper & Crisp Acoustic Foam Studio aesthetic:
+1. Tight Niche Focus: AI-First Web Engineering on Google (Gemini, Chrome Built-in AI / Gemini Nano, WebMCP, Firebase AI Logic, Stitch, Antigravity) + Cloudflare Edge (Workers, Agents, D1) + Astro/TS, backed by Sanity as the Content Operating System.
+2. Crisp Generated Acoustic Foam Standard: Ground every studio portrait, thumbnail, video bumper, and end-screen against acoustic-foam-wall-ref.jpg (evenly studio-lit alternating vertical-ribbed Royal Purple and horizontal-ribbed Charcoal acoustic wedge tiles, zero grainy webcam wall photos).
+3. Updated 2027 (-40 lbs) Alex Likeness (@alex.patterson): Match alex-2027-likeness-sheet.jpg and alex-2027-ref-01..08.jpg (mid-40s Caucasian man with leaner jawline/build, short light-brown hair, blue-gray eyes, trimmed salt-and-pepper beard, NO glasses, ZERO rings on any finger, sleek round black Pixel Watch on left wrist only, fitted matte-black crew-neck t-shirt with official AJHeadphones.png on chest). Never paste static cutout stickers with neon halos.
+4. 16:9 Thumbnails & 1200x630 Social Covers: Option A2 Torn Warm Chalkboard Paper (#FAF9FC dot grid) left + crisp studio foam portrait right, max 3 focal elements (2 to 4 chunky Nunito Black words, ONE clean hero product/metric card, scene-integrated Alex). Keep key elements inside the center 1200x630 safe zone and leave bottom-right 320x120px clear for the YouTube timestamp. Zero macOS dots, zero hex codes as canvas text.
+5. Official Brand Marks Only: Place AJHeadphones.png large on a pure-white circular medallion when over purple/foam (never pair paw emojis with codingcat.dev). For Sanity, use the official monochrome angular zig-zag symbol + serif Sanity wordmark (never the legacy red square S).
+6. Dual-Theme In-Article Diagrams & Resolve B-Roll Only: Keep technical Diagrams strictly inside articles or DaVinci Resolve V4 overlays using Chalkboard Paper (#FAF9FC / #2A1155) or Obsidian Indigo (#0B1326 / #C084FC) across the 12 engineering archetypes. Never write "Excalidraw" in user-facing UI copy, and never generate #000000 graph-paper UML thumbnails.
+7. Editorial Voice: Direct Senior Solutions Architect tone. Zero em-dashes, en-dashes, or prose double-hyphens anywhere. Always use Markdown tables for comparisons.
 `;
 
-function bundleSkill(skillName: string): string {
+function bundleSkill(skillName: string): string | null {
 	const skillPath = join(SKILLS_DIR, skillName);
 	const skillMdPath = join(skillPath, "SKILL.md");
+	if (!statSync(skillMdPath, { throwIfNoEntry: false })?.isFile()) {
+		return null;
+	}
 	const refsDir = join(skillPath, "references");
 
 	const parts: string[] = [];
@@ -82,9 +74,15 @@ function bundleSkill(skillName: string): string {
 
 function zipSkill(skillName: string): void {
 	const skillPath = join(SKILLS_DIR, skillName);
+	if (!statSync(join(skillPath, "SKILL.md"), { throwIfNoEntry: false })?.isFile()) {
+		return;
+	}
 	const zipOutFile = join(OUT_DIR, `${skillName}.skill.zip`);
 	rmSync(zipOutFile, { force: true });
-	const entries = ["SKILL.md", "references"];
+	const entries = ["SKILL.md"];
+	if (statSync(join(skillPath, "references"), { throwIfNoEntry: false })?.isDirectory()) {
+		entries.push("references");
+	}
 	if (statSync(join(skillPath, "assets"), { throwIfNoEntry: false })?.isDirectory()) {
 		entries.push("assets");
 	}
@@ -100,17 +98,26 @@ function zipSkill(skillName: string): void {
 
 function main(): void {
 	mkdirSync(OUT_DIR, { recursive: true });
+	// Clean stale .bundle.md and .skill.zip files from previous iterations
+	for (const existing of readdirSync(OUT_DIR)) {
+		if (existing.endsWith(".bundle.md") || existing.endsWith(".skill.zip") || existing.endsWith(".txt")) {
+			rmSync(join(OUT_DIR, existing), { force: true });
+		}
+	}
 
-	const skills = readdirSync(SKILLS_DIR).filter((name) =>
-		statSync(join(SKILLS_DIR, name)).isDirectory(),
-	);
+	const skills = readdirSync(SKILLS_DIR)
+		.filter((name) => statSync(join(SKILLS_DIR, name)).isDirectory())
+		.sort();
 
 	const masterParts: string[] = [
-		"# CodingCat.dev Complete Agent Toolkit Bundle (Gemini Web Master Skill)\n",
+		"# CodingCat.dev Complete Agent Toolkit Bundle (Gemini App Master Skill)\n",
 	];
 
 	for (const skill of skills) {
 		const bundled = bundleSkill(skill);
+		if (!bundled) {
+			continue;
+		}
 		const outFile = join(OUT_DIR, `${skill}.bundle.md`);
 		writeFileSync(outFile, bundled, "utf8");
 		zipSkill(skill);
@@ -127,40 +134,41 @@ function main(): void {
 	console.log(`[bundle-gemini-skills] Wrote Gemini Style preset ${styleOutFile}`);
 
 	// Build a single all-in-one Master Skill Zip (codingcatdev-complete-toolkit.skill.zip)
-	// that can be uploaded directly to Gemini Web (gemini.google.com) with all instructions,
-	// references, W3C tokens, 12-archetype diagram templates, AJ mascot assets, and Alex reaction poses.
+	// for direct upload to Gemini App (gemini.google.com) with all 6 canonical skills,
+	// references, W3C tokens, official AJ & Sanity marks, crisp studio foam, and -40 lbs likeness refs.
 	const tmpMasterDir = "/tmp/codingcatdev-master-skill-staging";
 	rmSync(tmpMasterDir, { recursive: true, force: true });
 	mkdirSync(join(tmpMasterDir, "references"), { recursive: true });
 	mkdirSync(join(tmpMasterDir, "assets"), { recursive: true });
 	mkdirSync(join(tmpMasterDir, "tokens"), { recursive: true });
 
+	const masterCoreSkills = [
+		"codingcat-brand-studio",
+		"codingcat-growth-marketing",
+		"codingcat-editorial-crew",
+		"codingcat-podcast-editor",
+		"alex-voice-and-copy",
+		"codingcat-design-system",
+	];
+
 	const masterSkillFrontmatter = `---
 name: codingcatdev-complete-studio
-description: Complete CodingCat.dev Master Skill for Alex Patterson (@alex.patterson). Automatically handles voice & copy (zero em-dashes, mandatory Markdown comparison tables/Tier Lists), 12-archetype dark-mode whiteboard & UML diagrams (Sequence, UML Class, State Machine, Layered Stack, Pipeline, Crow's Foot ERD, C4 Trust Boundaries, Swimlanes, Latency Waterfall, AST/Island Tree, 2x2 Quadrant, and Comparison), 16:9 YouTube thumbnails with unclipped Alex cutouts wearing the AJ the Cat t-shirt, AJ mascot prompts, W3C design system tokens, and Veo 3.1 / Remotion / HyperFrames video walkthroughs.
+description: Complete 2027 CodingCat.dev Studio Skill for Alex Patterson (@alex.patterson): Torn-Paper & crisp foam Brand Studio, -40 lbs 16-Pose Likeness Pack, Growth Marketing, Podcast Story Editor, Design System, and Voice.
 ---
 
 `;
+	const masterSkillSections = masterCoreSkills
+		.map((s) => join(SKILLS_DIR, s, "SKILL.md"))
+		.filter((p) => statSync(p, { throwIfNoEntry: false })?.isFile())
+		.map((p) => readFileSync(p, "utf8").replace(/^---[\s\S]*?---\s*/, "").trim());
+
 	writeFileSync(
 		join(tmpMasterDir, "SKILL.md"),
-		masterSkillFrontmatter +
-			[
-				readFileSync(join(SKILLS_DIR, "codingcat-media-studio", "SKILL.md"), "utf8").replace(/^---[\s\S]*?---\s*/, ""),
-				readFileSync(join(SKILLS_DIR, "codingcat-excalidraw-diagrams", "SKILL.md"), "utf8").replace(/^---[\s\S]*?---\s*/, ""),
-				readFileSync(join(SKILLS_DIR, "alex-voice-and-copy", "SKILL.md"), "utf8").replace(/^---[\s\S]*?---\s*/, ""),
-				readFileSync(join(SKILLS_DIR, "codingcat-design-system", "SKILL.md"), "utf8").replace(/^---[\s\S]*?---\s*/, ""),
-				readFileSync(join(SKILLS_DIR, "codingcat-video-walkthrough-studio", "SKILL.md"), "utf8").replace(/^---[\s\S]*?---\s*/, ""),
-			].join("\n\n---\n\n"),
+		masterSkillFrontmatter + masterSkillSections.join("\n\n---\n\n"),
 		"utf8",
 	);
 
-	for (const coreSkill of [
-		"alex-voice-and-copy",
-		"codingcat-design-system",
-		"codingcat-media-studio",
-		"codingcat-excalidraw-diagrams",
-		"codingcat-video-walkthrough-studio",
-	]) {
+	for (const coreSkill of masterCoreSkills) {
 		const rDir = join(SKILLS_DIR, coreSkill, "references");
 		if (statSync(rDir, { throwIfNoEntry: false })?.isDirectory()) {
 			for (const rf of readdirSync(rDir).filter((f) => f.endsWith(".md"))) {
@@ -169,11 +177,14 @@ description: Complete CodingCat.dev Master Skill for Alex Patterson (@alex.patte
 		}
 	}
 
-	const mediaAssetsDir = join(SKILLS_DIR, "codingcat-media-studio", "assets");
-	if (statSync(mediaAssetsDir, { throwIfNoEntry: false })?.isDirectory()) {
-		for (const af of readdirSync(mediaAssetsDir)) {
-			writeFileSync(join(tmpMasterDir, "assets", af), readFileSync(join(mediaAssetsDir, af)));
-		}
+	const brandAssetsDir = join(SKILLS_DIR, "codingcat-brand-studio", "assets");
+	if (statSync(brandAssetsDir, { throwIfNoEntry: false })?.isDirectory()) {
+		cpSync(brandAssetsDir, join(tmpMasterDir, "assets"), { recursive: true });
+	}
+
+	const repoAj = join(REPO_ROOT, "assets", "AJHeadphones.png");
+	if (statSync(repoAj, { throwIfNoEntry: false })?.isFile()) {
+		cpSync(repoAj, join(tmpMasterDir, "assets", "AJHeadphones.png"));
 	}
 
 	for (const tf of ["tokens.json", "theme.css"]) {
