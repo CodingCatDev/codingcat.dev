@@ -123,6 +123,16 @@ export const contentFields = `
     chapters,
     cues,
     statistics
+  },
+  quickAnswer,
+  testedOn{
+    verifiedDate,
+    versions,
+    repoUrl
+  },
+  faqs[]{
+    question,
+    answer
   }
 `;
 

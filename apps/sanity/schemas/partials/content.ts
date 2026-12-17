@@ -32,6 +32,78 @@ const content = defineType({
 			},
 		}),
 		defineField({
+			name: "quickAnswer",
+			title: "Quick Answer (AEO / GEO TL;DR)",
+			type: "text",
+			rows: 3,
+			description:
+				"40 to 70 word direct technical answer rendered directly below the H1 for readers and AI Answer Engines.",
+			validation: (rule) =>
+				rule
+					.custom((value) => {
+						if (typeof value === "string" && value.trim().length > 480) {
+							return "Keep Quick Answer concise (40 to 70 words, under 480 characters) for clean AI passage extraction.";
+						}
+						return true;
+					})
+					.warning(),
+		}),
+		defineField({
+			name: "testedOn",
+			title: "Tested On (Versions, Date & Companion Repo)",
+			type: "object",
+			options: { collapsible: true, collapsed: true },
+			description:
+				"Concrete runtime versions, verification date, and companion GitHub repository tested by Alex.",
+			fields: [
+				defineField({
+					name: "verifiedDate",
+					title: "Verified Date",
+					type: "date",
+				}),
+				defineField({
+					name: "versions",
+					title: "Tested Versions / Stack",
+					type: "array",
+					of: [{ type: "string" }],
+				}),
+				defineField({
+					name: "repoUrl",
+					title: "Companion GitHub Repo URL",
+					type: "url",
+				}),
+			],
+		}),
+		defineField({
+			name: "faqs",
+			title: "Verified FAQs (Visible + FAQPage JSON-LD)",
+			type: "array",
+			options: { collapsible: true, collapsed: true },
+			description:
+				"Explicit Q&A pairs rendered visibly on the page and mirrored 1:1 in FAQPage structured data.",
+			of: [
+				{
+					type: "object",
+					name: "faqItem",
+					fields: [
+						defineField({
+							name: "question",
+							title: "Question",
+							type: "string",
+							validation: (rule) => rule.required(),
+						}),
+						defineField({
+							name: "answer",
+							title: "Answer",
+							type: "text",
+							rows: 3,
+							validation: (rule) => rule.required(),
+						}),
+					],
+				},
+			],
+		}),
+		defineField({
 			name: "transcript",
 			title: "Transcript & Video Intelligence",
 			type: "reference",
