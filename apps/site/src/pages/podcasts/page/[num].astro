@@ -32,7 +32,7 @@ const items = await sanity.loadQuery(morePodcastQuery, {
 const title = page === 1 ? "Podcasts" : `Podcasts: Page ${page}`;
 const description =
 	page === 1
-		? "Purrfect Web Development podcast episodes, interviews, and conversations."
+		? "Practical Web Development podcast episodes, interviews, and conversations."
 		: `Browse page ${page} of ${totalPages} of CodingCat.dev podcast episodes, developer interviews, and system architecture conversations.`;
 ---
 
@@ -55,7 +55,7 @@ const description =
 	/>
 
 	<div class="mb-24">
-		<SectionHeader title={page === 1 ? "all podcast episodes" : `podcasts (page ${page})`} showHr={false} />
+		<SectionHeader title={page === 1 ? "All Podcast Episodes" : `Podcasts (Page ${page})`} showHr={false} />
 		<InfiniteContentGrid
 			type="podcast"
 			items={items as ContentListItem[]}

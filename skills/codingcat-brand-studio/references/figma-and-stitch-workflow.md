@@ -23,7 +23,7 @@ Use this workflow whenever redesigning `codingcat.dev` sections, creating `/auth
    - Use `create_new_file` / `use_figma` / `generate_figma_design` to assemble reusable frames (`1920x1080` YouTube Safe Zone, `1200x630` Social Safe Zone, Desktop `1440px`, Mobile `390px`).
    - Run `get_screenshot` after every edit and inspect via `brand-critic-checklist.md` before showing Alex.
 3. **Sync Back to Astro 7 & Tailwind v4**:
-   - Translate approved Figma frames via `get_design_context` into Astro components (`apps/site/src/components/`), mapping every token directly to `tokens/theme.css` (`Nunito` display `H1`/`H2`, `Inter` UI/prose, `JetBrains Mono` badges/code, `Virgil` annotations).
+   - Translate approved Figma frames via `get_design_context` into Astro components (`apps/site/src/components/`), mapping every token directly to `tokens/theme.css` (`Plus Jakarta Sans` display `H1` to `H3`, `Inter` UI/prose/labels, `JetBrains Mono` code/endpoints/shortcuts, `Virgil` diagram annotations).
    - Never introduce hardcoded off-brand hex values, never add `"Get Started"` to `#site-header`, and never use em-dashes in UI strings.
 4. **Code-to-Figma Round-Trip**:
    - Capture live Astro pages back into Figma with `send_code_to_figma` so the Brand Kit stays synchronized with production.

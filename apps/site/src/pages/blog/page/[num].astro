@@ -32,7 +32,7 @@ const posts = await sanity.loadQuery(morePostQuery, {
 const title = page === 1 ? "Blog" : `Blog: Page ${page}`;
 const description =
 	page === 1
-		? "Purrfect web development tutorials, articles, and guides."
+		? "Practical web development tutorials, articles, and guides."
 		: `Browse page ${page} of ${totalPages} of CodingCat.dev web development blog posts, architecture guides, and tutorials.`;
 ---
 
@@ -55,7 +55,7 @@ const description =
 	/>
 
 	<div class="mb-24">
-		<SectionHeader title={page === 1 ? "all blog posts" : `blog posts (page ${page})`} showHr={false} />
+		<SectionHeader title={page === 1 ? "All Blog Posts" : `Blog Posts (Page ${page})`} showHr={false} />
 		<InfiniteContentGrid
 			type="post"
 			items={posts as ContentListItem[]}

@@ -54,7 +54,7 @@ const isSmall = size === "sm";
 					data-tag-pill={inPageFilter ? topic.slug : undefined}
 					data-tag-title={inPageFilter ? topic.title : undefined}
 					class:list={[
-						"inline-flex items-center rounded-full border border-[#2A1155] bg-white font-mono font-bold text-[#2A1155] transition-all hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-slate-100 dark:hover:bg-purple-950/60 dark:hover:text-[#C084FC]",
+						"inline-flex items-center rounded-full border border-[#2A1155] bg-white font-sans font-bold text-[#2A1155] transition-all hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-slate-100 dark:hover:bg-purple-950/60 dark:hover:text-[#C084FC]",
 						TagEl === "a" && "hover:-translate-y-0.5",
 						isSmall
 							? "gap-1.5 px-2.5 py-0.5 text-[11px]"
@@ -88,7 +88,7 @@ const isSmall = size === "sm";
 						</>
 					) : (
 						<span
-							class="font-mono font-extrabold text-[#7C3AED] dark:text-[#C084FC]"
+							class="font-sans font-bold text-[#7C3AED] dark:text-[#C084FC]"
 							aria-hidden="true"
 						>
 							#
@@ -101,7 +101,7 @@ const isSmall = size === "sm";
 				<TagEl
 					href={TagEl === "a" ? overflowHref || "/topics" : undefined}
 					class:list={[
-						"inline-flex items-center rounded-full border border-dashed border-[#2A1155]/40 bg-[#EDE9FE] font-mono font-extrabold text-[#7C3AED] transition-colors hover:bg-[#DDD6FE] dark:border-purple-400/40 dark:bg-purple-950/70 dark:text-purple-200",
+						"inline-flex items-center rounded-full border border-dashed border-[#2A1155]/40 bg-[#EDE9FE] font-sans font-bold text-[#7C3AED] transition-colors hover:bg-[#DDD6FE] dark:border-purple-400/40 dark:bg-purple-950/70 dark:text-purple-200",
 						isSmall ? "px-2 py-0.5 text-[10px]" : "px-3 py-1 text-xs",
 					]}
 					title={`${remainingCount} more ${remainingCount === 1 ? "tag" : "tags"}`}

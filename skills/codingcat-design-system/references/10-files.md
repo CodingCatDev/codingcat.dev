@@ -11,7 +11,7 @@ Located at `tokens/tokens.json`, structured according to the W3C Design Tokens C
 | `color.dark.bg` | `plumDark` (`#1D1528`), `surface` (`#281E36`), `card` (`#332645`), `deep` (`#140E1C`) | Dark Warm Plum-Charcoal surfaces (zero cyber-slate `#0B1326`) |
 | `color.light.accent` | `washiMint` (`#86EFAC`), `stampMintBg` (`#DCFCE7`), `inkCoral` (`#F87171`), `coralBg` (`#FEE2E2`) | Layered Non-Yellow Emphasis Kit accents |
 | `color.dark.brand` | `violet` (`#7C3AED`), `violetLip` (`#4C1D95`), `candy` (`#C084FC`) | Primary interactive buttons & borders |
-| `typography.fontFamily` | `display` (`Nunito`), `sans` (`Inter`), `mono` (`JetBrains Mono`), `hand` (`Virgil`) | Canonical 4-font system |
+| `typography.fontFamily` | `display` (`Plus Jakarta Sans`), `sans` (`Inter`), `mono` (`JetBrains Mono` code/endpoints/shortcuts only), `hand` (`Virgil` diagrams only) | Canonical 4-font system |
 | `radius` | `handBorder`, `handBorderRect`, `xl`, `2xl`, `3xl`, `full` | Hand-sketched corner radius scale |
 | `shadow` | `sketchLight`, `sketchDark`, `tactileBtnDark`, `glowPurple` | Hard-offset chalkboard elevation tokens |
 

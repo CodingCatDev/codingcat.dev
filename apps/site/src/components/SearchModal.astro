@@ -109,7 +109,7 @@
 						Ask agent<span id="modal-ask-agent-query" class="text-primary font-semibold"></span>
 					</span>
 				</div>
-				<span class="shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground group-hover:text-foreground">
+				<span class="shrink-0 font-sans text-[10px] font-semibold uppercase tracking-wider text-muted-foreground group-hover:text-foreground">
 					Agent AJ →
 				</span>
 			</button>
@@ -121,7 +121,7 @@
 			class="hidden items-center justify-between gap-2 px-3 py-1.5 border-y border-border/50 text-xs"
 		>
 			<div class="flex items-center gap-1.5 overflow-x-auto">
-				<span class="text-muted-foreground font-mono uppercase tracking-wider text-[10px] mr-1">Filter:</span>
+				<span class="text-muted-foreground font-sans font-semibold uppercase tracking-wider text-[10px] mr-1">Filter:</span>
 				<button
 					type="button"
 					class="modal-filter-pill active-modal-pill rounded-full px-2.5 py-0.5 text-[11px] font-medium border border-border bg-primary text-primary-foreground transition-colors cursor-pointer"
@@ -183,7 +183,7 @@
 		<div id="modal-state-initial" class="flex flex-col gap-4 px-1 pb-2">
 			<!-- RECENTLY ASKED -->
 			<div id="modal-recently-asked-section" class="hidden flex-col gap-1">
-				<div class="px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+				<div class="px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
 					RECENTLY ASKED
 				</div>
 				<div id="modal-recently-asked-list" class="flex flex-col gap-0.5"></div>
@@ -191,7 +191,7 @@
 
 			<!-- RECENTLY VIEWED -->
 			<div id="modal-recently-viewed-section" class="hidden flex-col gap-1">
-				<div class="px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+				<div class="px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
 					RECENTLY VIEWED
 				</div>
 				<div id="modal-recently-viewed-list" class="flex flex-col gap-0.5"></div>
@@ -199,7 +199,7 @@
 
 			<!-- Quick Topic Suggestions -->
 			<div class="flex flex-col gap-1">
-				<div class="px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+				<div class="px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
 					SEARCH SUGGESTIONS
 				</div>
 				<div class="flex flex-col gap-0.5">
@@ -262,7 +262,7 @@
 			>
 				<button
 					type="button"
-					class="modal-decision-pill rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer bg-primary text-primary-foreground"
+					class="modal-decision-pill rounded-full px-2 py-0.5 font-sans text-[10px] font-semibold transition-colors cursor-pointer bg-primary text-primary-foreground"
 					data-decision-provider="clairic"
 					aria-pressed="true"
 				>
@@ -270,7 +270,7 @@
 				</button>
 				<button
 					type="button"
-					class="modal-decision-pill rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
+					class="modal-decision-pill rounded-full px-2 py-0.5 font-sans text-[10px] font-semibold transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
 					data-decision-provider="gemini-decision-2"
 					aria-pressed="false"
 				>
@@ -735,7 +735,7 @@
 				: "";
 
 			const ytBadgeHtml = hit.youtubeUrl
-				? `<span class="shrink-0 rounded-full border border-red-500/20 bg-red-500/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-red-600 dark:text-red-400">▶ YT</span>`
+				? `<span class="shrink-0 rounded-full border border-red-500/20 bg-red-500/10 px-1.5 py-0.5 font-sans text-[9px] font-semibold text-red-600 dark:text-red-400">YT</span>`
 				: "";
 
 			a.innerHTML = `
@@ -743,7 +743,7 @@
 					${thumbHtml}
 					<div class="min-w-0 flex-1">
 						<div class="flex items-center gap-1.5 min-w-0">
-							<span class="shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider ${badge.badgeClass}">
+							<span class="shrink-0 rounded-full border px-1.5 py-0.5 font-sans text-[9px] font-semibold uppercase tracking-wider ${badge.badgeClass}">
 								${escapeHtml(badge.label)}
 							</span>
 							${ytBadgeHtml}

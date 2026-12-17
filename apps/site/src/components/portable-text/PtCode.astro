@@ -97,7 +97,7 @@ const shikiTransformers =
 		<figure class="not-prose duo-card my-6 overflow-hidden">
 			<figcaption class="flex items-center justify-between border-b border-[#DDD6FE]/25 bg-[#1D1528] px-4 py-2 font-mono text-xs font-bold text-[#86EFAC]">
 				<span>{explicitFilename || "MATHEMATICAL FORMULA"}</span>
-				<span class="font-hand text-base text-[#DDD6FE]">equation</span>
+				<span class="font-sans text-xs font-semibold text-[#DDD6FE]">equation</span>
 			</figcaption>
 			<div class="overflow-x-auto bg-[#FAF9FC] px-6 py-5 text-center font-mono text-base font-semibold tracking-wide text-[#2A1155] dark:bg-[#1D1528] dark:text-[#F5F3FF]">
 				{rawCode}
@@ -162,7 +162,7 @@ const shikiTransformers =
 					{filename && (
 						<figcaption class="flex items-center justify-between border-b border-[#C084FC]/25 bg-[#1D1528] px-4 py-2.5 pr-14 font-mono text-xs font-bold text-[#86EFAC]">
 							<span>{filename}</span>
-							<span class="font-hand text-base text-[#DDD6FE]">{language}</span>
+							<span class="font-mono text-xs text-[#DDD6FE]">{language}</span>
 						</figcaption>
 					)}
 					<Code

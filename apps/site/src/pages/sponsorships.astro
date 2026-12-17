@@ -1,5 +1,4 @@
 ---
-import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro";
@@ -59,8 +58,8 @@ const formatUsd = (cents: number) =>
 		<header class="flex flex-col gap-5">
 			<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 				<div class="flex flex-col gap-2">
-					<span class="w-fit rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-						🚀 B2B Developer Marketing &amp; Multi-Channel Distribution
+					<span class="w-fit rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+						B2B Developer Marketing &amp; Multi-Channel Distribution
 					</span>
 					<h1 class="mt-2 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-[#F5F3FF] md:text-6xl">
 						Partner With <span class="text-[#7C3AED] dark:text-[#C084FC]">CodingCat.dev</span>
@@ -69,18 +68,9 @@ const formatUsd = (cents: number) =>
 						<span class="cc-ink-loop-coral">{metrics.totalViews} Channel Views</span>
 						<span class="cc-double-underline">Senior Dev Audience</span>
 					</p>
-					<p class="font-hand text-2xl font-bold text-[#4C1D95] dark:text-[#DDD6FE] max-w-3xl">
+					<p class="font-sans text-lg md:text-xl font-bold text-[#4C1D95] dark:text-[#DDD6FE] max-w-3xl leading-relaxed">
 						Stop buying isolated one-off shout-outs. Partner with Alex Patterson for end-to-end technical deep-dives, 7-platform vertical Shorts syndication, canonical SEO &amp; Agent-Ready (AEO / WebMCP / <code>llms.txt</code>) articles, instant Deal Room invoicing, and live ROI telemetry.
 					</p>
-				</div>
-				<div class="hidden shrink-0 sm:block">
-					<AjAnimatedMascot
-						variant="full-body"
-						state="cool-shades"
-						angle="three-quarter-left"
-						cls="w-28 h-auto"
-						caption="Top ROI Pick!"
-					/>
 				</div>
 			</div>
 
@@ -103,28 +93,28 @@ const formatUsd = (cents: number) =>
 						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
 							<div>
 								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Podcast Mid-Roll</div>
-								<div class="font-mono text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$1,200</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$1,200</div>
 							</div>
 							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Podcast Mid-Roll" data-price="1200" />
 						</label>
 						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
 							<div>
 								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Dedicated Deep-Dive</div>
-								<div class="font-mono text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$2,500</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$2,500</div>
 							</div>
 							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Dedicated Deep-Dive" data-price="2500" />
 						</label>
 						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
 							<div>
 								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Interactive Diagram Embed</div>
-								<div class="font-mono text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$1,500</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$1,500</div>
 							</div>
 							<input type="checkbox" class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Interactive Diagram Embed" data-price="1500" />
 						</label>
 						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
 							<div>
 								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Newsletter Feature</div>
-								<div class="font-mono text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$800</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$800</div>
 							</div>
 							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Newsletter Feature" data-price="800" />
 						</label>
@@ -136,7 +126,7 @@ const formatUsd = (cents: number) =>
 					<div class="w-full max-w-md rotate-1 rounded-2xl border-2 border-dashed border-[#2A1155] bg-white p-6 shadow-sketch-lg dark:border-[#C084FC]/60 dark:bg-[#1D1528]">
 						<div class="mb-4 flex items-center justify-between border-b-2 border-dashed border-[#2A1155]/20 pb-3 dark:border-white/15">
 							<div>
-								<span class="font-mono text-xs font-black uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+								<span class="font-sans text-xs font-black uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
 									ESTIMATE SUMMARY
 								</span>
 							</div>
@@ -144,7 +134,7 @@ const formatUsd = (cents: number) =>
 								<AjHeadphones cls="block size-8" />
 							</div>
 						</div>
-						<ul id="sponsor-receipt-lines" class="space-y-2 font-mono text-xs text-[#2A1155] dark:text-[#DDD6FE]">
+						<ul id="sponsor-receipt-lines" class="space-y-2 font-sans tabular-nums text-xs font-semibold text-[#2A1155] dark:text-[#DDD6FE]">
 							<li class="flex justify-between"><span>Podcast Mid-Roll</span><span>$1,200</span></li>
 							<li class="flex justify-between"><span>Dedicated Deep-Dive</span><span>$2,500</span></li>
 							<li class="flex justify-between"><span>Newsletter Feature</span><span>$800</span></li>
@@ -191,7 +181,7 @@ const formatUsd = (cents: number) =>
 			{pastSponsors.length > 0 && (
 				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border bg-card/60 px-5 py-4">
 					<div class="flex flex-col gap-0.5 shrink-0">
-						<span class="text-[11px] font-mono font-bold uppercase tracking-wider text-primary">
+						<span class="text-[11px] font-sans font-bold uppercase tracking-wider text-primary">
 							Trusted By DevTools &amp; Cloud Teams
 						</span>
 						<a href="/sponsors/page/1" class="text-xs text-muted-foreground hover:text-primary hover:underline">
@@ -221,7 +211,7 @@ const formatUsd = (cents: number) =>
 
 			<!-- Mobile-friendly vertical flywheel summary -->
 			<div class="sm:hidden rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
-				<span class="text-xs font-mono font-bold uppercase tracking-wider text-primary">
+				<span class="text-xs font-sans font-bold uppercase tracking-wider text-primary">
 					Multi-Channel Sponsor Flywheel
 				</span>
 				<div class="grid grid-cols-1 gap-2 text-xs">
@@ -316,7 +306,7 @@ const formatUsd = (cents: number) =>
 							}`}
 						>
 							<div class="flex flex-col gap-3">
-								<span class="text-xs font-mono font-semibold uppercase tracking-wider text-primary">
+								<span class="text-xs font-sans font-semibold uppercase tracking-wider text-primary">
 									{tier.tagline}
 								</span>
 								<h3 class="text-lg font-bold tracking-tight">
@@ -574,7 +564,7 @@ const formatUsd = (cents: number) =>
 								Optional: Lock a 15-Min Sponsor Kickoff Call Now
 							</label>
 							{calendarLiveVerified && (
-								<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
+								<span class="text-[11px] font-sans font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
 									✓ Multi-Calendar Conflict-Free
 								</span>
 							)}
@@ -592,7 +582,7 @@ const formatUsd = (cents: number) =>
 										class="kickoff-slot-btn p-2.5 rounded-lg border border-border bg-background hover:border-primary text-left transition-all cursor-pointer flex flex-col gap-0.5"
 									>
 										<span class="font-semibold text-xs text-foreground">{slot.displayDate}</span>
-										<span class="text-[11px] text-muted-foreground font-mono">{slot.displayTime}</span>
+										<span class="text-[11px] text-muted-foreground font-sans tabular-nums">{slot.displayTime}</span>
 									</button>
 								))
 							}
@@ -633,7 +623,7 @@ const formatUsd = (cents: number) =>
 			<!-- 3-Step Approval & Billing Sidebar -->
 			<aside class="lg:col-span-5 flex flex-col gap-5">
 				<div class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col gap-4">
-					<span class="text-xs font-mono font-bold uppercase tracking-wider text-primary">
+					<span class="text-xs font-sans font-bold uppercase tracking-wider text-primary">
 						Fast-Track Procurement
 					</span>
 					<h3 class="text-xl font-bold tracking-tight text-foreground">
@@ -671,7 +661,7 @@ const formatUsd = (cents: number) =>
 				</div>
 
 				<div class="rounded-2xl border border-border bg-card/60 p-6 flex flex-col gap-2">
-					<span class="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
+					<span class="text-xs font-sans font-bold uppercase tracking-wider text-muted-foreground">
 						Direct Contact
 					</span>
 					<h4 class="text-base font-bold text-foreground">

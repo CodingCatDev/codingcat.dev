@@ -132,12 +132,12 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 	<article class="mx-auto min-w-0 max-w-4xl py-6">
 		<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
 			<div class="flex flex-wrap items-center gap-3">
-				<div class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-					🧶 CodingCat.dev Course
+				<div class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+					CodingCat.dev Course
 				</div>
 				{
 					allLessons.length > 0 && (
-						<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-slate-200">
+						<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-sans text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-slate-200">
 							{allLessons.length} {allLessons.length === 1 ? "Lesson" : "Lessons"}
 						</span>
 					)
@@ -160,7 +160,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 					rel="noopener noreferrer"
 					class="inline-flex items-center gap-2 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:border-[#FF0000] hover:bg-[#FEF2F2] hover:text-[#DC2626] dark:border-white/25 dark:bg-[#281E36] dark:text-white dark:hover:border-red-400"
 				>
-					<span>▶ Watch Course Playlist on YouTube ↗</span>
+					<span>Watch Course Playlist on YouTube ↗</span>
 				</a>
 				{
 					firstLesson?.slug && (
@@ -206,9 +206,9 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 				<section id="course-lessons-section" class="my-10">
 					<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
 						<h2 class="font-display text-3xl font-black text-[#2A1155] dark:text-white">
-							course lessons<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+							Course Lessons<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 						</h2>
-						<span class="font-mono text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">
+						<span class="font-sans text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">
 							{sections.length} {sections.length === 1 ? "Section" : "Sections"} &middot; {allLessons.length} {allLessons.length === 1 ? "Lesson" : "Lessons"}
 						</span>
 					</div>
@@ -240,7 +240,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 															class="group flex h-full min-w-0 max-w-full flex-col justify-between gap-3 overflow-hidden rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#F3E8FF]/60 dark:border-white/20 dark:bg-[#1D1528] dark:hover:border-[#C084FC] dark:hover:bg-[#281E36]"
 														>
 															<div class="flex min-w-0 items-start gap-3">
-																<span class="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md border border-[#7C3AED]/40 bg-[#EDE9FE] px-2 py-0.5 font-mono text-xs font-extrabold text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-[#C084FC]">
+																<span class="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md border border-[#7C3AED]/40 bg-[#EDE9FE] px-2 py-0.5 font-sans text-xs font-extrabold text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-[#C084FC]">
 																	{sIdx + 1}.{lIdx + 1}
 																</span>
 																<div class="min-w-0 flex-1">
@@ -264,9 +264,9 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 																	</div>
 																</div>
 															</div>
-															<div class="flex items-center justify-between border-t border-[#2A1155]/10 pt-2.5 font-mono text-[11px] font-bold text-[#7C3AED] dark:border-white/10 dark:text-[#C084FC]">
+															<div class="flex items-center justify-between border-t border-[#2A1155]/10 pt-2.5 font-sans text-[11px] font-bold text-[#7C3AED] dark:border-white/10 dark:text-[#C084FC]">
 																<span>
-																	{hasVideo ? "▶ Video + Lesson" : "📖 Written Lesson"}
+																	{hasVideo ? "Video + Lesson" : "Written Lesson"}
 																</span>
 																<span class="transition group-hover:translate-x-0.5">
 																	Start Lesson →
@@ -275,7 +275,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 														</a>
 													) : (
 														<div class="flex min-w-0 items-start gap-3 rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm dark:border-white/20 dark:bg-[#1D1528]">
-															<span class="shrink-0 font-mono text-xs font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
+															<span class="shrink-0 font-sans text-xs font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
 																{sIdx + 1}.{lIdx + 1}
 															</span>
 															<span class="min-w-0 break-words font-bold text-[#2A1155] dark:text-slate-100">
@@ -299,7 +299,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 			sanitizedContent.length > 0 && (
 				<section id="course-overview-section" class="my-12">
 					<h2 class="mb-6 font-display text-3xl font-black text-[#2A1155] dark:text-white">
-						course overview<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+						Course Overview<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 					</h2>
 					<PortableTextContent
 						value={sanitizedContent}
@@ -314,7 +314,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 		more.length > 0 && (
 			<aside class="mx-auto max-w-4xl">
 				<hr class="my-12 border-t-2 border-dashed border-[#2A1155]/25 dark:border-white/15" />
-				<SectionHeader title="related deep dives" href="/blog" />
+				<SectionHeader title="Related Deep Dives" href="/blog" />
 				<ContentGrid items={more as unknown as ContentListItem[]} />
 			</aside>
 		)

@@ -678,7 +678,7 @@ function buildMcpHtml(
 	<style>
 		body { background: #1D1528; color: #F8FAFC; font-family: Inter, system-ui, sans-serif; line-height: 1.6; margin: 0; padding: 2rem 1rem; }
 		main { max-width: 960px; margin: 0 auto; }
-		h1, h2 { font-family: Nunito, system-ui, sans-serif; color: #FFFFFF; }
+		h1, h2 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: #FFFFFF; }
 		a { color: #C084FC; }
 		code, pre { font-family: "JetBrains Mono", monospace; }
 		pre { background: #281E36; border: 2px solid #2A1155; border-radius: 12px; padding: 1rem; overflow-x: auto; }
@@ -708,7 +708,7 @@ function buildMcpHtml(
 			<button type="submit">Search</button>
 		</form>
 
-		<form action="https://buttondown.com/api/emails/embed-subscribe/codingcatdev" method="post" toolname="subscribe_newsletter" tooldescription="Subscribe to the CodingCat.dev web development newsletter (The Purrfect Dispatch)">
+		<form action="https://buttondown.com/api/emails/embed-subscribe/codingcatdev" method="post" toolname="subscribe_newsletter" tooldescription="Subscribe to the CodingCat.dev web development newsletter (Weekly Architect Briefing)">
 			<label for="mcp-email">Newsletter:</label>
 			<input id="mcp-email" type="email" name="email" required placeholder="you@example.com" toolparamdescription="Developer email address to subscribe to the CodingCat.dev newsletter" />
 			<input type="hidden" name="embed" value="1" />

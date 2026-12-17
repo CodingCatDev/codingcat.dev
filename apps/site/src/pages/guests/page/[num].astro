@@ -38,7 +38,7 @@ const featuredHref = featuredGuest?.slug
 const title = page === 1 ? "Podcast Guests" : `Podcast Guests: Page ${page}`;
 const description =
 	page === 1
-		? "Guests who have joined us on the Purrfect Web Development podcast."
+		? "Guests who have joined us on the CodingCat.dev Web Development podcast."
 		: `Browse page ${page} of ${totalPages} of engineering leaders and open-source maintainers who joined the CodingCat.dev podcast.`;
 ---
 
@@ -57,15 +57,15 @@ const description =
 	<section class="py-4 md:py-8">
 		{/* Above-the-Fold Header & Callout */}
 		<div class="mb-6">
-			<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-				🎙️ {count}+ CodingCat.dev Podcast Guests
+			<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1.5 font-sans text-xs font-bold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+				{count}+ CodingCat.dev Podcast Guests
 			</span>
-			<h1 class="mt-4 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-6xl">
-				podcast <span class="text-[#7C3AED] dark:text-[#C084FC]">guests</span>
+			<h1 class="mt-4 font-display text-4xl font-extrabold tracking-tight text-[#2A1155] dark:text-white sm:text-6xl">
+				Podcast <span class="text-[#7C3AED] dark:text-[#C084FC]">Guests</span>
 				<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 			</h1>
-			<p class="font-hand mt-2 max-w-2xl text-2xl font-bold text-[#4C1D95] dark:text-purple-200">
-				Open-source maintainers, framework creators, and engineering leaders who have joined us on Purrfect Web Tutorials.
+			<p class="mt-2 max-w-2xl text-base font-medium leading-relaxed text-[#4C1D95] dark:text-purple-200 sm:text-xl">
+				Open-source maintainers, framework creators, and engineering leaders who have joined us on the CodingCat.dev podcast.
 			</p>
 		</div>
 
@@ -93,7 +93,7 @@ const description =
 							)}
 							<div>
 								<span class="cc-rubber-stamp-mint">
-									★ Featured Guest
+									Featured Guest
 								</span>
 								<h2 class="mt-2 font-display text-3xl font-black text-[#2A1155] dark:text-white">
 									{featuredHref ? (
@@ -126,8 +126,8 @@ const description =
 						</div>
 
 						<div class="flex flex-col justify-between gap-3 rounded-2xl border-2 border-dashed border-[#2A1155]/25 bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528] lg:col-span-5">
-							<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
-								🎧 Join the Show
+							<span class="font-sans text-xs font-bold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+								Join the Show
 							</span>
 							<p class="font-display text-lg font-black text-[#2A1155] dark:text-white">
 								Building something awesome in web dev, cloud, or AI?
@@ -148,7 +148,7 @@ const description =
 		}
 
 		<div class="mb-24">
-			<SectionHeader title="all podcast guests" showHr={false} />
+			<SectionHeader title="All Podcast Guests" showHr={false} />
 			<InfiniteContentGrid
 				type="guest"
 				items={items as ContentListItem[]}

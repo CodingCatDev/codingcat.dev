@@ -111,7 +111,7 @@ const partnerHref = topic.partnerUrl
 	<section class="duo-card hand-border my-6 p-6 md:p-10">
 		<div class="grid items-center gap-8 lg:grid-cols-12">
 			<div class="space-y-4 lg:col-span-7">
-				<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200">
+				<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200">
 					{topic.badge}
 				</span>
 
@@ -119,7 +119,7 @@ const partnerHref = topic.partnerUrl
 					{topic.title}<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 				</h1>
 
-				<p class="font-hand text-2xl font-bold text-[#7C3AED] dark:text-[#C084FC]">
+				<p class="font-sans text-lg md:text-2xl font-bold text-[#7C3AED] dark:text-[#C084FC]">
 					{topic.tagline}
 				</p>
 
@@ -170,19 +170,19 @@ const partnerHref = topic.partnerUrl
 							alt={`${topic.title} official logo`}
 							class="hidden max-h-20 w-auto object-contain dark:block"
 						/>
-						<span class="font-mono text-xs font-bold text-[#2A1155]/65 dark:text-slate-400">
+						<span class="font-sans text-xs font-bold text-[#2A1155]/65 dark:text-slate-400">
 							{courses.length} Courses · {matchedPosts.length} Blog Posts · {matchedPodcasts.length} Episodes
 						</span>
 					</div>
 				) : (
 					<div class="flex flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-[#2A1155]/40 bg-[#EDE9FE]/70 p-8 text-center shadow-sketch-sm dark:border-purple-400/30 dark:bg-purple-950/40">
-						<span class="inline-flex size-12 items-center justify-center rounded-2xl border-2 border-[#2A1155] bg-white font-mono text-2xl font-black text-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-[#C084FC]">
+						<span class="inline-flex size-12 items-center justify-center rounded-2xl border-2 border-[#2A1155] bg-white font-sans text-2xl font-black text-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-[#C084FC]">
 							#
 						</span>
 						<span class="font-display text-3xl font-black text-[#2A1155] dark:text-white">
 							{topic.title}
 						</span>
-						<span class="font-mono text-xs font-bold text-[#7C3AED] dark:text-[#C084FC]">
+						<span class="font-sans text-xs font-bold text-[#7C3AED] dark:text-[#C084FC]">
 							{courses.length} Courses · {matchedPosts.length} Blog Posts · {matchedPodcasts.length} Podcast Episodes
 						</span>
 					</div>

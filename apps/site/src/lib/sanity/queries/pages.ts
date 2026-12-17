@@ -87,21 +87,21 @@ export const courseQuery =
 }`);
 
 export const homePageQuery = defineQuery(`*[_type == "settings" ][0]{
-  "latestPodcast": *[_type == "podcast"]|order(date desc)[0]{
+  "latestPodcast": *[_type == "podcast" && defined(slug.current) && defined(title)]|order(date desc, _updatedAt desc)[0]{
       ${baseFieldsNoContent},
       youtube,
       videoCloudinary,
   },
-  "latestPodcasts": *[_type == "podcast"]|order(date desc)[0...4]{
+  "latestPodcasts": *[_type == "podcast" && defined(slug.current) && defined(title)]|order(date desc, _updatedAt desc)[0...4]{
       ${baseFieldsNoContent},
   },
-  "topPodcasts": *[_type == "podcast" && defined(statistics.youtube.viewCount) && statistics.youtube.viewCount > 0]|order(statistics.youtube.viewCount desc)[0...4]{
+  "topPodcasts": *[_type == "podcast" && defined(slug.current) && defined(title) && defined(statistics.youtube.viewCount) && statistics.youtube.viewCount > 0]|order(statistics.youtube.viewCount desc)[0...4]{
       ${baseFieldsNoContent},
   },
-  "latestPosts": *[_type == "post"]|order(date desc)[0...4]{
+  "latestPosts": *[_type == "post" && defined(slug.current) && defined(title)]|order(date desc, _updatedAt desc)[0...4]{
      ${baseFieldsNoContent},
   },
-  "topPosts": *[_type == "post" && defined(statistics.youtube.viewCount) && statistics.youtube.viewCount > 0]|order(statistics.youtube.viewCount desc)[0...4]{
+  "topPosts": *[_type == "post" && defined(slug.current) && defined(title) && defined(statistics.youtube.viewCount) && statistics.youtube.viewCount > 0]|order(statistics.youtube.viewCount desc)[0...4]{
     ${baseFieldsNoContent},
   },
 }`);

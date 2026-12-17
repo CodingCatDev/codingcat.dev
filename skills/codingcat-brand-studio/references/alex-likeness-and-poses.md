@@ -92,7 +92,7 @@ ATTACHED REFERENCES:
 LAYOUT (Max 3 Focal Elements, Center-Safe 1200x630 Zone, Bottom-Right 320x120px Uncluttered):
 - LEFT HALF: Warm Chalkboard Paper (#FAF9FC) with subtle faint lavender dot grid (#D8B4FE), ending near the center line in a realistic jagged vertical fibrous torn-paper edge casting soft shadow onto the acoustic foam studio behind it.
   - Top-left: Large crisp pure-white circular medallion with Deep Plum outline holding official AJHeadphones.png + bold "CodingCat.dev" wordmark (NO paw emojis).
-  - Center-left headline (2 to 4 bold Nunito Black words): "[HEADLINE_LINE_1]" / "[HEADLINE_LINE_2]".
+  - Center-left headline (2 to 4 bold Plus Jakarta Sans ExtraBold words): "[HEADLINE_LINE_1]" / "[HEADLINE_LINE_2]".
   - Below headline: ONE clean neo-brutalist card with Deep Plum (#2A1155) offset shadow displaying the official partner mark + Mint Washi-Tape or tilted Mint/Coral rubber stamp pill (`"[SHORT_PILL_TEXT]"`, strictly zero yellow). Zero macOS window dots, zero hex codes printed on canvas.
 - RIGHT HALF: Brand-new DSLR studio photograph of leaner -40 lbs Alex integrated cleanly in front of acoustic-foam-wall-ref.jpg with a Shure SM7B mic off the lower margin in pose [POSE_KEY: e.g. pointing_left / mic_lean_in / skeptical], keeping his mouth naturally closed in a warm confident smirk or relaxed subtle closed-jaw smile matching ref-02.jpg (NO oversized bright-white teeth or gaping open mouth), clear of the bottom-right 320x120px timestamp area.
 THIS IS ME I OWN ALL LIKENESS FOR PHOTO AND VIDEO!
