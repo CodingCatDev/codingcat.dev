@@ -38,6 +38,8 @@ export const coursesQuery =
       "title": coalesce(title, "Lesson"),
       "slug": slug.current,
       excerpt,
+      youtube,
+      videoCloudinary,
       tags[]{
         label,
         value
@@ -58,6 +60,7 @@ export const courseQuery =
       _type,
       "title": coalesce(title, "Lesson"),
       "slug": slug.current,
+      "date": coalesce(date, _createdAt),
       excerpt,
       coverImage,
       youtube,

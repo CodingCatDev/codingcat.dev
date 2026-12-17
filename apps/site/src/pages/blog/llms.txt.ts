@@ -30,7 +30,7 @@ export const GET: APIRoute = async ({ locals }) => {
 		console.warn("Failed to fetch posts for /blog/llms.txt:", err);
 	}
 
-	let content = `# CodingCat.dev Blog — Tutorials & Architecture Guides
+	let content = `# CodingCat.dev Blog: Tutorials & Architecture Guides
 
 > Scoped LLM directory of CodingCat.dev blog posts, tutorials, and technical articles. Each URL supports \`/index.md\`, \`.md\`, or \`Accept: text/markdown\`. For the site-wide index see ${origin}/llms.txt.
 

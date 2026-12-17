@@ -533,13 +533,13 @@ export const POST: APIRoute = async ({ request }) => {
 						extracted.contentType === "transcript"
 					) {
 						const recentYoutube = await sanityClient.fetch(
-							`*[_type == "transcript" && (!defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"])] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit]{
+							`*[_type == "transcript" && (!defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0)))] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit]{
 								title,
 								_type,
 								"slug": contentRef->slug.current,
 								"parentType": contentRef->_type,
 								"parentSlug": contentRef->slug.current,
-								"parentCourseSlug": select(contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current, null),
+								"parentCourseSlug": select(contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current, null),
 								"date": coalesce(publishedAt, _createdAt),
 								"excerpt": coalesce(summary, description),
 								"youtube": youtubeUrl,
@@ -569,11 +569,11 @@ export const POST: APIRoute = async ({ request }) => {
 													? ["sponsor"]
 													: ["course", "podcast", "post", "newsletter"];
 						const recent = await sanityClient.fetch(
-							`*[_type in $types && defined(slug.current) && coalesce(archived, false) != true] | order(date desc, _createdAt desc)[0...$limit]{
+							`*[_type in $types && defined(slug.current) && coalesce(archived, false) != true && (_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0)] | order(date desc, _createdAt desc)[0...$limit]{
 								title,
 								_type,
 								"slug": slug.current,
-								"courseSlug": select(_type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current, null),
+								"courseSlug": select(_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current, null),
 								date,
 								excerpt,
 								"youtube": coalesce(youtube, listenLinks.youtube, transcript->youtubeUrl),
@@ -592,13 +592,13 @@ export const POST: APIRoute = async ({ request }) => {
 					}
 				} else if (extracted.intent === "top_videos") {
 					const topVideos = await sanityClient.fetch(
-						`*[_type in ["podcast", "post", "course", "lesson", "transcript"] && (defined(slug.current) || _type == "transcript") && (defined(youtube) || defined(youtubeUrl)) && (_type != "transcript" || !defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"])] | order(coalesce(statistics.viewCount, statistics.youtube.viewCount, transcript->statistics.viewCount, 0) desc, coalesce(date, publishedAt, _createdAt) desc)[0...$limit]{
+						`*[_type in ["podcast", "post", "course", "lesson", "transcript"] && (defined(slug.current) || _type == "transcript") && coalesce(archived, false) != true && (_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0) && (defined(youtube) || defined(youtubeUrl)) && (_type != "transcript" || !defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0)))] | order(coalesce(statistics.viewCount, statistics.youtube.viewCount, transcript->statistics.viewCount, 0) desc, coalesce(date, publishedAt, _createdAt) desc)[0...$limit]{
 							title,
 							_type,
 							"slug": coalesce(slug.current, contentRef->slug.current),
 							"parentType": contentRef->_type,
 							"parentSlug": contentRef->slug.current,
-							"parentCourseSlug": select(_type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current, contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current, null),
+							"parentCourseSlug": select(_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current, contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current, null),
 							"date": coalesce(date, publishedAt, _createdAt),
 							"excerpt": coalesce(excerpt, summary, description),
 							"youtube": coalesce(youtube, youtubeUrl, listenLinks.youtube, transcript->youtubeUrl),
@@ -932,13 +932,13 @@ export const POST: APIRoute = async ({ request }) => {
 						if (rawType.includes("youtube") || rawType.includes("video")) {
 							try {
 								const recentYt = await sanityClient.fetch(
-									`*[_type == "transcript" && (!defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"])] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit]{
+									`*[_type == "transcript" && (!defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0)))] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit]{
 										title,
 										_type,
 										"slug": contentRef->slug.current,
 										"parentType": contentRef->_type,
 										"parentSlug": contentRef->slug.current,
-										"parentCourseSlug": select(contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current, null),
+										"parentCourseSlug": select(contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current, null),
 										"date": coalesce(publishedAt, _createdAt),
 										"excerpt": coalesce(summary, description),
 										"youtube": youtubeUrl,
@@ -967,11 +967,11 @@ export const POST: APIRoute = async ({ request }) => {
 											: ["course", "podcast", "post", "newsletter"];
 						try {
 							const recent = await sanityClient.fetch(
-								`*[_type in $types && defined(slug.current) && coalesce(archived, false) != true] | order(date desc, _createdAt desc)[0...$limit]{
+								`*[_type in $types && defined(slug.current) && coalesce(archived, false) != true && (_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0)] | order(date desc, _createdAt desc)[0...$limit]{
 									title,
 									_type,
 									"slug": slug.current,
-									"courseSlug": select(_type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current, null),
+									"courseSlug": select(_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current, null),
 									date,
 									excerpt,
 									"youtube": coalesce(youtube, listenLinks.youtube, transcript->youtubeUrl),

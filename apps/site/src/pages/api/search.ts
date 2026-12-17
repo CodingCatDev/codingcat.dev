@@ -133,12 +133,12 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 		try {
 			if (effectiveType === "youtube") {
 				const recentYoutube = await locals.sanity.fetchPublished(
-					`*[_type == "transcript" && (!defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"])] | order(coalesce(publishedAt, _createdAt) desc)[0...20]{
+					`*[_type == "transcript" && (!defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0)))] | order(coalesce(publishedAt, _createdAt) desc)[0...20]{
 						_id,
 						_type,
 						title,
 						"slug": coalesce(contentRef->slug.current, youtubeId),
-						"courseSlug": select(contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current, null),
+						"courseSlug": select(contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current, null),
 						"parentType": contentRef->_type,
 						"parentSlug": contentRef->slug.current,
 						"excerpt": coalesce(summary, description),
@@ -171,12 +171,12 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 											? ["sponsor"]
 											: ["course", "podcast", "post", "newsletter"];
 				const recentResult = await locals.sanity.fetchPublished(
-					`*[_type in $types && defined(slug.current) && coalesce(archived, false) != true] | order(date desc, _createdAt desc)[0...20]{
+					`*[_type in $types && defined(slug.current) && coalesce(archived, false) != true && (_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0)] | order(date desc, _createdAt desc)[0...20]{
 						_id,
 						_type,
 						title,
 						"slug": slug.current,
-						"courseSlug": select(_type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current, null),
+						"courseSlug": select(_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current, null),
 						"excerpt": coalesce(excerpt, transcript->summary),
 						"youtube": coalesce(youtube, listenLinks.youtube, transcript->youtubeUrl),
 						"youtubeId": transcript->youtubeId,
@@ -196,14 +196,14 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 	} else if (extracted?.intent === "top_videos") {
 		try {
 			const topVideoResult = await locals.sanity.fetchPublished(
-				`*[_type in ["podcast", "post", "course", "lesson", "transcript"] && (defined(slug.current) || _type == "transcript") && (defined(youtube) || defined(youtubeUrl)) && (_type != "transcript" || !defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"])] | order(coalesce(statistics.viewCount, statistics.youtube.viewCount, transcript->statistics.viewCount, 0) desc, coalesce(date, publishedAt, _createdAt) desc)[0...20]{
+				`*[_type in ["podcast", "post", "course", "lesson", "transcript"] && (defined(slug.current) || _type == "transcript") && coalesce(archived, false) != true && (_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0) && (defined(youtube) || defined(youtubeUrl)) && (_type != "transcript" || !defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0)))] | order(coalesce(statistics.viewCount, statistics.youtube.viewCount, transcript->statistics.viewCount, 0) desc, coalesce(date, publishedAt, _createdAt) desc)[0...20]{
 					_id,
 					_type,
 					title,
 					"slug": coalesce(slug.current, contentRef->slug.current, youtubeId),
 					"courseSlug": select(
-						_type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current,
-						contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current,
+						_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current,
+						contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current,
 						null
 					),
 					"parentType": contentRef->_type,

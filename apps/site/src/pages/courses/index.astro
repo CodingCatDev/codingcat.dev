@@ -7,7 +7,7 @@
  *
  * Features:
  * - Signature Winding Timeline Spine layout with dynamic re-numbering & left/right alternation when filtered
- * - Track Filter Tabs (`All Courses`, `2026 Flagships`, `The Odin Project`, `Frameworks & UI`)
+ * - Track Filter Tabs (`All Tracks`, `2026 Flagships`, `Frameworks & UI`)
  * - 110+ Logo Tag Pills (`<TopicFilterStrip>`) & Live Keyword Search (`?topic=`, `?track=`, `?q=`)
  * - Clickable Brand Logo Tag Pills (`<TagPills>`) on every Course Card
  */
@@ -17,6 +17,7 @@ import TopicFilterStrip from "@/components/TopicFilterStrip.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { coursesQuery } from "@/lib/sanity/queries";
 import type { CoverImage as CoverImageType } from "@/lib/sanity/types.gen";
+import { LEGACY_HANDWRITTEN_NO_VIDEO_COURSES } from "@/lib/seo-indexability";
 import {
 	getTopicBySlug,
 	resolveItemTopics,
@@ -29,6 +30,8 @@ interface CourseLessonSummary {
 	title?: string | null;
 	slug?: string | null;
 	excerpt?: string | null;
+	youtube?: string | null;
+	videoCloudinary?: { asset?: { _ref?: string } } | null;
 	tags?: SanityTagItem[] | null;
 }
 
@@ -44,6 +47,8 @@ interface CourseListItem {
 	slug?: string | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
+	youtube?: string | null;
+	videoCloudinary?: { asset?: { _ref?: string } } | null;
 	lessonsCount?: number | null;
 	tags?: SanityTagItem[] | null;
 	sections?: CourseSectionSummary[] | null;
@@ -57,7 +62,7 @@ const initialTopicParam = Astro.url.searchParams.get("topic")?.trim() || "";
 const initialTopicDef = initialTopicParam
 	? getTopicBySlug(initialTopicParam)
 	: undefined;
-const initialTrackParam = (
+const rawInitialTrackParam = (
 	Astro.url.searchParams.get("track")?.trim() || "all"
 ).toLowerCase();
 const initialQueryParam = Astro.url.searchParams.get("q")?.trim() || "";
@@ -82,17 +87,8 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		textColor: "#166534",
 		badge: "Model Context Protocol",
 	},
-	"zero-cold-start-edge-stack": {
-		rank: 2,
-		track: "flagship",
-		tier: "2026 Flagship · Edge Stack",
-		color: "#EDE9FE",
-		lip: "#2A1155",
-		textColor: "#5B21B6",
-		badge: "Astro 7, Workers, D1 & Auth",
-	},
 	"sanity-content-operating-system": {
-		rank: 3,
+		rank: 2,
 		track: "flagship",
 		tier: "2026 Flagship · Content OS",
 		color: "#FEE2E2",
@@ -100,17 +96,8 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		textColor: "#991B1B",
 		badge: "Sanity Content OS",
 	},
-	"full-stack-ai-agents-typescript": {
-		rank: 4,
-		track: "flagship",
-		tier: "2026 Flagship · AI Agents",
-		color: "#7C3AED",
-		lip: "#2A1155",
-		textColor: "#FFFFFF",
-		badge: "TypeScript AI Agents",
-	},
 	"cloudflare-agents-durable-workflows-typescript": {
-		rank: 5,
+		rank: 3,
 		track: "flagship",
 		tier: "2026 Flagship · Edge Agents",
 		color: "#EDE9FE",
@@ -119,7 +106,7 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		badge: "Durable Objects & Workflows",
 	},
 	"tanstack-start-type-safe-full-stack-react": {
-		rank: 6,
+		rank: 4,
 		track: "flagship",
 		tier: "2026 Flagship · Full-Stack React",
 		color: "#DCFCE7",
@@ -128,130 +115,13 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		badge: "TanStack Start & Drizzle",
 	},
 	"local-first-web-apps-pglite-electric-sql": {
-		rank: 7,
+		rank: 5,
 		track: "flagship",
 		tier: "2026 Flagship · Local-First SQL",
 		color: "#BAE6FD",
 		lip: "#2A1155",
 		textColor: "#0369A1",
 		badge: "PGlite WASM Postgres",
-	},
-	"browser-webgpu-local-llms-transformers-js": {
-		rank: 8,
-		track: "flagship",
-		tier: "2026 Flagship · Browser WebGPU AI",
-		color: "#86EFAC",
-		lip: "#2A1155",
-		textColor: "#166534",
-		badge: "WebGPU & Transformers.js",
-	},
-	"stripe-billing-edge-webhooks-d1-entitlements": {
-		rank: 9,
-		track: "flagship",
-		tier: "2026 Flagship · Edge SaaS Billing",
-		color: "#EDE9FE",
-		lip: "#2A1155",
-		textColor: "#5B21B6",
-		badge: "Stripe Webhooks & D1",
-	},
-	"playwright-e2e-testing-for-ai-and-edge-apps": {
-		rank: 10,
-		track: "flagship",
-		tier: "2026 Flagship · Deterministic E2E",
-		color: "#86EFAC",
-		lip: "#2A1155",
-		textColor: "#166534",
-		badge: "Playwright E2E Testing",
-	},
-	"cloudflare-queues-r2-event-pipelines": {
-		rank: 11,
-		track: "flagship",
-		tier: "2026 Flagship · Event Pipelines",
-		color: "#DDD6FE",
-		lip: "#2A1155",
-		textColor: "#4C1D95",
-		badge: "Cloudflare Queues & R2",
-	},
-	"monorepo-architecture-pnpm-turborepo-changesets": {
-		rank: 12,
-		track: "flagship",
-		tier: "2026 Flagship · Monorepo Systems",
-		color: "#BAE6FD",
-		lip: "#2A1155",
-		textColor: "#0369A1",
-		badge: "pnpm & Turborepo CI",
-	},
-	"odin-web-development-foundations": {
-		rank: 20,
-		track: "odin",
-		tier: "Odin Project 1 · Foundations",
-		color: "#86EFAC",
-		lip: "#2A1155",
-		textColor: "#166534",
-		badge: "HTML, CSS, Flexbox & JS",
-	},
-	"odin-git-and-github-workflows": {
-		rank: 21,
-		track: "odin",
-		tier: "Odin Project 2 · Git & GitHub",
-		color: "#FEE2E2",
-		lip: "#2A1155",
-		textColor: "#991B1B",
-		badge: "Git Internals & Rebase",
-	},
-	"odin-intermediate-html-and-css-grid": {
-		rank: 22,
-		track: "odin",
-		tier: "Odin Project 3 · CSS Grid & Forms",
-		color: "#FBCFE8",
-		lip: "#2A1155",
-		textColor: "#9D174D",
-		badge: "Grid & Subgrid",
-	},
-	"odin-javascript-deep-dive": {
-		rank: 23,
-		track: "odin",
-		tier: "Odin Project 4 · JS Deep Dive",
-		color: "#EDE9FE",
-		lip: "#2A1155",
-		textColor: "#5B21B6",
-		badge: "Event Loop, Closures & TDD",
-	},
-	"odin-advanced-html-css-and-a11y": {
-		rank: 24,
-		track: "odin",
-		tier: "Odin Project 5 · Motion & A11y",
-		color: "#BAE6FD",
-		lip: "#2A1155",
-		textColor: "#0369A1",
-		badge: "View Transitions & WCAG",
-	},
-	"odin-modern-react-and-typescript": {
-		rank: 25,
-		track: "odin",
-		tier: "Odin Project 6 · React 19 & TS",
-		color: "#EDE9FE",
-		lip: "#2A1155",
-		textColor: "#5B21B6",
-		badge: "React 19 & Astro Islands",
-	},
-	"odin-databases-and-sql": {
-		rank: 26,
-		track: "odin",
-		tier: "Odin Project 7 · SQL & Drizzle",
-		color: "#86EFAC",
-		lip: "#2A1155",
-		textColor: "#166534",
-		badge: "SQL Indexing & D1",
-	},
-	"odin-nodejs-backend-and-getting-hired": {
-		rank: 27,
-		track: "odin",
-		tier: "Odin Project 8 · Backend & Career",
-		color: "#7C3AED",
-		lip: "#2A1155",
-		textColor: "#FFFFFF",
-		badge: "Hono RPC & Getting Hired",
 	},
 	"css-animations": {
 		rank: 40,
@@ -262,17 +132,8 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		textColor: "#9D174D",
 		badge: "UI & Modern CSS",
 	},
-	"intro-to-svelte": {
-		rank: 41,
-		track: "frameworks",
-		tier: "Reactive UI Track",
-		color: "#EDE9FE",
-		lip: "#2A1155",
-		textColor: "#5B21B6",
-		badge: "Frontend Frameworks",
-	},
 	"intro-to-solid-js": {
-		rank: 42,
+		rank: 41,
 		track: "frameworks",
 		tier: "Fine-Grained Reactivity",
 		color: "#86EFAC",
@@ -281,7 +142,7 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		badge: "Frontend Frameworks",
 	},
 	svelte: {
-		rank: 43,
+		rank: 42,
 		track: "frameworks",
 		tier: "Component Architecture",
 		color: "#FEE2E2",
@@ -290,7 +151,7 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		badge: "Svelte Deep Dive",
 	},
 	"sveltekit-firebase": {
-		rank: 44,
+		rank: 43,
 		track: "frameworks",
 		tier: "Full-Stack Apps",
 		color: "#BAE6FD",
@@ -298,32 +159,12 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		textColor: "#0369A1",
 		badge: "SvelteKit & Firebase",
 	},
-	angularmaterial: {
-		rank: 45,
-		track: "frameworks",
-		tier: "Enterprise UI Systems",
-		color: "#BAE6FD",
-		lip: "#2A1155",
-		textColor: "#0369A1",
-		badge: "Design Systems",
-	},
 };
 
 function resolveCourseMeta(course: CourseListItem, fallbackIdx: number): CourseOrderMeta {
 	const slug = course.slug ?? "";
 	if (LEARNING_ORDER[slug]) {
 		return LEARNING_ORDER[slug];
-	}
-	if (slug.startsWith("odin-")) {
-		return {
-			rank: 30 + fallbackIdx,
-			track: "odin",
-			tier: "Odin Project Series",
-			color: "#DCFCE7",
-			lip: "#2A1155",
-			textColor: "#166534",
-			badge: "Full-Stack Foundations",
-		};
 	}
 	return {
 		rank: 15 + fallbackIdx,
@@ -336,11 +177,47 @@ function resolveCourseMeta(course: CourseListItem, fallbackIdx: number): CourseO
 	};
 }
 
-const courses = [...rawCourses].sort((a, b) => {
-	const rA = LEARNING_ORDER[a.slug ?? ""]?.rank ?? 35;
-	const rB = LEARNING_ORDER[b.slug ?? ""]?.rank ?? 35;
-	return rA - rB;
+function hasRealLessonVideo(
+	lesson: CourseLessonSummary | null | undefined,
+): boolean {
+	return Boolean(
+		lesson?.youtube ||
+			lesson?.videoCloudinary?.asset?._ref?.startsWith("file-"),
+	);
+}
+
+const courses = [...rawCourses]
+	.filter((course) => {
+		const slug = course.slug ?? "";
+		const lessons = (course.sections ?? []).flatMap((s) => s?.lessons ?? []);
+		const videoLessonsCount = lessons.filter((l) =>
+			hasRealLessonVideo(l),
+		).length;
+		return (
+			videoLessonsCount > 0 || LEGACY_HANDWRITTEN_NO_VIDEO_COURSES.has(slug)
+		);
+	})
+	.sort((a, b) => {
+		const rA = LEARNING_ORDER[a.slug ?? ""]?.rank ?? 35;
+		const rB = LEARNING_ORDER[b.slug ?? ""]?.rank ?? 35;
+		return rA - rB;
+	});
+
+const trackPreCounts: Record<CourseTrack, number> = {
+	flagship: 0,
+	odin: 0,
+	frameworks: 0,
+};
+courses.forEach((course, idx) => {
+	trackPreCounts[resolveCourseMeta(course, idx).track]++;
 });
+
+const initialTrackParam =
+	rawInitialTrackParam === "all" ||
+	(rawInitialTrackParam in trackPreCounts &&
+		trackPreCounts[rawInitialTrackParam as CourseTrack] > 0)
+		? rawInitialTrackParam
+		: "all";
 
 const enrichedCourses = courses.map((course, idx) => {
 	const meta = resolveCourseMeta(course, idx);
@@ -348,6 +225,10 @@ const enrichedCourses = courses.map((course, idx) => {
 		.map((s) => s?.title || "")
 		.filter(Boolean);
 	const lessons = (course.sections ?? []).flatMap((s) => s?.lessons ?? []);
+	const videoLessonsCount = lessons.filter((l) =>
+		hasRealLessonVideo(l),
+	).length;
+	const totalLessonsCount = lessons.length || course.lessonsCount || 0;
 	const lessonTitles = lessons.map((l) => l?.title || "").filter(Boolean);
 	const lessonExcerpts = lessons.map((l) => l?.excerpt || "").filter(Boolean);
 	const lessonTags = lessons.flatMap((l) => l?.tags ?? []);
@@ -390,6 +271,8 @@ const enrichedCourses = courses.map((course, idx) => {
 	return {
 		course,
 		meta,
+		videoLessonsCount,
+		totalLessonsCount,
 		combinedTags,
 		topicSlugs,
 		searchHaystack,
@@ -398,13 +281,16 @@ const enrichedCourses = courses.map((course, idx) => {
 	};
 });
 
-const totalLessonsCount = enrichedCourses.reduce(
-	(acc, item) => acc + (item.course.lessonsCount || 0),
+const totalVideoLessonsCount = enrichedCourses.reduce(
+	(acc, item) => acc + item.videoLessonsCount,
 	0,
 );
-const initialVisibleCount = enrichedCourses.filter(
-	(c) => c.initiallyVisible,
-).length;
+const initialVisibleCourses = enrichedCourses.filter((c) => c.initiallyVisible);
+const initialVisibleCount = initialVisibleCourses.length;
+const initialVisibleVideoLessons = initialVisibleCourses.reduce(
+	(acc, item) => acc + item.videoLessonsCount,
+	0,
+);
 const flagshipCount = enrichedCourses.filter(
 	(c) => c.meta.track === "flagship",
 ).length;
@@ -415,39 +301,53 @@ const frameworksCount = enrichedCourses.filter(
 	(c) => c.meta.track === "frameworks",
 ).length;
 
+const trackCounts: Record<CourseTrack, number> = {
+	flagship: flagshipCount,
+	odin: odinCount,
+	frameworks: frameworksCount,
+};
+
 const COURSE_TRACK_SECTIONS: Array<{
 	id: CourseTrack;
+	tabLabel: string;
 	badge: string;
 	title: string;
 	subtitle: string;
 }> = [
 	{
 		id: "flagship",
+		tabLabel: "2026 Flagships",
 		badge: "2026 Flagships",
 		title: "Flagship Production Courses",
 		subtitle:
-			"Hands-on courses covering Model Context Protocol (MCP), Zero-Cold-Start Edge Stacks, Sanity Content OS, and TypeScript AI Agents.",
+			"Hands-on courses covering Model Context Protocol (MCP), Sanity Content OS, Cloudflare Agents & Durable Workflows, TanStack Start, and Local-First PGlite.",
 	},
 	{
 		id: "odin",
-		badge: "Modernized Odin Path",
-		title: "The Odin Project Series",
+		tabLabel: "Foundations",
+		badge: "Foundations",
+		title: "Foundations Track",
 		subtitle:
-			"Step-by-step web engineering foundations from HTML, CSS Grid, and Git internals to React 19, SQL indexing, and Hono RPC.",
+			"Step-by-step web engineering foundations.",
 	},
 	{
 		id: "frameworks",
+		tabLabel: "Frameworks & UI",
 		badge: "Frameworks & UI",
 		title: "Frameworks & Reactive UI",
 		subtitle:
-			"Deep dives into fine-grained reactivity, component systems, CSS motion, SvelteKit, and SolidJS.",
+			"Deep dives into fine-grained reactivity, component systems, CSS motion, Svelte, SvelteKit, and SolidJS.",
 	},
 ];
+
+const visibleTrackSections = COURSE_TRACK_SECTIONS.filter(
+	(section) => trackCounts[section.id] > 0,
+);
 ---
 
 <BaseLayout
 	title="Courses & Lessons | CodingCat.dev"
-	description="Explore CodingCat.dev hands-on courses and video lessons covering Model Context Protocol (MCP), Astro 7, Cloudflare Workers, D1, Better-Auth, Sanity Content OS, The Odin Project, and Full-Stack AI Agents in TypeScript."
+	description="Explore CodingCat.dev hands-on courses and video lessons covering Model Context Protocol (MCP), Sanity Content OS, Cloudflare Agents & Durable Workflows, TanStack Start, Local-First PGlite, CSS Animations, Svelte, and SvelteKit."
 >
 	<section
 		class="py-8 md:py-12"
@@ -459,14 +359,14 @@ const COURSE_TRACK_SECTIONS: Array<{
 		{/* Top Hero Banner */}
 		<div class="mx-auto max-w-5xl text-center sm:text-left">
 			<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1.5 font-sans text-xs font-bold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-				{enrichedCourses.length} Hands-On Courses &middot; {totalLessonsCount} Video Lessons
+				{enrichedCourses.length} Hands-On Courses &middot; {totalVideoLessonsCount} Video Lessons
 			</span>
 			<h1 class="mt-4 font-display text-4xl font-extrabold tracking-tight text-[#2A1155] dark:text-white sm:text-6xl">
 				Pick Your <span class="text-[#7C3AED] dark:text-[#C084FC]">Next</span>{" "}
 				Course<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 			</h1>
 			<p class="mt-3 max-w-2xl text-base font-medium leading-relaxed text-[#4C1D95] dark:text-purple-200 sm:text-xl">
-				Start with our 2026 Flagship Courses on MCP, the Zero-Cold-Start Edge Stack, Sanity Content OS, and TypeScript AI Agents, or follow our modernized Odin Project path.
+				Start with our 2026 Flagship Courses on MCP, Sanity Content OS, Cloudflare Agents, TanStack Start, and Local-First PGlite, or dive into Svelte, SvelteKit, and CSS Animations.
 			</p>
 		</div>
 
@@ -492,45 +392,25 @@ const COURSE_TRACK_SECTIONS: Array<{
 					>
 						All Tracks ({enrichedCourses.length})
 					</button>
-					<button
-						type="button"
-						data-course-track-tab="flagship"
-						aria-selected={initialTrackParam === "flagship" ? "true" : "false"}
-						class:list={[
-							"course-track-btn rounded-full border-2 border-[#2A1155] px-4 py-1.5 font-display text-xs font-extrabold shadow-sketch-sm transition hover:-translate-y-0.5 cursor-pointer",
-							initialTrackParam === "flagship"
-								? "bg-[#7C3AED] text-white dark:border-white/50"
-								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100",
-						]}
-					>
-						2026 Flagships ({flagshipCount})
-					</button>
-					<button
-						type="button"
-						data-course-track-tab="odin"
-						aria-selected={initialTrackParam === "odin" ? "true" : "false"}
-						class:list={[
-							"course-track-btn rounded-full border-2 border-[#2A1155] px-4 py-1.5 font-display text-xs font-extrabold shadow-sketch-sm transition hover:-translate-y-0.5 cursor-pointer",
-							initialTrackParam === "odin"
-								? "bg-[#7C3AED] text-white dark:border-white/50"
-								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100",
-						]}
-					>
-						The Odin Project ({odinCount})
-					</button>
-					<button
-						type="button"
-						data-course-track-tab="frameworks"
-						aria-selected={initialTrackParam === "frameworks" ? "true" : "false"}
-						class:list={[
-							"course-track-btn rounded-full border-2 border-[#2A1155] px-4 py-1.5 font-display text-xs font-extrabold shadow-sketch-sm transition hover:-translate-y-0.5 cursor-pointer",
-							initialTrackParam === "frameworks"
-								? "bg-[#7C3AED] text-white dark:border-white/50"
-								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100",
-						]}
-					>
-						Frameworks &amp; UI ({frameworksCount})
-					</button>
+					{
+						visibleTrackSections.map((trackSection) => (
+							<button
+								type="button"
+								data-course-track-tab={trackSection.id}
+								aria-selected={
+									initialTrackParam === trackSection.id ? "true" : "false"
+								}
+								class:list={[
+									"course-track-btn rounded-full border-2 border-[#2A1155] px-4 py-1.5 font-display text-xs font-extrabold shadow-sketch-sm transition hover:-translate-y-0.5 cursor-pointer",
+									initialTrackParam === trackSection.id
+										? "bg-[#7C3AED] text-white dark:border-white/50"
+										: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100",
+								]}
+							>
+								{trackSection.tabLabel} ({trackCounts[trackSection.id]})
+							</button>
+						))
+					}
 				</div>
 
 				{/* Live Search Input */}
@@ -556,7 +436,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 						variant="inline"
 					/>
 					<span data-courses-count-label class="ml-1">
-						Showing {initialVisibleCount} of {enrichedCourses.length} courses ({totalLessonsCount} video lessons)
+						Showing {initialVisibleCount} of {enrichedCourses.length} courses ({initialVisibleVideoLessons} video lessons)
 					</span>
 					<span
 						data-courses-active-topic-badge
@@ -602,7 +482,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 		{/* Track-Grouped 2-Column Responsive Courses Grid */}
 		<div class="mx-auto mt-12 max-w-5xl space-y-14" data-courses-list>
 			{
-				COURSE_TRACK_SECTIONS.map((trackSection) => {
+				visibleTrackSections.map((trackSection) => {
 					const trackCourses = enrichedCourses.filter(
 						(entry) => entry.meta.track === trackSection.id,
 					);
@@ -645,19 +525,26 @@ const COURSE_TRACK_SECTIONS: Array<{
 									const {
 										course,
 										meta,
+										videoLessonsCount,
+										totalLessonsCount,
 										combinedTags,
 										topicSlugs,
 										searchHaystack,
 										initiallyVisible,
 									} = entry;
 									const href = `/course/${course.slug}`;
+									const lessonLabel =
+										videoLessonsCount > 0
+											? `${videoLessonsCount} Video ${videoLessonsCount === 1 ? "Lesson" : "Lessons"}`
+											: `${totalLessonsCount || 4} Written ${(totalLessonsCount || 4) === 1 ? "Lesson" : "Lessons"}`;
 
 									return (
 										<article
 											data-course-row
 											data-course-track={meta.track}
 											data-course-topics={topicSlugs.join(",")}
-											data-course-lessons={String(course.lessonsCount || 0)}
+											data-course-video-lessons={String(videoLessonsCount)}
+											data-course-lessons={String(videoLessonsCount)}
 											data-course-haystack={searchHaystack}
 											class:list={[
 												"duo-card hand-border group flex min-w-0 max-w-full flex-col justify-between overflow-hidden p-5 sm:p-6 transition-all duration-200 hover:-translate-y-1.5 hover:border-[#7C3AED] dark:hover:border-[#C084FC]",
@@ -718,9 +605,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 
 											<div class="mt-5 flex items-center justify-between border-t-2 border-dashed border-[#2A1155]/15 pt-3.5 dark:border-white/15">
 												<span class="font-sans text-xs font-bold text-[#4C1D95] dark:text-purple-200">
-													{course.lessonsCount
-														? `${course.lessonsCount} Lessons`
-														: "Course Lessons"}
+													{lessonLabel}
 												</span>
 												<a href={href} class="tactile-btn px-4 py-1.5 text-xs">
 													<span>Start Course</span>
@@ -909,15 +794,17 @@ const COURSE_TRACK_SECTIONS: Array<{
 				function applyFilters() {
 					var q = activeQuery.trim().toLowerCase();
 					var visibleIndex = 0;
-					var visibleLessons = 0;
+					var visibleVideoLessons = 0;
 
 					for (var i = 0; i < rows.length; i++) {
 						var row = rows[i];
 						var rowTrack = row.dataset.courseTrack || "flagship";
 						var rowTopics = (row.dataset.courseTopics || "").split(",");
 						var rowHay = row.dataset.courseHaystack || "";
-						var rowLessons = Number.parseInt(
-							row.dataset.courseLessons || "0",
+						var rowVideoLessons = Number.parseInt(
+							row.dataset.courseVideoLessons ||
+								row.dataset.courseLessons ||
+								"0",
 							10,
 						);
 
@@ -931,7 +818,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 
 						if (show) {
 							visibleIndex++;
-							visibleLessons += rowLessons;
+							visibleVideoLessons += rowVideoLessons;
 						}
 					}
 
@@ -956,7 +843,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 							" of " +
 							rows.length +
 							" courses (" +
-							visibleLessons +
+							visibleVideoLessons +
 							" video lessons)";
 					}
 

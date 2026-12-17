@@ -10,7 +10,8 @@ export const semanticSearchQuery = defineQuery(`
     _type in ["post", "podcast", "course", "lesson", "transcript", "author", "guest", "sponsor", "newsletter"] &&
     (defined(slug.current) || _type == "transcript") &&
     coalesce(archived, false) != true &&
-    (_type != "transcript" || !defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"]) &&
+    (_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0) &&
+    (_type != "transcript" || !defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0))) &&
     (
       $type == null ||
       $type == "all" ||
@@ -36,8 +37,8 @@ export const semanticSearchQuery = defineQuery(`
     "title": coalesce(title, name, "Untitled"),
     "slug": coalesce(slug.current, contentRef->slug.current, youtubeId),
     "courseSlug": select(
-      _type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current,
-      contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current,
+      _type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current,
+      contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current,
       null
     ),
     "parentType": contentRef->_type,
@@ -65,7 +66,8 @@ export const textSearchFallbackQuery = defineQuery(`
     _type in ["post", "podcast", "course", "lesson", "transcript", "author", "guest", "sponsor", "newsletter"] &&
     (defined(slug.current) || _type == "transcript") &&
     coalesce(archived, false) != true &&
-    (_type != "transcript" || !defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"]) &&
+    (_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0) &&
+    (_type != "transcript" || !defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0))) &&
     (
       $type == null ||
       $type == "all" ||
@@ -99,8 +101,8 @@ export const textSearchFallbackQuery = defineQuery(`
     "title": coalesce(title, name, "Untitled"),
     "slug": coalesce(slug.current, contentRef->slug.current, youtubeId),
     "courseSlug": select(
-      _type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current,
-      contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current,
+      _type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current,
+      contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current,
       null
     ),
     "parentType": contentRef->_type,
