@@ -1,6 +1,7 @@
 ---
 import CoverImage from "@/components/CoverImage.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
+import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 import type { ContentListItem } from "@/lib/content";
 import { resolveHref } from "@/lib/sanity/resolve-href";
 
@@ -10,6 +11,7 @@ interface Props {
 	items: ContentListItem[];
 	/** Alternating band colour */
 	muted?: boolean;
+	isPodcast?: boolean;
 	accentColor?: "green" | "blue" | "orange" | "purple";
 	ctaHref?: string;
 	ctaLabel?: string;
@@ -21,10 +23,12 @@ const {
 	description,
 	items,
 	muted = false,
+	isPodcast = false,
 	ctaHref,
 	ctaLabel = "Explore All",
 	actionLabel,
 } = Astro.props;
+const showPodcastAj = isPodcast || items[0]?._type === "podcast";
 ---
 
 {
@@ -40,9 +44,12 @@ const {
 			<div class="container mx-auto max-w-7xl px-4 sm:px-6">
 				<div class="flex flex-col items-center justify-between gap-4 text-center md:flex-row md:text-left">
 					<div class="space-y-1.5">
-						<h2 class="font-display text-3xl font-extrabold tracking-tight text-[#2A1155] dark:text-white sm:text-5xl">
-							{title.replace(/\.$/, "")}<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
-						</h2>
+						<div class="flex items-center justify-center gap-3 md:justify-start">
+							{showPodcastAj && <AjHeadphones cls="block size-11 shrink-0 sm:size-13" />}
+							<h2 class="font-display text-3xl font-extrabold tracking-tight text-[#2A1155] dark:text-white sm:text-5xl">
+								{title.replace(/\.$/, "")}<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+							</h2>
+						</div>
 						<p class="max-w-[780px] text-base font-medium text-[#4C1D95] dark:text-purple-200 sm:text-lg">
 							{description}
 						</p>

@@ -1,5 +1,5 @@
 ---
-import AjHeadphones from "@/components/icons/AjHeadphones.astro";
+import AjIcon from "@/components/icons/AjIcon.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -130,9 +130,7 @@ const formatUsd = (cents: number) =>
 									ESTIMATE SUMMARY
 								</span>
 							</div>
-							<div class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[#2A1155] bg-white shadow-sketch-sm">
-								<AjHeadphones cls="block size-8" />
-							</div>
+							<AjIcon cls="block size-9 shrink-0" />
 						</div>
 						<ul id="sponsor-receipt-lines" class="space-y-2 font-sans tabular-nums text-xs font-semibold text-[#2A1155] dark:text-[#DDD6FE]">
 							<li class="flex justify-between"><span>Podcast Mid-Roll</span><span>$1,200</span></li>

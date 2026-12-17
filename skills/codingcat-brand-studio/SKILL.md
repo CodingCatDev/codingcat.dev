@@ -1,6 +1,6 @@
 ---
 name: codingcat-brand-studio
-description: Unified CodingCat.dev brand studio: Option A2 Torn-Paper + crisp generated acoustic foam, Warm Plum-Charcoal darks, Layered Non-Yellow Kit, -40 lbs single Alex likeness, AJ white medallion, 16:9/1200x630 covers, and dual-theme Diagrams.
+description: Unified CodingCat.dev brand studio: Option A2 Torn-Paper + crisp generated acoustic foam, Warm Plum-Charcoal darks, Layered Non-Yellow Kit, -40 lbs single Alex likeness, standalone AJ & AJ_Headphones marks, 16:9/1200x630 covers, and dual-theme Diagrams.
 ---
 
 # CodingCat.dev Brand Studio Skill (2027)
@@ -17,7 +17,7 @@ Unifies UI prototyping, photography, covers, Diagrams, Remotion 2D motion, and b
    - Soft Lavender callout cards (`#EDE9FE` / `#281E36`) with `4px` Royal Purple left accent bars & margin brackets
 3. **Single `-40 lbs` Alex Per Composition**: Attach real-photo `assets/alex-likeness/alex-2027-likeness-sheet.jpg` + `ref-01`/`ref-05` (leaner jaw, blue-gray eyes, trimmed beard, **closed-mouth warm confident smile**, **NO glasses**, **ZERO rings**, black Pixel Watch left wrist only, `AJHeadphones.png` black tee). **NEVER put Alex's face twice in one image**.
 4. **`16:9` / `1200x630` Covers**: Max `3` focal elements centered in `1200x630`; keep bottom-right `320x120px` clear; upload via Sanity Media Library (`mlttp0BZbCpV`).
-5. **Official Marks**: Pure-white circular medallion (`#FFFFFF`) for `assets/AJHeadphones.png` (never purple behind AJ, never `🐾`). Monochrome zig-zag + serif `Sanity` (`assets/logos/sanity-logos/`, never red `S`). Zero macOS dots or hex text.
+5. **Official Marks**: Render AJ standalone with zero circle frame (`AjIcon.astro` / `/icon.svg` for general brand lockups; `AjHeadphones.astro` / `/images/aj-headphones.png` anywhere AJ appears in podcast areas). Never wrap AJ in a circular badge or pair `🐾` with CodingCat.dev. Monochrome zig-zag + serif `Sanity` (`assets/logos/sanity-logos/`, never red `S`). Zero macOS dots or hex text.
 6. **Diagrams Are In-Article / B-Roll Only**: Use `#FAF9FC` / `#1D1528` Diagrams strictly in articles or Remotion/Resolve `V4` B-roll; never write `"Excalidraw"` in UI copy.
 
 ## Reference Modules (`references/`)

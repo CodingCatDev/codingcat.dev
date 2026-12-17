@@ -3,22 +3,23 @@
  * CodingCat.dev 2027 Editorial Studio Hero (`AnimatedHero.astro`).
  *
  * Dual-theme Warm Chalkboard and Warm Plum-Charcoal hero using Plus Jakarta Sans display
- * headings, Inter UI typography, max 2 CTAs, closed-mouth studio Alex portrait, and a
- * pure-white circular AJHeadphones medallion.
+ * headings, Inter UI typography, max 2 CTAs, closed-mouth studio Alex portrait with organic
+ * torn-paper edge, and standalone AJ icon without a circular badge.
  */
-import AjHeadphones from "@/components/icons/AjHeadphones.astro";
+import TornPaperEdge from "@/components/TornPaperEdge.astro";
+import AjIcon from "@/components/icons/AjIcon.astro";
 ---
 
 <section class="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 md:pb-20 md:pt-10">
 	<div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
 		{/* Left Column: Crisp Title Case Authority & Focused Dual Actions */}
 		<div class="space-y-6 lg:col-span-6">
-			<h1 class="font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-[#2A1155] dark:text-[#F5F3FF] sm:text-5xl lg:text-6xl">
+			<h1 class="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-[#2A1155] dark:text-[#F5F3FF] sm:text-5xl lg:text-6xl">
 				Practical AI &amp;{" "}
 				<span class="relative inline-block text-[#7C3AED] dark:text-[#C084FC]">
-					Edge Web Engineering.
+					Web Engineering.
 					<svg
-						class="absolute -bottom-1.5 left-0 h-3 w-full text-[#7C3AED]/70 dark:text-[#C084FC]/75"
+						class="absolute -bottom-2.5 left-0 h-3 w-full text-[#7C3AED]/70 dark:text-[#C084FC]/75"
 						fill="none"
 						viewBox="0 0 220 12"
 						xmlns="http://www.w3.org/2000/svg"
@@ -35,7 +36,7 @@ import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 			</h1>
 
 			<p class="max-w-xl text-base font-medium leading-relaxed text-[#4C1D95] dark:text-[#DDD6FE] sm:text-xl">
-				Hands-on courses, developer podcasts, and deep-dive engineering guides on Google AI, Cloudflare Workers, and Sanity by Alex Patterson.
+				Developer podcasts, deep-dive web development guides, and hands-on courses on Google AI, Cloudflare Workers, and Sanity by Alex Patterson.
 			</p>
 
 			<div class="flex flex-wrap items-center gap-3.5 pt-1">
@@ -58,15 +59,15 @@ import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 					<span>Watch Podcasts</span>
 				</a>
 				<a
-					href="/courses"
+					href="/blog"
 					class="duo-btn cc-btn-outline inline-flex items-center gap-2 px-6 py-3.5 text-base font-bold"
 				>
-					<span>Browse Courses</span>
+					<span>Read Blog</span>
 				</a>
 			</div>
 		</div>
 
-		{/* Right Column: Torn-Paper Studio Portrait + Pure-White AJ Medallion */}
+		{/* Right Column: Torn-Paper Studio Portrait + Standalone AJ Icon */}
 		<div class="relative mx-auto w-full max-w-xl lg:col-span-6">
 			<div class="relative rounded-3xl border-2 border-[#2A1155] bg-white p-2.5 shadow-sketch-lg dark:border-white/25 dark:bg-[#281E36] sm:p-3">
 				<div class="relative aspect-4/3 w-full overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#1D1528] dark:border-white/20">
@@ -79,28 +80,14 @@ import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 						decoding="sync"
 						class="h-full w-full object-cover object-center"
 					/>
-					{/* Torn-paper lower edge accents framing studio frame */}
-					<svg
-						viewBox="0 0 600 28"
-						preserveAspectRatio="none"
-						class="pointer-events-none absolute inset-x-0 bottom-0 h-5 w-full"
-						aria-hidden="true"
-					>
-						<path
-							d="M0,12 L24,18 L52,8 L84,20 L118,10 L150,22 L184,9 L216,19 L250,11 L286,21 L320,8 L354,20 L388,10 L422,22 L456,11 L492,20 L526,9 L562,18 L600,12 L600,28 L0,28 Z"
-							fill="#FFFFFF"
-							class="dark:fill-[#281E36]"
-						></path>
-					</svg>
+					<TornPaperEdge
+						variant="hero"
+						cls="absolute inset-x-0 bottom-0"
+					/>
 				</div>
 
-				{/* Pure-white circular AJ headphones medallion */}
-				<div
-					class="absolute -left-4 -top-4 z-10 flex size-18 items-center justify-center overflow-hidden rounded-full border-2 border-[#2A1155] bg-white shadow-sketch dark:border-[#C084FC] sm:-left-6 sm:-top-6 sm:size-22"
-					aria-hidden="true"
-				>
-					<AjHeadphones cls="block size-14 sm:size-16" />
-				</div>
+				{/* Standalone AJ Icon (No Circle) */}
+				<AjIcon cls="pointer-events-none absolute -left-5 -top-5 z-10 block size-18 drop-shadow-[0_0_2px_rgba(255,255,255,0.96)] drop-shadow-[0_5px_12px_rgba(42,17,85,0.28)] dark:drop-shadow-[0_0_3px_rgba(245,243,255,0.94)] sm:-left-7 sm:-top-7 sm:size-22" />
 			</div>
 		</div>
 	</div>

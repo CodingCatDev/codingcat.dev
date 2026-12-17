@@ -2950,12 +2950,19 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 			assert.ok(wranglerSrc.includes('"www.codingcat.dev/*"'));
 
-			const ajSrc = fs.readFileSync(
+			const ajIconSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/icons/AjIcon.astro"),
+				"utf-8",
+			);
+			assert.ok(ajIconSrc.includes('src="/icon.svg"'));
+			assert.ok(!ajIconSrc.includes("<svg"));
+
+			const ajHeadphonesSrc = fs.readFileSync(
 				path.resolve(SRC_DIR, "components/icons/AjHeadphones.astro"),
 				"utf-8",
 			);
-			assert.ok(ajSrc.includes('src="/icon.svg"'));
-			assert.ok(!ajSrc.includes("<svg"));
+			assert.ok(ajHeadphonesSrc.includes('src="/images/aj-headphones.png"'));
+			assert.ok(!ajHeadphonesSrc.includes("<svg"));
 
 			const postSrc = fs.readFileSync(
 				path.resolve(SRC_DIR, "pages/post/[slug].astro"),

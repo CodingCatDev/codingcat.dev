@@ -1,10 +1,11 @@
 ---
 /**
  * Concept #40: Tight 3-Column Torn-Paper Warm Plum-Charcoal Footer
- * Smooth jagged paper tear into Warm Plum-Charcoal (#1D1528), pure-white circular
- * AJHeadphones medallion, and balanced 3-column sitemap (Learn, Company, Developers).
+ * Organic fibrous torn paper rip into Warm Plum-Charcoal (#1D1528 light / #140E1C dark),
+ * standalone AJ icon without a circular badge, and balanced 3-column sitemap.
  */
-import AjHeadphones from "@/components/icons/AjHeadphones.astro";
+import TornPaperEdge from "@/components/TornPaperEdge.astro";
+import AjIcon from "@/components/icons/AjIcon.astro";
 import NavLink from "./NavLink.astro";
 
 const year = new Date().getUTCFullYear();
@@ -60,35 +61,16 @@ const socialLinks = [
 ---
 
 <footer class="relative mt-14 w-full">
-	{/* Jagged Horizontal Torn-Paper Seam into Warm Plum-Charcoal Dark Footer */}
-	<div class="w-full overflow-hidden leading-none" aria-hidden="true">
-		<svg
-			viewBox="0 0 1440 44"
-			preserveAspectRatio="none"
-			class="block h-8 w-full sm:h-11"
-		>
-			<path
-				d="M0,16 L36,24 L78,10 L118,22 L162,8 L208,25 L254,12 L298,27 L344,9 L390,22 L438,14 L484,26 L532,9 L576,23 L626,11 L672,25 L720,13 L768,24 L814,8 L860,22 L908,11 L956,26 L1004,10 L1052,24 L1100,12 L1148,25 L1196,9 L1244,23 L1290,11 L1338,24 L1388,12 L1440,20 L1440,44 L0,44 Z"
-				fill="#F5F3FB"
-				class="dark:fill-[#281E36]"
-				transform="translate(0, -3)"
-			/>
-			<path
-				d="M0,20 L40,29 L82,14 L122,26 L168,12 L212,29 L258,16 L302,31 L348,14 L394,26 L442,18 L488,30 L536,13 L580,27 L630,15 L676,29 L724,17 L772,28 L818,12 L864,26 L912,15 L960,30 L1008,14 L1056,28 L1104,16 L1152,29 L1200,13 L1248,27 L1294,15 L1342,28 L1392,16 L1440,24 L1440,44 L0,44 Z"
-				fill="#1D1528"
-			/>
-		</svg>
-	</div>
+	{/* Organic Torn-Paper Rip Seam into Dark Warm Plum-Charcoal Footer */}
+	<TornPaperEdge variant="footer" />
 
-	<div class="bg-[#1D1528] px-4 pb-12 pt-8 text-[#F5F3FF] sm:px-6">
+	<div class="bg-[#1D1528] dark:bg-[#140E1C] px-4 pb-12 pt-8 text-[#F5F3FF] sm:px-6">
 		<div class="mx-auto max-w-7xl">
 			<div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-				{/* Brand & Pure-White AJ Medallion */}
+				{/* Brand & Standalone AJ Icon (No Circle) */}
 				<div class="space-y-4 lg:col-span-4">
 					<a href="/" class="flex items-center gap-3">
-						<div class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white shadow-[2px_3px_0px_0px_rgba(10,6,18,0.8)]">
-							<AjHeadphones cls="block size-10" />
-						</div>
+						<AjIcon cls="block size-11 shrink-0 drop-shadow-[0_0_2px_rgba(245,243,255,0.92)]" />
 						<span class="font-display text-2xl font-extrabold text-white">
 							CodingCat<span class="text-[#C084FC]">.dev</span>
 						</span>
@@ -185,7 +167,7 @@ const socialLinks = [
 			</div>
 
 			<div class="mt-10 flex flex-col items-center justify-between gap-3 border-t-2 border-dashed border-white/15 pt-6 text-xs font-semibold text-[#DDD6FE]/75 sm:flex-row">
-				<p>&copy; {year} CodingCat.dev. Build AI-First on the Edge.</p>
+				<p>&copy; {year} CodingCat.dev. Practical AI &amp; Web Development.</p>
 				<nav class="flex flex-wrap items-center gap-4" aria-label="Legal">
 					<a href="/privacy" class="hover:text-[#86EFAC] hover:underline">
 						Privacy

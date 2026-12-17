@@ -1,4 +1,5 @@
 ---
+import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 import { stegaClean } from "@sanity/client/stega";
 
 interface ListenLinks {
@@ -75,7 +76,8 @@ const buttonClass =
 			data-podcast-listen-card
 			class="duo-card hand-border my-6 flex w-full flex-col flex-wrap items-center justify-start gap-4 p-5 sm:flex-row sm:p-6"
 		>
-			<div class="flex w-full items-center justify-between gap-3 sm:w-auto">
+			<div class="flex w-full items-center gap-3 sm:w-auto">
+				<AjHeadphones cls="block size-10 shrink-0" />
 				<span class="font-display text-lg font-extrabold text-[#2A1155] dark:text-white">
 					Listen &amp; Subscribe
 				</span>
