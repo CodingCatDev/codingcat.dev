@@ -1,7 +1,6 @@
 ---
 import AjIcon from "@/components/icons/AjIcon.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
-import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getMultiCalendarAvailableSlots } from "@/lib/google-calendar";
 import { moreSponsorQuery } from "@/lib/sanity/queries";
@@ -226,41 +225,6 @@ const formatUsd = (cents: number) =>
 						<p class="text-muted-foreground mt-0.5">Canonical WebMCP + llms.txt article and live ROI telemetry.</p>
 					</div>
 				</div>
-			</div>
-
-			<div class="hidden sm:block">
-				<ExcalidrawDiagram
-					title="Multi-Channel Sponsor Flywheel"
-					caption="1 Recording Session -> 7 Short-Form Video Networks + Canonical AEO Blog + Live Deal Room"
-					compact={true}
-					nodes={[
-						{
-							id: "kickoff",
-							badge: "Step 1",
-							label: "15-Min Kickoff",
-							sublabel: "Pick slot & lock campaign",
-							color: "green",
-						},
-						{
-							id: "record",
-							badge: "Step 2",
-							label: "Deep-Dive + Shorts",
-							sublabel: "YouTube + 7 Platforms",
-							color: "blue",
-						},
-						{
-							id: "dealroom",
-							badge: "Step 3",
-							label: "AEO Blog & ROI Room",
-							sublabel: "WebMCP + Live Telemetry",
-							color: "orange",
-						},
-					]}
-					edges={[
-						{ from: "kickoff", to: "record", label: "studio session" },
-						{ from: "record", to: "dealroom", label: "syndicate everywhere" },
-					]}
-				/>
 			</div>
 		</header>
 

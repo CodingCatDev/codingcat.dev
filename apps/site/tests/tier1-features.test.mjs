@@ -3309,4 +3309,102 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 		});
 	});
+
+	/* 20. Virgil Purge, Responsive ArchitectureDiagram & Strict AI Topic Matching */
+	describe("Virgil Purge, ArchitectureDiagram & Strict AI Topic Matching", () => {
+		it("20.1 Virgil webfont and ExcalidrawDiagram component are completely removed", () => {
+			assert.equal(
+				fs.existsSync(path.resolve(SITE_ROOT, "public/fonts/Virgil.woff2")),
+				false,
+				"Virgil.woff2 must be deleted",
+			);
+			assert.equal(
+				fs.existsSync(
+					path.resolve(SRC_DIR, "components/ExcalidrawDiagram.astro"),
+				),
+				false,
+				"ExcalidrawDiagram.astro must be deleted",
+			);
+
+			const globalCss = fs.readFileSync(
+				path.resolve(SRC_DIR, "styles/global.css"),
+				"utf-8",
+			);
+			assert.ok(!globalCss.includes("Virgil"));
+			assert.ok(!globalCss.includes("--font-hand"));
+			assert.ok(!globalCss.includes(".font-hand"));
+			assert.ok(!globalCss.includes(".excalidraw-well"));
+		});
+
+		it("20.2 topic/[slug], book, and sponsorships render zero auto-generated diagrams", () => {
+			for (const pagePath of [
+				"pages/topic/[slug].astro",
+				"pages/book.astro",
+				"pages/sponsorships.astro",
+			]) {
+				const src = fs.readFileSync(path.resolve(SRC_DIR, pagePath), "utf-8");
+				assert.ok(
+					!src.includes("ExcalidrawDiagram"),
+					`${pagePath} must not reference ExcalidrawDiagram`,
+				);
+				assert.ok(
+					!src.includes("ArchitectureDiagram"),
+					`${pagePath} must not render ArchitectureDiagram`,
+				);
+			}
+		});
+
+		it("20.3 PtCode renders mobile-stacking ArchitectureDiagram with 2027 typography and zero emojis", () => {
+			const ptCodeSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/portable-text/PtCode.astro"),
+				"utf-8",
+			);
+			assert.ok(ptCodeSrc.includes("ArchitectureDiagram"));
+			assert.ok(!ptCodeSrc.includes("ExcalidrawDiagram"));
+
+			const diagramSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/ArchitectureDiagram.astro"),
+				"utf-8",
+			);
+			assert.ok(diagramSrc.includes("flex-col"));
+			assert.ok(diagramSrc.includes("md:flex-row"));
+			assert.ok(diagramSrc.includes("font-display"));
+			assert.ok(diagramSrc.includes("font-mono"));
+			assert.ok(!diagramSrc.includes("min-w-[600px]"));
+			assert.ok(!diagramSrc.includes("Virgil"));
+			assert.ok(!diagramSrc.includes("font-hand"));
+			assert.ok(!diagramSrc.includes("AAA Contrast Verified"));
+			assert.ok(!diagramSrc.includes("Diagram Walkthrough"));
+			assert.ok(!diagramSrc.includes("\u270f"));
+		});
+
+		it("20.4 topics.ts tightens AI matching and disables topic-hub diagrams", () => {
+			const topicsMod = loadModule("src/lib/topics.ts");
+			const aiTopic = topicsMod.getTopicBySlug("ai");
+			assert.ok(aiTopic);
+			assert.equal(aiTopic.hasArchitectureDiagram, false);
+			assert.ok(!aiTopic.keywords.includes("agent"));
+			assert.ok(!aiTopic.keywords.includes("agents"));
+			assert.ok(!aiTopic.keywords.includes("prompt"));
+
+			assert.equal(
+				topicsMod.itemMatchesTopic(
+					"Firebase Security Rules and Remote Config Guide",
+					"Inspect HTTP User-Agent headers and prompt user feedback in client apps.",
+					aiTopic,
+					[{ label: "Firebase", value: "firebase" }],
+				),
+				false,
+			);
+			assert.equal(
+				topicsMod.itemMatchesTopic(
+					"Production AI Agents with Streamable HTTP MCP",
+					"Build agentic workflows with Gemini and Claude.",
+					aiTopic,
+					[{ label: "MCP", value: "mcp" }],
+				),
+				true,
+			);
+		});
+	});
 });

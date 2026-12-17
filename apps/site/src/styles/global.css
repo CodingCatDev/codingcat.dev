@@ -6,14 +6,6 @@
  * CodingCat.dev 2027 - Warm Chalkboard & Warm Plum-Charcoal Design System
  */
 
-@font-face {
-	font-family: "Virgil";
-	src: url("/fonts/Virgil.woff2") format("woff2");
-	font-weight: 400;
-	font-style: normal;
-	font-display: swap;
-}
-
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
@@ -85,11 +77,10 @@
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
-	/* Bound by Astro fonts config + Virgil Excalidraw webfont */
+	/* Bound by Astro fonts config */
 	--font-sans: var(--font-inter), system-ui, sans-serif;
 	--font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
 	--font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-	--font-hand: "Virgil", sans-serif;
 }
 
 @layer base {
@@ -262,19 +253,6 @@
 		transparent 4px,
 		transparent 8px
 	);
-}
-
-/* Hand-drawn Excalidraw annotation & explanation font helpers */
-.font-hand,
-.font-sketch {
-	font-family: var(--font-hand);
-}
-
-.excalidraw-explain {
-	font-family: var(--font-hand);
-	font-size: 1.25rem;
-	line-height: 1.5;
-	color: var(--cc-text-secondary);
 }
 
 /*
@@ -450,29 +428,6 @@
 	border: 2px solid rgba(233, 213, 255, 0.24);
 	border-radius: 1.5rem;
 	box-shadow: 3px 4px 0px 0px rgba(10, 6, 18, 0.82);
-}
-
-.excalidraw-well {
-	background-color: #ffffff;
-	background-image: radial-gradient(#d8b4fe 1.25px, transparent 1.25px);
-	background-size: 20px 20px;
-	border: 2px solid #2a1155;
-	border-radius: 1.5rem;
-	box-shadow: 6px 7px 0px 0px #2a1155;
-}
-
-:root.dark .excalidraw-well {
-	background-color: rgba(40, 30, 54, 0.92);
-	background-image: radial-gradient(
-		rgba(216, 180, 254, 0.14) 1.25px,
-		transparent 1.25px
-	);
-	background-size: 20px 20px;
-	border: 2px solid rgba(233, 213, 255, 0.24);
-	border-radius: 1.5rem;
-	box-shadow:
-		6px 7px 0px 0px rgba(10, 6, 18, 0.88),
-		0 0 28px rgba(124, 58, 237, 0.28);
 }
 
 /*
