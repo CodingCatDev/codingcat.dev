@@ -1,0 +1,199 @@
+---
+interface Props {
+	sourcePath?: string;
+	compact?: boolean;
+}
+
+const { sourcePath = "/podcasts", compact = false } = Astro.props;
+
+const topics = [
+	"Google Web AI",
+	"Cloudflare Workers",
+	"Sanity & Astro",
+	"Career & DevRel",
+	"General Web Engineering",
+];
+---
+
+<section
+	aria-label="Community Potluck Podcast Q&A"
+	class:list={[
+		"duo-card hand-border p-6 sm:p-8",
+		compact ? "my-8" : "my-10",
+	]}
+>
+	<div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+		<div class="space-y-3 lg:col-span-5">
+			<span class="cc-rubber-stamp-mint">Listener Potluck Q&amp;A</span>
+			<h2 class="font-display text-2xl font-black text-[#2A1155] dark:text-white sm:text-3xl">
+				Ask a Potluck <span class="text-[#7C3AED] dark:text-[#C084FC]">Episode Question</span><span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+			</h2>
+			<p class="text-sm font-medium leading-relaxed text-[#2A1155]/85 dark:text-slate-300">
+				Stuck on WebMCP, Cloudflare Durable Objects, Sanity GROQ architecture, or Developer Advocacy strategy? Drop a question for our next CodingCat.dev YouTube Potluck recording.
+			</p>
+			<div class="flex flex-wrap gap-2 pt-1 text-xs font-bold">
+				<a
+					href="https://www.youtube.com/@CodingCatDev?sub_confirmation=1"
+					target="_blank"
+					rel="noopener noreferrer"
+					data-track="youtube_outbound"
+					data-track-label="potluck_subscribe_youtube"
+					data-track-target="https://www.youtube.com/@CodingCatDev?sub_confirmation=1"
+					class="inline-flex items-center gap-1.5 rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-1.5 text-red-700 hover:bg-red-500/20 dark:text-red-300"
+				>
+					Watch Answers on YouTube &rarr;
+				</a>
+			</div>
+		</div>
+
+		<form
+			data-potluck-form
+			data-source-path={sourcePath}
+			class="space-y-4 rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-5 dark:border-white/15 dark:bg-[#1D1528] lg:col-span-7"
+		>
+			{/* Honeypot anti-spam field */}
+			<div class="hidden" aria-hidden="true">
+				<label>
+					Leave this field empty
+					<input type="text" name="website" tabindex="-1" autocomplete="off" />
+				</label>
+			</div>
+
+			<div class="grid gap-3 sm:grid-cols-2">
+				<div>
+					<label for="potluck-topic" class="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-[#2A1155] dark:text-[#DDD6FE]">
+						Topic
+					</label>
+					<select
+						id="potluck-topic"
+						name="topic"
+						class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 text-sm font-medium text-[#2A1155] focus:border-[#7C3AED] focus:outline-none dark:border-[#C084FC]/40 dark:bg-[#140E1C] dark:text-white"
+					>
+						{topics.map((t) => (
+							<option value={t}>{t}</option>
+						))}
+					</select>
+				</div>
+				<div>
+					<label for="potluck-name" class="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-[#2A1155] dark:text-[#DDD6FE]">
+						Your Name or Handle (Optional)
+					</label>
+					<input
+						id="potluck-name"
+						name="name"
+						type="text"
+						maxlength="80"
+						placeholder="@handle or first name"
+						class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 text-sm font-medium text-[#2A1155] placeholder:text-[#2A1155]/50 focus:border-[#7C3AED] focus:outline-none dark:border-[#C084FC]/40 dark:bg-[#140E1C] dark:text-white dark:placeholder:text-slate-400"
+					/>
+				</div>
+			</div>
+
+			<div>
+				<label for="potluck-question" class="mb-1 block font-mono text-[11px] font-bold uppercase tracking-wider text-[#2A1155] dark:text-[#DDD6FE]">
+					Your Question
+				</label>
+				<textarea
+					id="potluck-question"
+					name="question"
+					rows={3}
+					required
+					minlength={12}
+					maxlength={1200}
+					placeholder="Example: How do you decide when to run Gemini Nano on device versus Cloudflare Workers AI?"
+					class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2.5 text-sm font-medium text-[#2A1155] placeholder:text-[#2A1155]/50 focus:border-[#7C3AED] focus:outline-none dark:border-[#C084FC]/40 dark:bg-[#140E1C] dark:text-white dark:placeholder:text-slate-400"
+				></textarea>
+			</div>
+
+			<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+				<div class="flex-1">
+					<label for="potluck-email" class="sr-only">Email (Optional, if you want a reply notice)</label>
+					<input
+						id="potluck-email"
+						name="email"
+						type="email"
+						maxlength="120"
+						placeholder="Optional email if you want notified when it airs"
+						class="w-full rounded-xl border-2 border-[#2A1155]/40 bg-white px-3 py-2 text-xs font-medium text-[#2A1155] placeholder:text-[#2A1155]/50 focus:border-[#7C3AED] focus:outline-none dark:border-white/20 dark:bg-[#140E1C] dark:text-white dark:placeholder:text-slate-400"
+					/>
+				</div>
+				<button type="submit" class="tactile-btn shrink-0 px-5 py-2.5 text-xs font-extrabold">
+					<span>Submit Question</span>
+					<span class="text-[#86EFAC]">&rarr;</span>
+				</button>
+			</div>
+
+			<p data-potluck-status role="status" aria-live="polite" class="hidden text-xs font-bold"></p>
+		</form>
+	</div>
+</section>
+
+<script is:inline>
+	(function () {
+		function initPotluckForms() {
+			const forms = Array.from(document.querySelectorAll("form[data-potluck-form]"));
+			for (const form of forms) {
+				if (form.getAttribute("data-bound") === "true") continue;
+				form.setAttribute("data-bound", "true");
+
+				const statusEl = form.querySelector("[data-potluck-status]");
+				const submitBtn = form.querySelector('button[type="submit"]');
+
+				form.addEventListener("submit", async (e) => {
+					e.preventDefault();
+					const fd = new FormData(form);
+					const payload = {
+						topic: String(fd.get("topic") || ""),
+						name: String(fd.get("name") || ""),
+						email: String(fd.get("email") || ""),
+						question: String(fd.get("question") || ""),
+						website: String(fd.get("website") || ""),
+						sourcePath: form.getAttribute("data-source-path") || "/podcasts",
+					};
+
+					if (submitBtn) submitBtn.setAttribute("disabled", "true");
+					if (statusEl) {
+						statusEl.className = "text-xs font-bold text-[#7C3AED] dark:text-[#C084FC]";
+						statusEl.textContent = "Submitting question...";
+					}
+
+					try {
+						const res = await fetch("/api/potluck", {
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify(payload),
+						});
+						const data = await res.json();
+						if (!res.ok || !data.ok) {
+							throw new Error(data.error || "Could not submit your question.");
+						}
+						form.reset();
+						if (statusEl) {
+							statusEl.className = "text-xs font-bold text-[#14532D] dark:text-[#86EFAC]";
+							statusEl.textContent =
+								data.message ||
+								"Question received! Alex reviews listener questions for upcoming YouTube Potluck recordings.";
+						}
+						if (typeof window.ccTrack === "function") {
+							window.ccTrack("potluck_question_submit", {
+								label: payload.topic,
+								target: payload.sourcePath,
+							});
+						}
+					} catch (err) {
+						const msg = err instanceof Error ? err.message : "Failed to submit question.";
+						if (statusEl) {
+							statusEl.className = "text-xs font-bold text-red-600 dark:text-red-400";
+							statusEl.textContent = msg;
+						}
+					} finally {
+						if (submitBtn) submitBtn.removeAttribute("disabled");
+					}
+				});
+			}
+		}
+
+		initPotluckForms();
+		window.addEventListener("cc:page-load", initPotluckForms);
+	})();
+</script>

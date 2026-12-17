@@ -1,4 +1,5 @@
 export * from "./feeds";
+export * from "./hubs";
 export * from "./newsletters";
 export * from "./pages";
 export * from "./people";

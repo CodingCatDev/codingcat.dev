@@ -1,0 +1,279 @@
+---
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { resolveHref } from "@/lib/sanity/resolve-href";
+import { startersLinkedDocsQuery } from "@/lib/sanity/queries";
+import { youtubeId } from "@/lib/youtube";
+
+interface StarterRepo {
+	name: string;
+	category: string;
+	stack: string[];
+	summary: string;
+	companionSlug?: string;
+}
+
+interface LinkedDoc {
+	_type: string;
+	title?: string | null;
+	slug?: string | null;
+	youtube?: string | null;
+}
+
+const VERIFIED_REPOS: StarterRepo[] = [
+	{
+		name: "codingcat.dev",
+		category: "Cloudflare & Astro",
+		stack: ["Astro 7", "Cloudflare Workers", "Sanity Studio", "D1"],
+		summary:
+			"Full production monorepo behind CodingCat.dev: SSR Astro site on Cloudflare Workers, Sanity schema + typegen pipeline, WebMCP, and D1 routes.",
+		companionSlug: "gemini-decision-2-eap-to-ga-codingcat-dev",
+	},
+	{
+		name: "nano-banana-3-layers-starter",
+		category: "AI & MCP",
+		stack: ["TypeScript", "Python", "@google/genai", "Editable SVG"],
+		summary:
+			"Runnable TypeScript, Python, and REST examples for Gemini Nano Banana 3 layered image composition, hard masks, editable SVGs, and 8K upsampling.",
+		companionSlug: "nano-banana-3-layers-svg-8k-interactions-api",
+	},
+	{
+		name: "devrel-mcp",
+		category: "AI & MCP",
+		stack: ["Cloudflare Workers", "D1", "MCP", "Astro"],
+		summary:
+			"Hosted DevRel activity reporting and analytics Model Context Protocol (MCP) server deployed on Cloudflare Workers and D1.",
+	},
+	{
+		name: "KiroCrew",
+		category: "AI & MCP",
+		stack: ["Python", "Autonomous Agents", "AWS Bedrock"],
+		summary:
+			"Persistent multi-agent workspace designed to retain architectural context, specs, and self-improving memory across sessions.",
+		companionSlug: "running-11-persistent-ai-agents-with-kiro-crew-on-aws",
+	},
+	{
+		name: "sanity-plugin-podcast-rss",
+		category: "Sanity & CMS",
+		stack: ["TypeScript", "Sanity Studio", "Podcast RSS"],
+		summary:
+			"Open-source Sanity Studio plugin for ingesting and mapping external podcast RSS feeds directly into structured CMS documents.",
+	},
+	{
+		name: "sveltekit-firebase-course",
+		category: "Firebase & Svelte",
+		stack: ["SvelteKit", "Firebase", "TypeScript"],
+		summary:
+			"Companion code repository for the SvelteKit & Firebase course covering authentication, Firestore rules, and SSR hydration.",
+		companionSlug: "sveltekit-firebase",
+	},
+	{
+		name: "svelte-course",
+		category: "Firebase & Svelte",
+		stack: ["Svelte", "JavaScript", "Components"],
+		summary:
+			"Step-by-step hands-on labs from Learn Svelte: reactive stores, transitions, events, and component composition.",
+		companionSlug: "svelte",
+	},
+	{
+		name: "firebase-app-check",
+		category: "Firebase & Svelte",
+		stack: ["Svelte", "Firebase App Check", "reCAPTCHA"],
+		summary:
+			"Minimal reference starter protecting Firebase backend calls and Cloud Functions from unauthorized traffic using App Check.",
+		companionSlug: "firebase-app-check-web",
+	},
+	{
+		name: "amplify-gen2-nextjs-code-with-codingcatdev",
+		category: "Cloudflare & Astro",
+		stack: ["AWS Amplify Gen 2", "Next.js", "TypeScript"],
+		summary:
+			"Code-driven Next.js application built live with TypeScript schema definitions on AWS Amplify Gen 2.",
+	},
+	{
+		name: "astro-starlight-code-with-codingcatdev",
+		category: "Cloudflare & Astro",
+		stack: ["Astro Starlight", "MDX", "Documentation"],
+		summary:
+			"Fast, accessible developer documentation template built with Astro Starlight and custom component overrides.",
+	},
+];
+
+let linkedDocs: LinkedDoc[] = [];
+try {
+	const loaded = await Astro.locals.sanity.fetchPublished(startersLinkedDocsQuery);
+	if (Array.isArray(loaded)) {
+		linkedDocs = loaded as unknown as LinkedDoc[];
+	}
+} catch {
+	linkedDocs = [];
+}
+
+const linkedMap = new Map<string, LinkedDoc>();
+for (const doc of linkedDocs) {
+	if (doc?.slug) linkedMap.set(doc.slug, doc);
+}
+
+const categories = ["All", "AI & MCP", "Cloudflare & Astro", "Sanity & CMS", "Firebase & Svelte"];
+
+const title = "Starter Kits & Verified Code Repositories | CodingCat.dev";
+const description =
+	"Open-source starter repositories from CodingCatDev covering Astro, Cloudflare Workers, Sanity Studio, Google AI, MCP, Svelte, and Firebase.";
+---
+
+<BaseLayout title={title} description={description} canonical="/starters">
+	<Breadcrumbs links={[{ title: "Starter Kits" }]} />
+
+	<section class="mx-auto max-w-6xl py-6 md:py-10 space-y-8">
+		<header class="duo-card hand-border p-6 sm:p-10 space-y-4">
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="cc-rubber-stamp-mint">100% Verified CodingCatDev Repos</span>
+				<span class="rounded-full border-2 border-[#2A1155]/25 bg-[#FAF9FC] px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#1D1528] dark:text-[#DDD6FE]">
+					{VERIFIED_REPOS.length} Starter Templates
+				</span>
+			</div>
+			<h1 class="font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-5xl">
+				Starter Kits &amp; <span class="text-[#7C3AED] dark:text-[#C084FC]">Code Repos</span><span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+			</h1>
+			<p class="max-w-3xl text-base font-medium leading-relaxed text-[#2A1155]/85 dark:text-slate-200 sm:text-lg">
+				Clone verified public starter repositories maintained by CodingCat.dev, launch projects directly in StackBlitz, or open the matching guide and YouTube build.
+			</p>
+
+			<div class="flex flex-wrap gap-2 pt-2" role="group" aria-label="Filter starters by stack">
+				{categories.map((cat, idx) => (
+					<button
+						type="button"
+						data-starter-cat={cat}
+						aria-pressed={idx === 0 ? "true" : "false"}
+						class:list={[
+							"starter-cat-btn cursor-pointer rounded-full border-2 px-3.5 py-1.5 font-sans text-xs font-bold transition-colors",
+							idx === 0
+								? "border-[#2A1155] bg-[#7C3AED] text-white dark:border-[#C084FC]"
+								: "border-[#2A1155]/25 bg-[#FAF9FC] text-[#2A1155] hover:border-[#7C3AED] dark:border-white/20 dark:bg-[#1D1528] dark:text-[#F5F3FF]",
+						]}
+					>
+						{cat}
+					</button>
+				))}
+			</div>
+		</header>
+
+		<div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+			{VERIFIED_REPOS.map((repo) => {
+				const githubUrl = `https://github.com/CodingCatDev/${repo.name}`;
+				const stackblitzUrl = `https://stackblitz.com/github/CodingCatDev/${repo.name}`;
+				const linked = repo.companionSlug ? linkedMap.get(repo.companionSlug) : undefined;
+				const companionHref = linked?.slug ? resolveHref(linked._type, linked.slug) : undefined;
+				const ytId = youtubeId(linked?.youtube);
+				const ytUrl = ytId
+					? `https://www.youtube.com/watch?v=${ytId}&sub_confirmation=1`
+					: undefined;
+
+				return (
+					<article
+						data-starter-card
+						data-category={repo.category}
+						class="duo-card hand-border flex flex-col justify-between gap-4 p-6"
+					>
+						<div class="space-y-3">
+							<div class="flex flex-wrap items-center justify-between gap-2">
+								<span class="rounded-full border border-[#2A1155]/25 bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#4C1D95] dark:border-[#C084FC]/35 dark:bg-[#332645] dark:text-[#DDD6FE]">
+									{repo.category}
+								</span>
+								<span class="font-mono text-[11px] font-bold text-[#2A1155]/70 dark:text-slate-400">
+									CodingCatDev/{repo.name}
+								</span>
+							</div>
+
+							<h2 class="font-display text-xl font-black text-[#2A1155] dark:text-white">
+								<a href={githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[#7C3AED] hover:underline dark:hover:text-[#C084FC]">
+									{repo.name} &nearr;
+								</a>
+							</h2>
+
+							<p class="text-sm font-medium leading-relaxed text-[#2A1155]/80 dark:text-slate-300">
+								{repo.summary}
+							</p>
+
+							<div class="flex flex-wrap gap-1.5">
+								{repo.stack.map((tech) => (
+									<span class="rounded-md border border-[#2A1155]/20 bg-[#FAF9FC] px-2 py-0.5 font-mono text-[11px] font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#1D1528] dark:text-[#86EFAC]">
+										{tech}
+									</span>
+								))}
+							</div>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2 border-t border-dashed border-[#2A1155]/20 pt-4 dark:border-white/15">
+							<a
+								href={githubUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="tactile-btn px-4 py-2 text-xs"
+							>
+								<span>View on GitHub</span>
+								<span class="text-[#86EFAC]">&nearr;</span>
+							</a>
+							<a
+								href={stackblitzUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="duo-btn duo-btn-outline px-3.5 py-2 text-xs"
+							>
+								Open in StackBlitz &nearr;
+							</a>
+							{companionHref && (
+								<a href={companionHref} class="duo-btn duo-btn-outline px-3.5 py-2 text-xs">
+									Companion Guide &rarr;
+								</a>
+							)}
+							{ytUrl && (
+								<a
+									href={ytUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									data-track="youtube_outbound"
+									data-track-label="starter_watch_video"
+									data-track-target={ytUrl}
+									class="inline-flex items-center gap-1 rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-1.5 font-sans text-xs font-bold text-red-700 hover:bg-red-500/20 dark:text-red-300"
+								>
+									Watch Build
+								</a>
+							)}
+						</div>
+					</article>
+				);
+			})}
+		</div>
+	</section>
+
+	<script is:inline>
+		(function () {
+			function initStarterFilter() {
+				const buttons = Array.from(document.querySelectorAll("[data-starter-cat]"));
+				const cards = Array.from(document.querySelectorAll("[data-starter-card]"));
+				if (buttons.length === 0 || cards.length === 0) return;
+
+				for (const btn of buttons) {
+					btn.addEventListener("click", () => {
+						const cat = btn.getAttribute("data-starter-cat") || "All";
+						for (const other of buttons) {
+							const active = other === btn;
+							other.setAttribute("aria-pressed", active ? "true" : "false");
+							other.classList.toggle("bg-[#7C3AED]", active);
+							other.classList.toggle("text-white", active);
+							other.classList.toggle("bg-[#FAF9FC]", !active);
+						}
+						for (const card of cards) {
+							const cardCat = card.getAttribute("data-category") || "";
+							card.classList.toggle("hidden", cat !== "All" && cardCat !== cat);
+						}
+					});
+				}
+			}
+
+			initStarterFilter();
+			window.addEventListener("cc:page-load", initStarterFilter);
+		})();
+	</script>
+</BaseLayout>

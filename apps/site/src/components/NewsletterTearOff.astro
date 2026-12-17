@@ -72,10 +72,21 @@ const statusId = `${idPrefix}-newsletter-status`;
 					</button>
 				</form>
 
-				<div class="pt-1">
+				<div class="flex flex-wrap items-center gap-3 pt-1">
 					<span class="cc-rubber-stamp-mint">
 						Zero Spam &middot; Unsubscribe Anytime
 					</span>
+					<a
+						href="https://www.youtube.com/@CodingCatDev?sub_confirmation=1"
+						target="_blank"
+						rel="noopener noreferrer"
+						data-track="youtube_outbound"
+						data-track-label="newsletter_tearoff_subscribe"
+						data-track-target="https://www.youtube.com/@CodingCatDev?sub_confirmation=1"
+						class="font-sans text-xs font-extrabold text-[#7C3AED] hover:underline dark:text-[#C084FC]"
+					>
+						Prefer video? Subscribe on YouTube &rarr;
+					</a>
 				</div>
 				<p
 					id={statusId}

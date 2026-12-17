@@ -119,7 +119,20 @@ const baseType = defineType({
 			name: "title",
 			title: "Title",
 			type: "string",
-			validation: (rule) => rule.required(),
+			validation: (rule) => [
+				rule.required(),
+				rule
+					.custom((value) => {
+						if (
+							typeof value === "string" &&
+							/\b(?:purrfect|boss node|skill tree)\b/i.test(value)
+						) {
+							return 'Avoid legacy boilerplate terms ("Purrfect", "Boss Node", "Skill Tree").';
+						}
+						return true;
+					})
+					.warning(),
+			],
 		}),
 		defineField({
 			name: "slug",
@@ -137,7 +150,20 @@ const baseType = defineType({
 			name: "excerpt",
 			title: "Excerpt",
 			type: "text",
-			validation: (rule) => rule.required(),
+			validation: (rule) => [
+				rule.required(),
+				rule
+					.custom((value) => {
+						if (
+							typeof value === "string" &&
+							/\b(?:purrfect|boss node|skill tree)\b/i.test(value)
+						) {
+							return 'Avoid legacy boilerplate terms ("Purrfect", "Boss Node", "Skill Tree").';
+						}
+						return true;
+					})
+					.warning(),
+			],
 		}),
 		defineField({
 			name: "featured",

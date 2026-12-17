@@ -6,6 +6,7 @@ import {
 	verifyGuestPortalToken,
 } from "@/lib/guest-portal";
 import { getSanityServerClient } from "@/lib/sanity/write-client";
+import { youtubeId } from "@/lib/youtube";
 
 const { token } = Astro.params;
 
@@ -264,34 +265,137 @@ const socialFields = [
 					</p>
 
 					{guestDoc.episodes?.length > 0 && (
-						<div class="mt-5 rounded-xl border border-border/70 bg-muted/30 p-4">
-							<h2 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-								Your CodingCat.dev Podcast Episode(s)
-							</h2>
-							<ul class="mt-2 space-y-1.5 text-sm">
-								{guestDoc.episodes.map((ep) => (
-									<li class="flex flex-wrap items-center justify-between gap-2">
-										<a
-											href={`/podcast/${ep.slug}`}
-											target="_blank"
-											rel="noreferrer"
-											class="font-medium text-foreground hover:text-primary hover:underline"
-										>
-											S{ep.season}E{ep.episode}: {ep.title}
-										</a>
-										{ep.youtube && (
-											<a
-												href={ep.youtube}
-												target="_blank"
-												rel="noreferrer"
-												class="text-xs text-muted-foreground hover:text-primary"
-											>
-												YouTube &nearr;
-											</a>
-										)}
-									</li>
-								))}
-							</ul>
+						<div class="mt-5 rounded-xl border border-border/70 bg-muted/30 p-4 space-y-4">
+							<div class="flex flex-wrap items-center justify-between gap-2">
+								<h2 class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+									Your CodingCat.dev Podcast Episode(s) &amp; Launch Day Promo Pack
+								</h2>
+								<span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-400">
+									1-Click Share Templates
+								</span>
+							</div>
+							<div class="space-y-4">
+								{guestDoc.episodes.map((ep) => {
+									const ytId = youtubeId(ep.youtube);
+									const episodePageUrl = `https://codingcat.dev/podcast/${ep.slug}`;
+									const shareTargetUrl = ep.youtube || episodePageUrl;
+									const epCode = `S${ep.season}E${ep.episode}`;
+									const thumbMax = ytId
+										? `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`
+										: undefined;
+									const thumbFallback = ytId
+										? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+										: undefined;
+									const linkedinText = `Excited to join Alex Patterson on the CodingCat.dev Podcast (${epCode}) for "${ep.title}".\n\nWatch the full video on YouTube: ${shareTargetUrl}\nRead show notes and transcript: ${episodePageUrl}`;
+									const xText = `Just hopped on @CodingCatDev Podcast (${epCode}) to discuss "${ep.title}".\n\nWatch: ${shareTargetUrl}\nNotes: ${episodePageUrl}`;
+									const bskyText = `New CodingCat.dev episode out now: "${ep.title}" (${epCode}).\n\nWatch on YouTube: ${shareTargetUrl}\nNotes: ${episodePageUrl}`;
+
+									return (
+										<article class="rounded-xl border border-border bg-card/80 p-4 space-y-3">
+											<div class="flex flex-wrap items-center justify-between gap-2">
+												<a
+													href={`/podcast/${ep.slug}`}
+													target="_blank"
+													rel="noreferrer"
+													class="text-sm font-semibold text-foreground hover:text-primary hover:underline"
+												>
+													{epCode}: {ep.title}
+												</a>
+												<div class="flex flex-wrap items-center gap-2 text-xs">
+													<a
+														href={episodePageUrl}
+														target="_blank"
+														rel="noreferrer"
+														class="rounded-md border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
+													>
+														Episode Page &nearr;
+													</a>
+													{ep.youtube && (
+														<a
+															href={ep.youtube}
+															target="_blank"
+															rel="noreferrer"
+															class="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-0.5 font-semibold text-red-400 hover:bg-red-500/20"
+														>
+															YouTube &nearr;
+														</a>
+													)}
+												</div>
+											</div>
+
+											<div class="grid gap-3 sm:grid-cols-12 sm:items-start">
+												{thumbMax && (
+													<div class="sm:col-span-5 space-y-2">
+														<div class="aspect-video overflow-hidden rounded-lg border border-border bg-black">
+															<img
+																src={thumbMax}
+																onerror={thumbFallback ? `this.onerror=null;this.src='${thumbFallback}';` : undefined}
+																alt={`16:9 thumbnail for ${ep.title}`}
+																class="h-full w-full object-cover"
+																loading="lazy"
+															/>
+														</div>
+														<a
+															href={thumbMax}
+															download={`codingcat-${ep.slug}-16x9.jpg`}
+															target="_blank"
+															rel="noopener noreferrer"
+															class="inline-flex w-full items-center justify-center rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary"
+														>
+															Open / Download 16:9 Thumbnail &nearr;
+														</a>
+													</div>
+												)}
+
+												<div class={thumbMax ? "sm:col-span-7 space-y-2" : "sm:col-span-12 space-y-2"}>
+													<p class="text-xs font-medium text-muted-foreground">
+														Copy a ready-made launch post or episode link:
+													</p>
+													<div class="flex flex-wrap gap-2">
+														<button
+															type="button"
+															data-copy-promo={linkedinText}
+															class="cursor-pointer rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary hover:text-primary"
+														>
+															Copy LinkedIn Post
+														</button>
+														<button
+															type="button"
+															data-copy-promo={xText}
+															class="cursor-pointer rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary hover:text-primary"
+														>
+															Copy X Post
+														</button>
+														<button
+															type="button"
+															data-copy-promo={bskyText}
+															class="cursor-pointer rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary hover:text-primary"
+														>
+															Copy Bluesky Post
+														</button>
+														{ep.youtube && (
+															<button
+																type="button"
+																data-copy-promo={ep.youtube}
+																class="cursor-pointer rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary hover:text-primary"
+															>
+																Copy YouTube URL
+															</button>
+														)}
+														<button
+															type="button"
+															data-copy-promo={episodePageUrl}
+															class="cursor-pointer rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary hover:text-primary"
+														>
+															Copy Episode URL
+														</button>
+													</div>
+												</div>
+											</div>
+										</article>
+									);
+								})}
+							</div>
 						</div>
 					)}
 				</div>
@@ -1017,6 +1121,25 @@ const socialFields = [
 			} finally {
 				saveBtn.disabled = false;
 				saveBtn.textContent = "Save Profile to Sanity";
+			}
+		});
+
+		document.addEventListener("click", async (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const copyBtn = target.closest<HTMLButtonElement>("button[data-copy-promo]");
+			if (!copyBtn) return;
+			const payload = copyBtn.getAttribute("data-copy-promo") || "";
+			if (!payload) return;
+			try {
+				await navigator.clipboard.writeText(payload);
+				const prevLabel = copyBtn.textContent;
+				copyBtn.textContent = "Copied!";
+				setTimeout(() => {
+					copyBtn.textContent = prevLabel || "Copy";
+				}, 1800);
+			} catch {
+				copyBtn.textContent = "Copy failed";
 			}
 		});
 	</script>

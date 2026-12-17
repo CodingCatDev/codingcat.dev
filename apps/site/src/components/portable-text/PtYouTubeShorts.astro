@@ -10,9 +10,8 @@ type Props = PtProps<ShortsNode>;
 const { node } = Astro.props;
 
 /**
- * The Next version was an embla-carousel island (plus Radix card wrappers) for
- * what is a horizontal list. A scroll-snap row is the same interaction —
- * swipe on touch, drag or shift-scroll on desktop — with no JavaScript.
+ * Scroll-snap row for 9:16 YouTube Shorts with lazy facade thumbnails and
+ * direct outbound links back to @CodingCatDev Shorts.
  */
 const ids = (node.shorts ?? [])
 	.map((url) => youtubeId(stegaClean(url)))
@@ -28,34 +27,54 @@ const ids = (node.shorts ?? [])
 					ids.length === 1 && "justify-center",
 				]}
 			>
-				{ids.map((id) => (
-					<li class="w-full max-w-xs shrink-0 snap-center">
-						<div class="yt-embed relative isolate aspect-[9/16] overflow-hidden rounded-md" data-yt={id}>
-							<img
-								class="size-full object-cover"
-								src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
-								alt=""
-								width={480}
-								height={360}
-								loading="lazy"
-								decoding="async"
-							/>
-							<button
-								type="button"
-								class="absolute inset-0 grid size-full place-items-center border-0 bg-transparent"
-								aria-label="Play short"
+				{ids.map((id) => {
+					const shortUrl = `https://www.youtube.com/shorts/${id}?sub_confirmation=1`;
+					return (
+						<li class="w-full max-w-[260px] shrink-0 snap-center overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] shadow-sketch dark:border-white/25 dark:bg-[#1D1528]">
+							<div
+								class="yt-embed relative isolate aspect-[9/16] overflow-hidden bg-[#140E1C]"
+								data-yt={id}
+								data-yt-title="CodingCat.dev YouTube Short"
 							>
-								<svg viewBox="0 0 68 48" height="48" width="68" aria-hidden="true">
-									<path
-										d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z"
-										fill="#f00"
-									/>
-									<path d="M 45,24 27,14 27,34" fill="#fff" />
-								</svg>
-							</button>
-						</div>
-					</li>
-				))}
+								<img
+									class="size-full object-cover"
+									src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+									alt="CodingCat.dev vertical YouTube Short thumbnail"
+									width={480}
+									height={360}
+									loading="lazy"
+									decoding="async"
+								/>
+								<button
+									type="button"
+									class="absolute inset-0 grid size-full cursor-pointer place-items-center border-0 bg-transparent"
+									aria-label="Play short"
+								>
+									<svg viewBox="0 0 68 48" height="48" width="68" aria-hidden="true">
+										<path
+											d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z"
+											fill="#f00"
+										/>
+										<path d="M 45,24 27,14 27,34" fill="#fff" />
+									</svg>
+								</button>
+							</div>
+							<div class="border-t-2 border-[#2A1155] px-3 py-2 dark:border-white/20">
+								<a
+									href={shortUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									data-track="youtube_outbound"
+									data-track-label="watch_short"
+									data-track-target={shortUrl}
+									class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#7C3AED] hover:underline dark:text-[#C084FC]"
+								>
+									<span>Watch Short on YouTube -&gt;</span>
+								</a>
+							</div>
+						</li>
+					);
+				})}
 			</ul>
 		</div>
 	)

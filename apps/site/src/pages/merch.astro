@@ -1,0 +1,174 @@
+---
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const title = "Official Merch, Studio Tees & Holographic Stickers | CodingCat.dev";
+const description =
+	"Explore official 2027 CodingCat.dev crew tees printed with RushOrderTees and Printfly alongside signature AJ holographic stickers with long-time partner Sticker Mule.";
+---
+
+<BaseLayout title={title} description={description} canonical="/merch">
+	<Breadcrumbs links={[{ title: "Merch & Studio Swag" }]} />
+
+	<section class="mx-auto max-w-6xl py-6 md:py-10 space-y-10">
+		<header class="duo-card hand-border p-6 sm:p-10 space-y-4">
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="cc-rubber-stamp-mint">Official 2027 Studio Swag</span>
+				<span class="rounded-full border-2 border-[#2A1155]/25 bg-[#FAF9FC] px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#1D1528] dark:text-[#DDD6FE]">
+					RushOrderTees / Printfly &amp; Sticker Mule
+				</span>
+			</div>
+			<h1 class="font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-5xl">
+				CodingCat.dev <span class="text-[#7C3AED] dark:text-[#C084FC]">Crew Tees &amp; Stickers</span><span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+			</h1>
+			<p class="max-w-3xl text-base font-medium leading-relaxed text-[#2A1155]/85 dark:text-slate-200 sm:text-lg">
+				Wear the exact AJ_Headphones crew gear seen in the CodingCat.dev 2027 studio on YouTube, or stick holographic AJ die-cuts on your developer laptop with help from our print and sticker partners.
+			</p>
+			<div class="flex flex-wrap gap-3 pt-2">
+				<a href="/newsletter" class="tactile-btn px-5 py-2.5 text-sm font-extrabold">
+					<span>Get Notified on Next Group Drop</span>
+					<span class="text-[#86EFAC]">&rarr;</span>
+				</a>
+				<a href="/sponsorships" class="duo-btn duo-btn-outline px-5 py-2.5 text-sm font-extrabold">
+					Co-Sponsor Conference Swag Packs &rarr;
+				</a>
+			</div>
+		</header>
+
+		{/* Two-Partner Feature Showcase */}
+		<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+			{/* Apparel Card: RushOrderTees / Printfly */}
+			<article class="duo-card hand-border flex flex-col justify-between overflow-hidden p-6 sm:p-8 space-y-6">
+				<div class="space-y-4">
+					<div class="aspect-video overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#1D1528] dark:border-white/20">
+						<img
+							src="/images/alex-studio-hero-2027.jpg"
+							alt="Alex Patterson wearing the official CodingCat.dev AJ_Headphones studio t-shirt"
+							loading="eager"
+							class="size-full object-cover object-top"
+						/>
+					</div>
+
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<span class="rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-1 font-mono text-xs font-extrabold uppercase text-[#4C1D95] dark:border-[#C084FC]/35 dark:bg-[#332645] dark:text-[#DDD6FE]">
+							Limited 2027 Group Drop
+						</span>
+						<span class="font-mono text-xs font-bold text-[#14532D] dark:text-[#86EFAC]">
+							Apparel Partner: RushOrderTees / Printfly
+						</span>
+					</div>
+
+					<h2 class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
+						2027 AJ_Headphones Crew Tees &amp; Studio Hoodies
+					</h2>
+
+					<p class="text-sm font-medium leading-relaxed text-[#2A1155]/85 dark:text-slate-300">
+						Produced with <strong>RushOrderTees</strong> and <strong>Printfly Corp</strong> (plus high-detail <strong>Ninja Transfers</strong> DTF transfers) on soft black ringspun blanks featuring standalone AJ_Headphones art and Plum-Charcoal studio accents.
+					</p>
+
+					<ul class="space-y-2 text-xs font-semibold text-[#2A1155]/80 dark:text-slate-300">
+						<li>1. Exact studio crew fit worn by Alex on CodingCat.dev YouTube episodes</li>
+						<li>2. Group-order batch runs avoid warehousing waste and open via Newsletter</li>
+						<li>3. Available for conference speaker booth packs and podcast guest swag boxes</li>
+					</ul>
+				</div>
+
+				<div class="flex flex-wrap gap-2.5 border-t border-dashed border-[#2A1155]/20 pt-4 dark:border-white/15">
+					<a href="/newsletter" class="tactile-btn px-4 py-2 text-xs font-extrabold">
+						<span>Join Drop Alert List</span>
+						<span class="text-[#86EFAC]">&rarr;</span>
+					</a>
+					<a href="/contact" class="duo-btn duo-btn-outline px-4 py-2 text-xs font-extrabold">
+						Request Team / Conference Order
+					</a>
+				</div>
+			</article>
+
+			{/* Stickers Card: Sticker Mule (Long-Time Partner) */}
+			<article class="duo-card hand-border flex flex-col justify-between overflow-hidden p-6 sm:p-8 space-y-6">
+				<div class="space-y-4">
+					<div class="relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#281E36] p-6 dark:border-white/20">
+						<img
+							src="/images/og/codingcat-2027-default.jpg"
+							alt="CodingCat.dev 2027 studio collage and AJ sticker artwork"
+							loading="eager"
+							class="absolute inset-0 size-full object-cover opacity-35"
+						/>
+						<div class="relative flex items-center gap-6">
+							<img
+								src="/images/aj-headphones.png"
+								alt="AJ with headphones die-cut sticker mark"
+								class="h-28 w-28 object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)]"
+							/>
+							<img
+								src="/images/aj-bipedal-2d.webp"
+								alt="AJ bipedal mascot sticker art"
+								class="h-28 w-28 object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.45)]"
+							/>
+						</div>
+					</div>
+
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<span class="rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-1 font-mono text-xs font-extrabold uppercase text-[#4C1D95] dark:border-[#C084FC]/35 dark:bg-[#332645] dark:text-[#DDD6FE]">
+							Die-Cut Holographic Pack
+						</span>
+						<span class="font-mono text-xs font-bold text-[#14532D] dark:text-[#86EFAC]">
+							Long-Time Partner: Sticker Mule
+						</span>
+					</div>
+
+					<h2 class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
+						Official AJ Holographic Laptop Stickers
+					</h2>
+
+					<p class="text-sm font-medium leading-relaxed text-[#2A1155]/85 dark:text-slate-300">
+						Our rainbow metallic AJ laptop stickers have been printed with long-time partner <strong>Sticker Mule</strong> for years. Thick weatherproof vinyl made to survive years on conference travel laptops.
+					</p>
+
+					<ul class="space-y-2 text-xs font-semibold text-[#2A1155]/80 dark:text-slate-300">
+						<li>1. Holographic finish highlighting AJ eyes and headphones border</li>
+						<li>2. Distributed at Google, Cloudflare, and Sanity developer events</li>
+						<li>3. Read our full hands-on breakdown and history with Sticker Mule below</li>
+					</ul>
+				</div>
+
+				<div class="flex flex-wrap gap-2.5 border-t border-dashed border-[#2A1155]/20 pt-4 dark:border-white/15">
+					<a
+						href="/post/why-we-are-absolutely-obsessed-with-sticker-mule-s-holographic-stickers"
+						class="tactile-btn px-4 py-2 text-xs font-extrabold"
+					>
+						<span>Read Sticker Mule Breakdown</span>
+						<span class="text-[#86EFAC]">&rarr;</span>
+					</a>
+					<a href="/sponsor/stickermule" class="duo-btn duo-btn-outline px-4 py-2 text-xs font-extrabold">
+						Sticker Mule Partner Page &rarr;
+					</a>
+				</div>
+			</article>
+		</div>
+
+		{/* Podcast Guest Swag Flywheel */}
+		<section class="duo-card hand-border p-6 sm:p-8">
+			<div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+				<div class="space-y-2 max-w-2xl">
+					<span class="cc-rubber-stamp-mint">Podcast Guest &amp; Sponsor Swag</span>
+					<h2 class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
+						Recording an Episode or Co-Branding Event Swag?
+					</h2>
+					<p class="text-sm font-medium text-[#2A1155]/80 dark:text-slate-300">
+						Every CodingCat.dev guest gets our 1-click Launch Promo Pack after recording, and event sponsors can co-fund crew shirts and holographic sticker packs for meetups and hackathons.
+					</p>
+				</div>
+				<div class="flex flex-wrap gap-2.5 shrink-0">
+					<a href="/book" class="tactile-btn px-5 py-2.5 text-xs font-extrabold">
+						<span>Book a Guest Session</span>
+						<span class="text-[#86EFAC]">&rarr;</span>
+					</a>
+					<a href="/sponsorships" class="duo-btn duo-btn-outline px-5 py-2.5 text-xs font-extrabold">
+						Explore Sponsorships
+					</a>
+				</div>
+			</div>
+		</section>
+	</section>
+</BaseLayout>

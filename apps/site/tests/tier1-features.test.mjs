@@ -3407,4 +3407,337 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 		});
 	});
+
+	/* 21. Wave 1: Sanity Governance, Quick Answer, Tested On & Promo Redirects */
+	describe("Wave 1 Sanity Governance, Quick Answer, Tested On & Promo Redirects", () => {
+		it("21.1 Sanity schemas define quickAnswer, testedOn, explicit faqs, and active-course publication validation", () => {
+			const contentSchemaSrc = fs.readFileSync(
+				path.resolve(SITE_ROOT, "../sanity/schemas/partials/content.ts"),
+				"utf-8",
+			);
+			assert.ok(contentSchemaSrc.includes('name: "quickAnswer"'));
+			assert.ok(contentSchemaSrc.includes('name: "testedOn"'));
+			assert.ok(contentSchemaSrc.includes('name: "faqs"'));
+
+			const courseSchemaSrc = fs.readFileSync(
+				path.resolve(SITE_ROOT, "../sanity/schemas/documents/course.ts"),
+				"utf-8",
+			);
+			assert.ok(!courseSchemaSrc.includes("The Purrfect Dispatch"));
+			assert.ok(courseSchemaSrc.includes("rule.custom((doc)"));
+			assert.ok(
+				courseSchemaSrc.includes(
+					"Active courses must not use legacy boilerplate",
+				),
+			);
+			assert.ok(
+				courseSchemaSrc.includes(
+					"Active courses require either a course YouTube video",
+				),
+			);
+		});
+
+		it("21.2 post/[slug].astro and shared.ts render Quick Answer, Tested On strip, and explicit FAQs in visible DOM and schema", () => {
+			const sharedSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "lib/sanity/queries/shared.ts"),
+				"utf-8",
+			);
+			assert.ok(sharedSrc.includes("quickAnswer,"));
+			assert.ok(sharedSrc.includes("testedOn{"));
+			assert.ok(sharedSrc.includes("faqs[]{"));
+
+			const postPageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/post/[slug].astro"),
+				"utf-8",
+			);
+			assert.ok(postPageSrc.includes('aria-label="Quick Answer"'));
+			assert.ok(
+				postPageSrc.includes('aria-label="Tested Stack and Verification"'),
+			);
+			assert.ok(
+				postPageSrc.includes('aria-label="Frequently Asked Questions"'),
+			);
+			assert.ok(postPageSrc.includes("explicitFaqs.length > 0"));
+		});
+
+		it("21.3 legacy-redirects routes demoted giveaway/CFP promos to /blog while leaving partner content intact", () => {
+			const redirMod = loadModule("src/lib/legacy-redirects.ts");
+			assert.equal(
+				redirMod.resolveLegacyRedirect("/post/hacktober-2022-contest"),
+				"/blog",
+			);
+			assert.equal(redirMod.resolveLegacyRedirect("/post/cfp-2024"), "/blog");
+			assert.equal(
+				redirMod.resolveLegacyRedirect(
+					"/post/why-we-are-absolutely-obsessed-with-sticker-mule-s-holographic-stickers",
+				),
+				null,
+			);
+		});
+	});
+
+	/* 22. Wave 2: YouTube CTR, Video Badges, Shorts Strip & Video-Weighted Related Content */
+	describe("Wave 2 YouTube-First Conversion Engine", () => {
+		it("22.1 Listing queries and ContentCard display honest video badges only for valid YouTube items", () => {
+			const contentCardSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/ContentCard.astro"),
+				"utf-8",
+			);
+			assert.ok(contentCardSrc.includes("youtubeId(item.youtube)"));
+			assert.ok(contentCardSrc.includes("Episode Video"));
+			assert.ok(contentCardSrc.includes("Video + Guide"));
+
+			const ptYouTubeSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/portable-text/PtYouTube.astro"),
+				"utf-8",
+			);
+			assert.ok(ptYouTubeSrc.includes("resolvedBadgeLabel"));
+			assert.ok(ptYouTubeSrc.includes("cleanDuration"));
+		});
+
+		it("22.2 related-content scores YouTube-backed candidates +15 higher than text-only matches", () => {
+			const relMod = loadModule("src/lib/related-content.ts");
+			const baseDoc = {
+				_id: "cur-1",
+				title: "WebMCP and Chrome Built-in AI",
+				excerpt: "Browser AI guide",
+				tags: [{ label: "AI", value: "ai" }],
+			};
+			const withVideo = {
+				_id: "cand-yt",
+				_type: "post",
+				title: "Chrome Built-in AI Demo",
+				slug: "chrome-ai-demo",
+				youtube: "https://youtu.be/dQw4w9WgXcQ",
+				tags: [{ label: "AI", value: "ai" }],
+			};
+			const withoutVideo = {
+				_id: "cand-txt",
+				_type: "post",
+				title: "Chrome Built-in AI Demo",
+				slug: "chrome-ai-text",
+				youtube: null,
+				tags: [{ label: "AI", value: "ai" }],
+			};
+			const scoreYt = relMod.scoreCandidateRelevance(withVideo, baseDoc, []);
+			const scoreTxt = relMod.scoreCandidateRelevance(
+				withoutVideo,
+				baseDoc,
+				[],
+			);
+			assert.equal(scoreYt - scoreTxt, 15);
+		});
+
+		it("22.3 LatestShortsStrip, PtYouTubeShorts, and NewsletterTearOff promote YouTube subscriptions", () => {
+			const podcastsIdxSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/podcasts/index.astro"),
+				"utf-8",
+			);
+			assert.ok(podcastsIdxSrc.includes("LatestShortsStrip"));
+
+			const shortsSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/portable-text/PtYouTubeShorts.astro"),
+				"utf-8",
+			);
+			assert.ok(shortsSrc.includes("youtube.com/shorts/"));
+			assert.ok(shortsSrc.includes("Watch Short on YouTube"));
+
+			const nlSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/NewsletterTearOff.astro"),
+				"utf-8",
+			);
+			assert.ok(nlSrc.includes("Prefer video? Subscribe on YouTube"));
+			assert.ok(nlSrc.includes("sub_confirmation=1"));
+		});
+	});
+
+	/* 23. Wave 3: Developer Hub Pages, Transcripts, Diagrams, Search Chapters & AEO */
+	describe("Wave 3 Developer Hub, Transcripts, Diagrams & AEO", () => {
+		it("23.1 formatDuration converts ISO 8601 strings and seconds into clean labels", () => {
+			const ytMod = loadModule("src/lib/youtube.ts");
+			assert.equal(ytMod.formatDuration("PT45M10S"), "45:10");
+			assert.equal(ytMod.formatDuration("PT1H4M5S"), "1:04:05");
+			assert.equal(ytMod.formatDuration(null, 125), "2:05");
+			assert.equal(ytMod.formatDuration(""), undefined);
+		});
+
+		it("23.2 /api/search exports findMatchedChapter returning &t= YouTube jump links", () => {
+			const searchSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/api/search.ts"),
+				"utf-8",
+			);
+			assert.ok(searchSrc.includes("export function findMatchedChapter"));
+			assert.ok(searchSrc.includes("matchedTimestamp"));
+			assert.ok(searchSrc.includes("youtube.com/watch?v="));
+			assert.ok(searchSrc.includes("&t="));
+		});
+
+		it("23.3 Developer Hub routes (/picks, /paths, /tools/ai-latency, /starters, /transcripts, /diagrams) exist and wire into Footer & sitemap", () => {
+			const hubPages = [
+				"pages/picks/index.astro",
+				"pages/paths/index.astro",
+				"pages/tools/ai-latency.astro",
+				"pages/starters/index.astro",
+				"pages/transcripts/index.astro",
+				"pages/diagrams/index.astro",
+			];
+			for (const rel of hubPages) {
+				assert.ok(
+					fs.existsSync(path.resolve(SRC_DIR, rel)),
+					`Missing hub route: ${rel}`,
+				);
+			}
+
+			const footerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/Footer.astro"),
+				"utf-8",
+			);
+			for (const href of [
+				"/picks",
+				"/paths",
+				"/tools/ai-latency",
+				"/starters",
+				"/transcripts",
+				"/diagrams",
+			]) {
+				assert.ok(footerSrc.includes(href), `Footer missing ${href}`);
+			}
+
+			const sitemapSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/sitemap.xml.ts"),
+				"utf-8",
+			);
+			for (const href of [
+				"/picks",
+				"/paths",
+				"/tools/ai-latency",
+				"/starters",
+				"/transcripts",
+				"/diagrams",
+			]) {
+				assert.ok(sitemapSrc.includes(href), `Sitemap missing ${href}`);
+			}
+		});
+
+		it("23.4 llms-full.txt includes active curated courses and quickAnswer summaries", () => {
+			const llmsSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/llms-full.txt.ts"),
+				"utf-8",
+			);
+			assert.ok(llmsSrc.includes('"course"'));
+			assert.ok(llmsSrc.includes("quickAnswer"));
+			assert.ok(llmsSrc.includes("Active Curated Courses"));
+			assert.ok(llmsSrc.includes("Developer Hub & Utilities"));
+		});
+	});
+
+	/* 24. Wave 4: Guest Promo Pack, Potluck Q&A & /merch Showcase */
+	describe("Wave 4 Guest Promo Pack, Potluck Q&A & Merch", () => {
+		it("24.1 /api/potluck validates question length, handles honeypot silently, and accepts valid questions", async () => {
+			const potluckMod = loadModule("src/pages/api/potluck.ts");
+			const badRes = await potluckMod.POST({
+				request: new Request("https://codingcat.dev/api/potluck", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ topic: "Google Web AI", question: "Short?" }),
+				}),
+			});
+			assert.equal(badRes.status, 400);
+
+			const botRes = await potluckMod.POST({
+				request: new Request("https://codingcat.dev/api/potluck", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						topic: "Google Web AI",
+						question:
+							"Automated spam prompt payload that should be dropped silently.",
+						website: "https://spam.example.com",
+					}),
+				}),
+			});
+			assert.equal(botRes.status, 200);
+			const botJson = await botRes.json();
+			assert.equal(botJson.honeypot || botJson.accepted, true);
+
+			const okRes = await potluckMod.POST({
+				request: new Request("https://codingcat.dev/api/potluck", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						name: "Taylor",
+						topic: "Cloudflare Workers",
+						question:
+							"How do Durable Objects SQLite migrations handle schema rollouts in production?",
+						sourcePath: "/podcasts",
+					}),
+				}),
+			});
+			assert.equal(okRes.status, 200);
+			const okJson = await okRes.json();
+			assert.equal(okJson.ok, true);
+			assert.ok(String(okJson.id).startsWith("pq_"));
+		});
+
+		it("24.2 PotluckQuestionBox is mounted on /podcasts and /podcast/[slug]", () => {
+			assert.ok(
+				fs.existsSync(
+					path.resolve(SRC_DIR, "components/PotluckQuestionBox.astro"),
+				),
+			);
+			const listSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/podcasts/index.astro"),
+				"utf-8",
+			);
+			const detailSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/podcast/[slug].astro"),
+				"utf-8",
+			);
+			assert.ok(listSrc.includes("PotluckQuestionBox"));
+			assert.ok(detailSrc.includes("PotluckQuestionBox"));
+		});
+
+		it("24.3 guest-portal/[token].astro includes Launch Day Promo Pack templates and 16:9 thumbnail download", () => {
+			const portalSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/guest-portal/[token].astro"),
+				"utf-8",
+			);
+			assert.ok(portalSrc.includes("Launch Day Promo Pack"));
+			assert.ok(portalSrc.includes("data-copy-promo"));
+			assert.ok(portalSrc.includes("Copy LinkedIn Post"));
+			assert.ok(portalSrc.includes("Copy X Post"));
+			assert.ok(portalSrc.includes("Copy Bluesky Post"));
+			assert.ok(portalSrc.includes("maxresdefault.jpg"));
+		});
+
+		it("24.4 /merch showcases RushOrderTees / Printfly and celebrates long-time partner Sticker Mule without fabricated pricing", () => {
+			const merchPath = path.resolve(SRC_DIR, "pages/merch.astro");
+			assert.ok(fs.existsSync(merchPath));
+			const merchSrc = fs.readFileSync(merchPath, "utf-8");
+			assert.ok(merchSrc.includes("RushOrderTees"));
+			assert.ok(merchSrc.includes("Printfly"));
+			assert.ok(merchSrc.includes("Sticker Mule"));
+			assert.ok(
+				merchSrc.includes(
+					"/post/why-we-are-absolutely-obsessed-with-sticker-mule-s-holographic-stickers",
+				),
+			);
+			assert.ok(merchSrc.includes("/sponsor/stickermule"));
+			assert.ok(
+				!/\$\d+/.test(merchSrc),
+				"Must not fabricate USD prices on /merch",
+			);
+
+			const footerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/Footer.astro"),
+				"utf-8",
+			);
+			assert.ok(footerSrc.includes("/merch"));
+			const sitemapSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/sitemap.xml.ts"),
+				"utf-8",
+			);
+			assert.ok(sitemapSrc.includes("/merch"));
+		});
+	});
 });

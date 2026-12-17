@@ -1,6 +1,15 @@
 export const LEGACY_3D_AJ_POST_TARGET =
 	"/post/14-open-source-repos-code-driven-video-how-we-built-3d-aj";
 export const LEGACY_COURSES_TARGET = "/courses";
+export const LEGACY_BLOG_TARGET = "/blog";
+
+/**
+ * Legacy time-boxed contest / CFP promos moved back to draft in Sanity.
+ */
+export const PURGED_POST_REDIRECTS: Readonly<Record<string, string>> = {
+	"cfp-2024": LEGACY_BLOG_TARGET,
+	"hacktober-2022-contest": LEGACY_BLOG_TARGET,
+};
 
 /**
  * All 29 purged course slugs mapped to their canonical single-hop 301 destination.
@@ -284,6 +293,14 @@ export function resolveLegacyRedirect(pathname: string): string | null {
 		const lessonSlug = decodeSegment(lessonMatch[1]).toLowerCase();
 		if (Object.hasOwn(PURGED_LESSON_REDIRECTS, lessonSlug)) {
 			return PURGED_LESSON_REDIRECTS[lessonSlug];
+		}
+	}
+
+	const postMatch = normalized.match(/^\/post\/([^/]+)$/i);
+	if (postMatch?.[1]) {
+		const postSlug = decodeSegment(postMatch[1]).toLowerCase();
+		if (Object.hasOwn(PURGED_POST_REDIRECTS, postSlug)) {
+			return PURGED_POST_REDIRECTS[postSlug];
 		}
 	}
 

@@ -25,11 +25,22 @@ const companyLinks = [
 	{ href: "/authors", label: "Authors" },
 	{ href: "/sponsors", label: "Sponsors" },
 	{ href: "/sponsorships", label: "Sponsorships" },
+	{ href: "/merch", label: "Merch & Swag" },
 	{ href: "/contact", label: "Contact" },
+];
+
+const developerHubLinks = [
+	{ href: "/picks", label: "Developer Picks" },
+	{ href: "/paths", label: "Learning Paths" },
+	{ href: "/tools/ai-latency", label: "AI Latency Tool" },
+	{ href: "/starters", label: "Starter Repos" },
+	{ href: "/transcripts", label: "Transcripts" },
+	{ href: "/diagrams", label: "Diagrams" },
 ];
 
 const developerLinks = [
 	{ href: "/developers", label: "Developer Docs", mono: false },
+	{ href: "/demos/web-ai", label: "Web AI Playground", mono: false },
 	{ href: "/llms.txt", label: "llms.txt", mono: true },
 	{ href: "/llms-full.txt", label: "llms-full.txt", mono: true },
 	{ href: "/.well-known/mcp/server-card.json", label: "MCP Card", mono: false },
@@ -102,8 +113,8 @@ const socialLinks = [
 					</div>
 				</div>
 
-				{/* Clean 3-Column Sitemap: Learn, Company, Developers */}
-				<div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
+				{/* Balanced 4-Column Sitemap: Learn, Developer Hub, Company, Agent & APIs */}
+				<div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
 					<div class="space-y-3">
 						<h4 class="font-display text-sm font-extrabold uppercase tracking-wider text-white">
 							Learn
@@ -111,6 +122,25 @@ const socialLinks = [
 						<nav class="flex flex-col gap-2" aria-label="Learn">
 							{
 								learnLinks.map((link) => (
+									<NavLink
+										href={link.href}
+										class="font-sans text-sm font-semibold text-[#DDD6FE]/85 hover:text-[#86EFAC] hover:underline underline-offset-4"
+										prefix={false}
+									>
+										{link.label}
+									</NavLink>
+								))
+							}
+						</nav>
+					</div>
+
+					<div class="space-y-3">
+						<h4 class="font-display text-sm font-extrabold uppercase tracking-wider text-[#86EFAC]">
+							Developer Hub
+						</h4>
+						<nav class="flex flex-col gap-2" aria-label="Developer Hub">
+							{
+								developerHubLinks.map((link) => (
 									<NavLink
 										href={link.href}
 										class="font-sans text-sm font-semibold text-[#DDD6FE]/85 hover:text-[#86EFAC] hover:underline underline-offset-4"
@@ -142,11 +172,11 @@ const socialLinks = [
 						</nav>
 					</div>
 
-					<div class="col-span-2 space-y-3 sm:col-span-1">
+					<div class="space-y-3">
 						<h4 class="font-display text-sm font-extrabold uppercase tracking-wider text-[#C084FC]">
-							Developers
+							Agent &amp; APIs
 						</h4>
-						<nav class="flex flex-col gap-2" aria-label="Developers">
+						<nav class="flex flex-col gap-2" aria-label="Agent and APIs">
 							{
 								developerLinks.map((link) => (
 									<a
