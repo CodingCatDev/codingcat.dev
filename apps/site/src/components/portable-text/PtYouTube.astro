@@ -4,14 +4,21 @@ import type { SanityImageSource } from "@sanity/image-url";
 import type { Props as PtProps } from "astro-portabletext/types";
 import { youtubeId } from "@/lib/youtube";
 
-type YouTubeNode = { _type: "youtube"; youtube?: string; url?: string };
-
-type Props = PtProps<YouTubeNode> & {
-	coverImage?: (SanityImageSource & { alt?: string }) | null;
-	priority?: boolean;
+type YouTubeNode = {
+	_type: "youtube";
+	youtube?: string;
+	url?: string;
+	title?: string;
 };
 
-const { node, coverImage, priority = false } = Astro.props;
+type Props = Omit<PtProps<YouTubeNode>, "index" | "isInline"> & {
+	coverImage?: (SanityImageSource & { alt?: string }) | null;
+	priority?: boolean;
+	isInline?: boolean;
+	index?: number;
+};
+
+const { node, coverImage, priority = false, isInline, index: _index } = Astro.props;
 const rawYoutubeUrl = stegaClean(node.youtube ?? node.url) ?? "";
 const id = youtubeId(rawYoutubeUrl);
 
@@ -27,12 +34,30 @@ const sanitySrcset = builder
 	: undefined;
 const rawAlt = stegaClean((coverImage as { alt?: string } | null)?.alt);
 const alt = rawAlt && rawAlt.trim().length > 0 ? rawAlt : "";
+const rawNodeTitle = stegaClean(node.title);
+const embedTitle =
+	alt ||
+	(rawNodeTitle && rawNodeTitle.trim().length > 0
+		? rawNodeTitle
+		: "YouTube video player");
+const watchUrl = id
+	? `https://www.youtube.com/watch?v=${id}&sub_confirmation=1`
+	: "";
 ---
 
 {
 	id && (
-		<div class="not-prose my-6">
-			<div class="yt-embed relative aspect-video isolate overflow-hidden rounded-md" data-yt={id}>
+		<div
+			class:list={[
+				"not-prose overflow-hidden",
+				isInline === false ? "rounded-2xl" : "my-6 rounded-xl",
+			]}
+		>
+			<div
+				class="yt-embed relative aspect-video isolate overflow-hidden"
+				data-yt={id}
+				data-yt-title={embedTitle}
+			>
 				{sanitySrc ? (
 					<img
 						class="size-full object-cover"
@@ -72,7 +97,7 @@ const alt = rawAlt && rawAlt.trim().length > 0 ? rawAlt : "";
 				)}
 				<button
 					type="button"
-					class="absolute inset-0 grid size-full place-items-center border-0 bg-transparent"
+					class="absolute inset-0 grid size-full cursor-pointer place-items-center border-0 bg-transparent"
 					aria-label="Play video"
 				>
 					<svg viewBox="0 0 68 48" height="48" width="68" aria-hidden="true">
@@ -84,13 +109,62 @@ const alt = rawAlt && rawAlt.trim().length > 0 ? rawAlt : "";
 					</svg>
 				</button>
 			</div>
+
+			<div class="flex flex-wrap items-center justify-between gap-2.5 border-t-2 border-[#2A1155] bg-[#FAF9FC] px-3.5 py-2.5 text-[#2A1155] dark:border-[#C084FC]/35 dark:bg-[#1D1528] dark:text-[#F5F3FF] sm:px-4">
+				<a
+					href={watchUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					data-track="youtube_outbound"
+					data-track-label="watch_subscribe"
+					data-track-target={watchUrl}
+					class="inline-flex items-center gap-2 rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-all hover:-translate-y-0.5 hover:bg-[#EDE9FE] hover:text-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:border-[#C084FC]/45 dark:bg-[#281E36] dark:text-[#F5F3FF] dark:hover:border-[#C084FC] dark:hover:bg-[#332645] dark:focus-visible:ring-[#C084FC]"
+				>
+					<svg
+						class="size-4 shrink-0 text-[#FF0000]"
+						viewBox="0 0 24 24"
+						fill="currentColor"
+						aria-hidden="true"
+					>
+						<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814ZM9.545 15.568V8.432L15.818 12l-6.273 3.568Z" />
+					</svg>
+					<span>Watch &amp; Subscribe on YouTube -&gt;</span>
+				</a>
+
+				<a
+					data-pt-jump-chapters
+					href="#youtube-chapters"
+					class="hidden items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-[#EDE9FE] px-3 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-all hover:-translate-y-0.5 hover:bg-[#DDD6FE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:border-[#C084FC]/45 dark:bg-[#332645] dark:text-[#F5F3FF] dark:hover:border-[#C084FC] dark:hover:bg-[#7C3AED]/35 dark:focus-visible:ring-[#C084FC]"
+				>
+					<span>Jump to Chapters</span>
+				</a>
+			</div>
 		</div>
 	)
 }
 
 <script>
+	function syncJumpToChapters() {
+		const hasChapters = Boolean(document.getElementById("youtube-chapters"));
+		const links = document.querySelectorAll<HTMLElement>("[data-pt-jump-chapters]");
+		for (const link of links) {
+			link.classList.toggle("hidden", !hasChapters);
+			link.classList.toggle("inline-flex", hasChapters);
+		}
+	}
+
+	syncJumpToChapters();
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", syncJumpToChapters, {
+			once: true,
+		});
+	}
+
 	if (!(window as unknown as { __ccYtEmbedInit?: boolean }).__ccYtEmbedInit) {
 		(window as unknown as { __ccYtEmbedInit?: boolean }).__ccYtEmbedInit = true;
+		window.addEventListener("cc:page-load", syncJumpToChapters);
+		document.addEventListener("astro:page-load", syncJumpToChapters);
+
 		document.addEventListener("click", (event) => {
 			const target = event.target;
 			if (!(target instanceof Element)) {
@@ -105,14 +179,33 @@ const alt = rawAlt && rawAlt.trim().length > 0 ? rawAlt : "";
 			if (!id) {
 				return;
 			}
+			const startRaw = embed.dataset.ytStart;
+			const startSec =
+				startRaw && /^\d+$/.test(startRaw)
+					? Number.parseInt(startRaw, 10)
+					: undefined;
+			const startParam =
+				typeof startSec === "number" && Number.isFinite(startSec)
+					? `&start=${startSec}`
+					: "";
+
 			const iframe = document.createElement("iframe");
-			iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&fs=0`;
+			iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&enablejsapi=1&fs=1${startParam}`;
 			iframe.allow =
 				"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
 			iframe.allowFullscreen = true;
-			iframe.title = "YouTube video player";
+			iframe.title = embed.dataset.ytTitle || "YouTube video player";
 			iframe.className = "absolute inset-0 size-full border-0";
 			embed.replaceChildren(iframe);
+
+			(
+				window as unknown as {
+					ccTrack?: (type: string, detail?: Record<string, unknown>) => void;
+				}
+			).ccTrack?.("youtube_embed_play", {
+				target: id,
+				label: embed.dataset.ytTitle || id,
+			});
 		});
 	}
 </script>

@@ -2,6 +2,7 @@
 /**
  * `/course/[slug]` | Individual Course Detail & Lessons Page.
  */
+import { stegaClean } from "@sanity/client/stega";
 import Avatar from "@/components/Avatar.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
@@ -18,6 +19,11 @@ import {
 import { courseQuery, relatedCandidatesQuery } from "@/lib/sanity/queries";
 import type { CoverImage as CoverImageType } from "@/lib/sanity/types.gen";
 import { isCourseIndexable } from "@/lib/seo-indexability";
+import {
+	breadcrumbSchema,
+	courseSchema,
+	videoObjectSchema,
+} from "@/lib/structured-data";
 import { matchTopicsForText } from "@/lib/topics";
 
 interface CourseLesson {
@@ -40,6 +46,8 @@ interface CourseDetail {
 	title: string;
 	slug?: string | null;
 	archived?: boolean | null;
+	date?: string | null;
+	_updatedAt?: string | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
 	ogImage?: CoverImageType | null;
@@ -50,6 +58,8 @@ interface CourseDetail {
 		title: string;
 		slug?: string | null;
 		coverImage?: CoverImageType | null;
+		socials?: Record<string, unknown> | null;
+		websites?: unknown[] | null;
 	}> | null;
 	tags?: Array<{ label?: string | null; value?: string | null }> | null;
 	relatedContent?: RelatedCandidate[] | null;
@@ -89,20 +99,46 @@ const allLessons: CourseLesson[] = sections.flatMap((sec) =>
 	(sec?.lesson ?? []).filter((l): l is CourseLesson => Boolean(l?.slug)),
 );
 const firstLesson = allLessons[0] ?? null;
+const isVideoFileRef = (ref?: string | null) =>
+	Boolean(stegaClean(ref)?.startsWith("file-"));
 const courseIndexable = isCourseIndexable({
 	slug,
 	archived: course.archived,
-	hasVideo: Boolean(course.youtube || course.videoCloudinary?.asset?._ref),
+	hasVideo: Boolean(
+		stegaClean(course.youtube) ||
+			isVideoFileRef(course.videoCloudinary?.asset?._ref),
+	),
 	hasAnyLessonVideo: allLessons.some((l) =>
-		Boolean(l.youtube || l.videoCloudinary?.asset?._ref),
+		Boolean(
+			stegaClean(l.youtube) || isVideoFileRef(l.videoCloudinary?.asset?._ref),
+		),
 	),
 });
 
+const path = `/course/${slug}`;
+const origin = Astro.locals.siteUrl.origin;
+const coverThumbnail = sanity.resolveOpenGraphImage(
+	course.coverImage ?? undefined,
+);
 const ogSocialImage = course.ogImage
 	? sanity.resolveOpenGraphImage(course.ogImage, 1200, 630)
 	: course.coverImage
 		? sanity.resolveOpenGraphImage(course.coverImage, 1200, 630)
 		: undefined;
+const cleanYoutube = stegaClean(course.youtube) ?? undefined;
+const videoSchema = cleanYoutube
+	? videoObjectSchema(
+			origin,
+			{
+				title: course.title,
+				description: course.excerpt,
+				uploadDate: course.date,
+				thumbnailUrl: coverThumbnail?.url,
+				youtubeUrl: cleanYoutube,
+			},
+			path,
+		)
+	: null;
 
 // Strip legacy blocks mentioning contacting @BrittneyPostma or @codercatdev
 const sanitizedContent = (course.content ?? []).filter((block) => {
@@ -119,6 +155,27 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 	image={ogSocialImage}
 	canonical={`/course/${slug}`}
 	robots={!courseIndexable ? "noindex, follow" : undefined}
+	schema={[
+		courseSchema(
+			origin,
+			{
+				title: course.title,
+				excerpt: course.excerpt,
+				date: course.date,
+				_updatedAt: course._updatedAt,
+				imageUrl: coverThumbnail?.url,
+				authors,
+				lessons: allLessons,
+				courseSlug: slug,
+			},
+			path,
+		),
+		breadcrumbSchema(origin, [
+			{ name: "Courses", path: "/courses" },
+			{ name: course.title, path },
+		]),
+		...(videoSchema ? [videoSchema] : []),
+	]}
 >
 	<div class="mx-auto max-w-4xl">
 		<Breadcrumbs
@@ -152,8 +209,8 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 			<div class="flex flex-wrap items-center gap-2.5">
 				<a
 					href={
-						course.youtube ||
-						firstLesson?.youtube ||
+						stegaClean(course.youtube) ||
+						stegaClean(firstLesson?.youtube) ||
 						"https://www.youtube.com/@codingcatdev/playlists?sub_confirmation=1"
 					}
 					target="_blank"
@@ -230,7 +287,8 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 												? `/course/${slug}/lesson/${lesson.slug}`
 												: null;
 											const hasVideo = Boolean(
-												lesson?.youtube || lesson?.videoCloudinary?.asset?._ref,
+												stegaClean(lesson?.youtube) ||
+													isVideoFileRef(lesson?.videoCloudinary?.asset?._ref),
 											);
 											return (
 												<li class="min-w-0">

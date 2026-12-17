@@ -2,6 +2,7 @@
 /**
  * `/course/[slug]/lesson/[lessonSlug]` | Interactive Course Lesson Player & Tutorial Page.
  */
+import { stegaClean } from "@sanity/client/stega";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import AjIcon from "@/components/icons/AjIcon.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
@@ -18,12 +19,18 @@ import {
 import { courseQuery, relatedCandidatesQuery } from "@/lib/sanity/queries";
 import type { CoverImage as CoverImageType } from "@/lib/sanity/types.gen";
 import { isLessonIndexable, plainTextLength } from "@/lib/seo-indexability";
+import {
+	breadcrumbSchema,
+	learningResourceSchema,
+	videoObjectSchema,
+} from "@/lib/structured-data";
 import { matchTopicsForText } from "@/lib/topics";
 
 interface CourseLesson {
 	_id?: string;
 	title?: string | null;
 	slug?: string | null;
+	date?: string | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
 	videoCloudinary?: { asset?: { _ref?: string } } | null;
@@ -47,10 +54,20 @@ interface CourseDetail {
 	title: string;
 	slug?: string | null;
 	archived?: boolean | null;
+	date?: string | null;
+	_updatedAt?: string | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
 	videoCloudinary?: { asset?: { _ref?: string } } | null;
 	youtube?: string | null;
+	author?: Array<{
+		_id: string;
+		title: string;
+		slug?: string | null;
+		coverImage?: CoverImageType | null;
+		socials?: Record<string, unknown> | null;
+		websites?: unknown[] | null;
+	}> | null;
 	tags?: Array<{ label?: string | null; value?: string | null }> | null;
 	relatedContent?: RelatedCandidate[] | null;
 	content?: Array<{
@@ -147,24 +164,52 @@ const more = resolveRelatedContentList(
 	},
 );
 
+const path = `/course/${slug}/lesson/${lessonSlug}`;
+const coursePath = `/course/${slug}`;
+const origin = Astro.locals.siteUrl.origin;
 const lessonCover = currentLesson.coverImage ?? course.coverImage;
+const coverThumbnail = sanity.resolveOpenGraphImage(lessonCover ?? undefined);
 const ogSocialImage = lessonCover
 	? sanity.resolveOpenGraphImage(lessonCover, 1200, 630)
 	: undefined;
+const lessonDate =
+	(currentLesson as { date?: string | null }).date ?? course.date;
+const cleanYoutube =
+	stegaClean(currentLesson.youtube ?? course.youtube) ?? undefined;
+const videoSchema = cleanYoutube
+	? videoObjectSchema(
+			origin,
+			{
+				title: lessonTitle,
+				description: lessonDescription,
+				uploadDate: lessonDate,
+				thumbnailUrl: coverThumbnail?.url,
+				youtubeUrl: cleanYoutube,
+			},
+			path,
+		)
+	: null;
+const isVideoFileRef = (ref?: string | null) =>
+	Boolean(stegaClean(ref)?.startsWith("file-"));
 const lessonIndexable = isLessonIndexable(
 	{
 		slug,
 		archived: course.archived,
-		hasVideo: Boolean(course.youtube || course.videoCloudinary?.asset?._ref),
+		hasVideo: Boolean(
+			stegaClean(course.youtube) ||
+				isVideoFileRef(course.videoCloudinary?.asset?._ref),
+		),
 		hasAnyLessonVideo: indexedLessons.some((entry) =>
 			Boolean(
-				entry.lesson.youtube || entry.lesson.videoCloudinary?.asset?._ref,
+				stegaClean(entry.lesson.youtube) ||
+					isVideoFileRef(entry.lesson.videoCloudinary?.asset?._ref),
 			),
 		),
 	},
 	{
 		hasVideo: Boolean(
-			currentLesson.youtube || currentLesson.videoCloudinary?.asset?._ref,
+			stegaClean(currentLesson.youtube) ||
+				isVideoFileRef(currentLesson.videoCloudinary?.asset?._ref),
 		),
 		bodyCharCount: plainTextLength(sanitizedLessonContent),
 	},
@@ -177,6 +222,29 @@ const lessonIndexable = isLessonIndexable(
 	image={ogSocialImage}
 	canonical={`/course/${slug}/lesson/${lessonSlug}`}
 	robots={!lessonIndexable ? "noindex, follow" : undefined}
+	schema={[
+		learningResourceSchema(
+			origin,
+			{
+				title: lessonTitle,
+				description: lessonDescription,
+				date: lessonDate,
+				imageUrl: coverThumbnail?.url,
+				courseTitle: course.title,
+				coursePath,
+				authors: course.author,
+				hasVideo: Boolean(videoSchema),
+				position: currentEntry.globalIndex,
+			},
+			path,
+		),
+		breadcrumbSchema(origin, [
+			{ name: "Courses", path: "/courses" },
+			{ name: course.title, path: coursePath },
+			{ name: lessonTitle, path },
+		]),
+		...(videoSchema ? [videoSchema] : []),
+	]}
 >
 	<Breadcrumbs
 		links={[

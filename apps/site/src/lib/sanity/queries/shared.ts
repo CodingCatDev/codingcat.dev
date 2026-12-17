@@ -3,7 +3,7 @@
  *
  * These are interpolated into `defineQuery` template literals. Sanity TypeGen
  * resolves const interpolation, including across module boundaries, so the
- * generated result types stay accurate — verified against this layout.
+ * generated result types stay accurate, verified against this layout.
  */
 
 export const baseFieldsNoContent = `
@@ -28,7 +28,9 @@ export const personRefFields = `
   _type,
   "title": coalesce(title, "Anonymous"),
   "slug": slug.current,
-  coverImage
+  coverImage,
+  socials,
+  websites
 `;
 
 export const sponsorRefFields = `
@@ -180,7 +182,7 @@ export const sponsorRelated = `
 `;
 
 /**
- * Trimmed field set for feeds — only what is serialized into RSS/JSON.
+ * Trimmed field set for feeds: only what is serialized into RSS/JSON.
  * Avoids dereferencing sponsors, tags and video metadata that never appear.
  */
 export const rssContentFields = `

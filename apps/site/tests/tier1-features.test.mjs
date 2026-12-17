@@ -2976,7 +2976,10 @@ describe("Tier 1 - Feature Coverage", () => {
 				"utf-8",
 			);
 			assert.ok(!podcastSrc.includes("ExcalidrawBlueprintCard"));
-			assert.ok(!podcastSrc.includes("transcript?.fullText"));
+			assert.ok(podcastSrc.includes("transcript?.fullText"));
+			assert.ok(podcastSrc.includes("episode-transcript"));
+			assert.ok(podcastSrc.includes("youtube-chapters"));
+			assert.ok(/&t=\$\{chapter\.start\}s/.test(podcastSrc));
 
 			const pageSrc = fs.readFileSync(
 				path.resolve(SRC_DIR, "pages/[slug].astro"),
@@ -2994,6 +2997,316 @@ describe("Tier 1 - Feature Coverage", () => {
 				"utf-8",
 			);
 			assert.ok(!topicStripSrc.includes("?topic="));
+		});
+	});
+
+	/* 19. Phase 1 AEO, YouTube, Navigation, Redirects & Schema Contracts */
+	describe("Phase 1 AEO, YouTube, Redirects & Schema Contracts", () => {
+		it("19.1 PtYouTube uses youtube.com/embed with fs=1, enablejsapi=1, CTA strip, ccTrack, and single delegated handler", () => {
+			const ptYouTubeSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/portable-text/PtYouTube.astro"),
+				"utf-8",
+			);
+			assert.ok(ptYouTubeSrc.includes("https://www.youtube.com/embed/"));
+			assert.ok(ptYouTubeSrc.includes("fs=1"));
+			assert.ok(ptYouTubeSrc.includes("enablejsapi=1"));
+			assert.ok(!ptYouTubeSrc.includes("youtube-nocookie.com"));
+			assert.ok(!ptYouTubeSrc.includes("fs=0"));
+			assert.ok(ptYouTubeSrc.includes("Watch &amp; Subscribe on YouTube"));
+			assert.ok(ptYouTubeSrc.includes("sub_confirmation=1"));
+			assert.ok(ptYouTubeSrc.includes('ccTrack?.("youtube_embed_play"'));
+
+			const portableTextSrc = fs.readFileSync(
+				path.resolve(
+					SRC_DIR,
+					"components/portable-text/PortableTextContent.astro",
+				),
+				"utf-8",
+			);
+			assert.ok(!portableTextSrc.includes(".yt-embed"));
+		});
+
+		it("19.2 AnalyticsBeacon routes external YouTube links to youtube_outbound", () => {
+			const beaconSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/AnalyticsBeacon.astro"),
+				"utf-8",
+			);
+			assert.ok(beaconSrc.includes("youtube_outbound"));
+			assert.ok(beaconSrc.includes("youtu.be"));
+			assert.ok(beaconSrc.includes("youtube.com"));
+		});
+
+		it("19.3 Header and Footer remove /tier-list from primary navigation", () => {
+			const headerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/Header.astro"),
+				"utf-8",
+			);
+			const footerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/Footer.astro"),
+				"utf-8",
+			);
+			assert.ok(!headerSrc.includes("/tier-list"));
+			assert.ok(!footerSrc.includes("/tier-list"));
+		});
+
+		it("19.4 AGENTS.md aligns Content-Usage and Content-Signal with robots.txt and middleware", async () => {
+			const agentsMdModule = loadModule("src/pages/AGENTS.md.ts");
+			const robotsModule = loadModule("src/pages/robots.txt.ts");
+			const middlewareSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "middleware.ts"),
+				"utf-8",
+			);
+
+			const locals = { siteUrl: new URL("https://codingcat.dev") };
+			const [agentsRes, robotsRes] = await Promise.all([
+				agentsMdModule.GET({ locals }),
+				robotsModule.GET({ locals }),
+			]);
+			const agentsBody = await agentsRes.text();
+			const robotsBody = await robotsRes.text();
+
+			assert.ok(agentsBody.includes("Content-Usage: train-ai=y, search=y"));
+			assert.ok(
+				agentsBody.includes(
+					"Content-Signal: ai-train=yes, search=yes, ai-input=yes",
+				),
+			);
+			assert.ok(
+				robotsBody.includes(
+					"Content-Signal: ai-train=yes, search=yes, ai-input=yes",
+				),
+			);
+			assert.ok(middlewareSrc.includes("train-ai=y, search=y"));
+			assert.ok(
+				middlewareSrc.includes("ai-train=yes, search=yes, ai-input=yes"),
+			);
+		});
+
+		it("19.5 legacy-redirects resolves single-hop 301 targets for all purged courses and lessons", () => {
+			const legacyRedirects = loadModule("src/lib/legacy-redirects.ts");
+			const {
+				LEGACY_3D_AJ_POST_TARGET,
+				LEGACY_COURSES_TARGET,
+				PURGED_COURSE_REDIRECTS,
+				PURGED_LESSON_REDIRECTS,
+				resolveLegacyRedirect,
+			} = legacyRedirects;
+
+			const to3dAjPost = [
+				"programmatic-video-react-remotion-agent-skills",
+				"agentic-3d-web-pipelines-blender-mcp-threejs",
+				"remotion-react-video-production",
+				"remotion-skills-ai-agents",
+				"blender-headless-python-web-devs",
+				"blender-mcp-agentic-3d-scenes",
+				"threejs-webgpu-3d-mascots",
+			];
+			const toCourses = [
+				"deterministic-html-motion-hyperframes-gsap-devtools-mcp",
+				"local-gpu-audio-diffusion-chatterbox-faster-whisper-comfyui",
+				"automated-media-engineering-ffmpeg-yt-dlp-contact-sheets",
+				"gsap-deterministic-timelines-svg",
+				"hyperframes-html-to-video-agents",
+				"faster-whisper-word-level-captions",
+				"chatterbox-local-voice-cloning",
+				"ffmpeg-ai-video-contact-sheet-critics",
+				"chrome-devtools-mcp-visual-agent-loops",
+				"impeccable-automated-design-critique",
+				"comfyui-3d-turnarounds-video-workflows",
+				"yt-dlp-librosa-reference-beat-extraction",
+				"full-stack-ai-agents-typescript",
+				"zero-cold-start-edge-stack",
+				"odin-web-development-foundations",
+				"odin-intermediate-html-and-css-grid",
+				"odin-javascript-deep-dive",
+				"odin-modern-react-and-typescript",
+				"odin-nodejs-backend-and-getting-hired",
+				"odin-databases-and-sql",
+				"odin-git-and-github-workflows",
+				"odin-advanced-html-css-and-a11y",
+			];
+
+			assert.equal(Object.keys(PURGED_COURSE_REDIRECTS).length, 29);
+
+			for (const slug of to3dAjPost) {
+				assert.equal(
+					resolveLegacyRedirect(`/course/${slug}`),
+					LEGACY_3D_AJ_POST_TARGET,
+				);
+				assert.equal(
+					resolveLegacyRedirect(`/courses/${slug}/`),
+					LEGACY_3D_AJ_POST_TARGET,
+				);
+				assert.equal(
+					resolveLegacyRedirect(`/course/${slug}/lesson/any-lesson.md`),
+					LEGACY_3D_AJ_POST_TARGET,
+				);
+			}
+
+			for (const slug of toCourses) {
+				assert.equal(
+					resolveLegacyRedirect(`/course/${slug}`),
+					LEGACY_COURSES_TARGET,
+				);
+				assert.equal(
+					resolveLegacyRedirect(`/courses/${slug}`),
+					LEGACY_COURSES_TARGET,
+				);
+				assert.equal(
+					resolveLegacyRedirect(`/course/${slug}/lesson/any-lesson`),
+					LEGACY_COURSES_TARGET,
+				);
+			}
+
+			for (const [lessonSlug, expectedTarget] of Object.entries(
+				PURGED_LESSON_REDIRECTS,
+			)) {
+				assert.equal(
+					resolveLegacyRedirect(`/lesson/${lessonSlug}`),
+					expectedTarget,
+				);
+			}
+
+			assert.equal(resolveLegacyRedirect("/course/mcp-in-production"), null);
+			assert.equal(resolveLegacyRedirect("/course/intro-to-solid-js"), null);
+			assert.equal(resolveLegacyRedirect("/lesson/valid-active-lesson"), null);
+		});
+
+		it("19.6 structured-data emits Clip hasPart + SeekToAction, Course + CourseInstance, LearningResource, and Person @id + sameAs", () => {
+			const sd = loadModule("src/lib/structured-data.ts");
+			const origin = "https://codingcat.dev";
+
+			assert.equal(
+				sd.personId(origin, "alex-patterson", "author"),
+				"https://codingcat.dev/author/alex-patterson#person",
+			);
+			assert.equal(
+				sd.personId(origin, "ada-lovelace", "guest"),
+				"https://codingcat.dev/guest/ada-lovelace#person",
+			);
+
+			const videoNode = sd.videoObjectSchema(
+				origin,
+				{
+					title: "Episode 1",
+					description: "Video description",
+					uploadDate: "2026-10-01",
+					youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+					durationSeconds: 300,
+					chapters: [
+						{ title: "Intro", start: 0 },
+						{ title: "Deep Dive", start: 120 },
+					],
+				},
+				"/podcast/episode-1",
+			);
+			assert.equal(videoNode["@type"], "VideoObject");
+			assert.equal(videoNode.hasPart.length, 2);
+			assert.deepEqual(videoNode.hasPart[0], {
+				"@type": "Clip",
+				name: "Intro",
+				startOffset: 0,
+				endOffset: 120,
+				url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=0s",
+			});
+			assert.deepEqual(videoNode.hasPart[1], {
+				"@type": "Clip",
+				name: "Deep Dive",
+				startOffset: 120,
+				endOffset: 300,
+				url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=120s",
+			});
+			assert.equal(videoNode.potentialAction["@type"], "SeekToAction");
+			assert.equal(
+				videoNode.potentialAction.target,
+				"https://www.youtube.com/watch?v=dQw4w9WgXcQ&t={seek_to_second_number}",
+			);
+
+			const articleNode = sd.articleSchema(
+				origin,
+				{
+					title: "Post",
+					authors: [
+						{
+							title: "Alex Patterson",
+							slug: "alex-patterson",
+							socials: { github: "https://github.com/codercatdev" },
+						},
+					],
+				},
+				"/post/post",
+			);
+			assert.equal(
+				articleNode.author[0]["@id"],
+				"https://codingcat.dev/author/alex-patterson#person",
+			);
+			assert.deepEqual(articleNode.author[0].sameAs, [
+				"https://github.com/codercatdev",
+			]);
+
+			const courseNode = sd.courseSchema(
+				origin,
+				{
+					title: "MCP in Production",
+					excerpt: "Build MCP servers.",
+					courseSlug: "mcp-in-production",
+					lessons: [{ title: "Lesson 1", slug: "lesson-1" }],
+				},
+				"/course/mcp-in-production",
+			);
+			assert.equal(courseNode["@type"], "Course");
+			assert.equal(courseNode.hasCourseInstance[0]["@type"], "CourseInstance");
+			assert.equal(courseNode.hasPart[0]["@type"], "LearningResource");
+
+			const lessonNode = sd.learningResourceSchema(
+				origin,
+				{
+					title: "Lesson 1",
+					description: "Intro lesson.",
+					courseTitle: "MCP in Production",
+					coursePath: "/course/mcp-in-production",
+					hasVideo: true,
+					position: 1,
+				},
+				"/course/mcp-in-production/lesson/lesson-1",
+			);
+			assert.equal(lessonNode["@type"], "LearningResource");
+			assert.equal(lessonNode.isPartOf["@type"], "Course");
+			assert.equal(
+				lessonNode.isPartOf["@id"],
+				"https://codingcat.dev/course/mcp-in-production#course",
+			);
+			assert.equal(
+				lessonNode.video["@id"],
+				"https://codingcat.dev/course/mcp-in-production/lesson/lesson-1#video",
+			);
+
+			const coursePageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/course/[slug].astro"),
+				"utf-8",
+			);
+			const lessonPageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/course/[slug]/lesson/[lessonSlug].astro"),
+				"utf-8",
+			);
+			assert.ok(coursePageSrc.includes("courseSchema("));
+			assert.ok(coursePageSrc.includes("videoObjectSchema("));
+			assert.ok(lessonPageSrc.includes("learningResourceSchema("));
+			assert.ok(lessonPageSrc.includes("videoObjectSchema("));
+		});
+
+		it("19.7 courses/index computes video-only lesson counts, labels Written Lessons, and hides empty tracks", () => {
+			const coursesIndexSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/courses/index.astro"),
+				"utf-8",
+			);
+			assert.ok(coursesIndexSrc.includes("videoLessonsCount"));
+			assert.ok(coursesIndexSrc.includes("Written"));
+			assert.ok(coursesIndexSrc.includes("visibleTrackSections"));
+			assert.ok(coursesIndexSrc.includes("trackCounts[section.id] > 0"));
+			assert.ok(
+				coursesIndexSrc.includes("LEGACY_HANDWRITTEN_NO_VIDEO_COURSES"),
+			);
 		});
 	});
 });

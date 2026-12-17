@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, it } from "node:test";
 import {
@@ -8,9 +9,13 @@ import {
 	loadBaseline,
 	loadModule,
 	parseXmlAttributes,
+	SITE_ROOT,
 	SRC_DIR,
 	stegaClean,
 } from "./helpers.mjs";
+
+const require = createRequire(path.join(SITE_ROOT, "package.json"));
+const ts = require("typescript");
 
 describe("Tier 2 - Boundary & Corner Cases", () => {
 	// ── 1. Pagination Bounds Check ────────────────────────────────────────
@@ -603,6 +608,204 @@ describe("Tier 2 - Boundary & Corner Cases", () => {
 			const dirtyAudio = `https://anchor.fm/test.mp3${STEGA_CHARS}`;
 			const cleanAudio = stegaClean(dirtyAudio);
 			assert.equal(cleanAudio, "https://anchor.fm/test.mp3");
+		});
+	});
+
+	// ── 7. Phase 1 Redirects, Structured Data & Transcript Boundaries ─────
+	describe("Phase 1 Redirects, Structured Data & Transcript Boundaries", () => {
+		const redirects = loadModule("src/lib/legacy-redirects.ts");
+		const structuredData = loadModule("src/lib/structured-data.ts");
+		const STEGA_CHARS = "\u200B\u200C\u200D\uFEFF";
+
+		it("7.1 resolveLegacyRedirect handles trailing slash, query, .md, /index.md, and does not shadow active courses", () => {
+			assert.equal(
+				redirects.resolveLegacyRedirect(
+					"/course/full-stack-ai-agents-typescript/",
+				),
+				"/courses",
+			);
+			assert.equal(
+				redirects.resolveLegacyRedirect(
+					"/courses/full-stack-ai-agents-typescript.md?ref=1",
+				),
+				"/courses",
+			);
+			assert.equal(
+				redirects.resolveLegacyRedirect(
+					"/course/programmatic-video-react-remotion-agent-skills/lesson/any/index.md",
+				),
+				"/post/14-open-source-repos-code-driven-video-how-we-built-3d-aj",
+			);
+			assert.equal(
+				redirects.resolveLegacyRedirect(
+					"/lesson/why-typescript-won-the-ai-application-layer/index.md",
+				),
+				"/courses",
+			);
+			assert.equal(
+				redirects.resolveLegacyRedirect("/course/mcp-in-production"),
+				null,
+			);
+			assert.equal(redirects.resolveLegacyRedirect("/course/svelte"), null);
+		});
+
+		it("7.2 resolveLegacyRedirect normalizes uppercase purged course and lesson slugs", () => {
+			assert.equal(
+				redirects.resolveLegacyRedirect(
+					"/course/FULL-STACK-AI-AGENTS-TYPESCRIPT",
+				),
+				"/courses",
+			);
+			assert.equal(
+				redirects.resolveLegacyRedirect(
+					"/lesson/WHY-TYPESCRIPT-WON-THE-AI-APPLICATION-LAYER",
+				),
+				"/courses",
+			);
+		});
+
+		it("7.3 videoObjectSchema handles unsorted, duplicate, negative, and NaN chapters without invalid offsets", () => {
+			const node = structuredData.videoObjectSchema(
+				"https://codingcat.dev",
+				{
+					title: "Boundary Video",
+					description: "fix me",
+					youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+					durationSeconds: undefined,
+					chapters: [
+						{ title: "Third", start: 120 },
+						{ title: "Negative", start: -15 },
+						{ title: "Dup A", start: 30.2 },
+						{ title: "Dup B", start: 30.9 },
+						{ title: "   ", start: 45 },
+						{ title: "Bad NaN", start: Number.NaN },
+						{ title: "First", start: 0 },
+					],
+				},
+				"/podcast/boundary-video",
+			);
+			assert.ok(node);
+			const json = JSON.stringify(node);
+			assert.ok(!json.includes("NaN"), "JSON-LD must never emit NaN");
+			const parsed = JSON.parse(json);
+			assert.equal(parsed.description, "Boundary Video");
+			assert.ok(Array.isArray(parsed.hasPart) && parsed.hasPart.length === 5);
+			for (const clip of parsed.hasPart) {
+				assert.ok(clip.startOffset >= 0);
+				if (clip.endOffset !== undefined) {
+					assert.ok(clip.endOffset > clip.startOffset);
+				}
+			}
+		});
+
+		it("7.4 structured-data builders clean Sanity stega zero-width characters from URLs, chapters, and slugs", () => {
+			const video = structuredData.videoObjectSchema(
+				"https://codingcat.dev",
+				{
+					title: `Stega${STEGA_CHARS} Video`,
+					description: `Desc${STEGA_CHARS}`,
+					youtubeUrl: `https://www.youtube.com/watch?v=dQw4w9WgXcQ${STEGA_CHARS}`,
+					durationSeconds: 300,
+					chapters: [{ title: `Intro${STEGA_CHARS}`, start: 0 }],
+				},
+				"/podcast/stega-video",
+			);
+			const videoJson = JSON.stringify(video);
+			assert.ok(
+				!/[\u200B-\u200D\uFEFF]/.test(videoJson),
+				"videoObjectSchema output must not leak stega zero-width characters",
+			);
+			assert.ok(
+				video.potentialAction,
+				"SeekToAction must still be emitted when youtubeUrl carries stega markers",
+			);
+
+			const course = structuredData.courseSchema(
+				"https://codingcat.dev",
+				{
+					title: `Course${STEGA_CHARS}`,
+					authors: [
+						{ title: `Alex${STEGA_CHARS}`, slug: `alex${STEGA_CHARS}` },
+					],
+					lessons: [],
+					courseSlug: "stega-course",
+				},
+				"/course/stega-course",
+			);
+			const courseJson = JSON.stringify(course);
+			assert.ok(
+				!/[\u200B-\u200D\uFEFF]/.test(courseJson),
+				"courseSchema output must not leak stega zero-width characters",
+			);
+		});
+
+		it("7.5 podcast/[slug].astro sorts chapters chronologically before rendering #youtube-chapters", () => {
+			const podcastSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/podcast/[slug].astro"),
+				"utf-8",
+			);
+			const chaptersBlockMatch = podcastSrc.match(
+				/const chapters = Array\.isArray\(rawChapters\)[\s\S]*?: \[\];/,
+			);
+			assert.ok(
+				chaptersBlockMatch,
+				"Expected chapters builder in podcast/[slug].astro",
+			);
+			assert.ok(
+				chaptersBlockMatch[0].includes(".sort("),
+				"podcast/[slug].astro must sort chapters by start offset so out-of-order Sanity chapters render chronologically",
+			);
+		});
+
+		it("7.6 podcast/[slug].astro chunks long unpunctuated auto-caption transcripts into readable paragraphs", () => {
+			const podcastSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/podcast/[slug].astro"),
+				"utf-8",
+			);
+			const fnMatch = podcastSrc.match(
+				/function formatTranscriptParagraphs\([\s\S]*?\n\}/,
+			);
+			assert.ok(
+				fnMatch,
+				"Expected formatTranscriptParagraphs in podcast/[slug].astro",
+			);
+			const transpiled = ts.transpileModule(fnMatch[0], {
+				compilerOptions: {
+					target: ts.ScriptTarget.ES2022,
+					module: ts.ModuleKind.None,
+				},
+			}).outputText;
+			const formatTranscriptParagraphs = new Function(
+				`${transpiled}; return formatTranscriptParagraphs;`,
+			)();
+			const unpunctuatedAutoCaption = Array.from(
+				{ length: 600 },
+				(_, i) => `word${i}`,
+			).join(" ");
+			const paragraphs = formatTranscriptParagraphs(unpunctuatedAutoCaption);
+			assert.ok(
+				paragraphs.length > 1,
+				`Expected multiple readable paragraphs for a 600-word unpunctuated transcript, got ${paragraphs.length}`,
+			);
+		});
+
+		it("7.7 courses/index.astro and course/[slug].astro only count file- videoCloudinary refs as real videos", () => {
+			const coursesIndexSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/courses/index.astro"),
+				"utf-8",
+			);
+			const courseDetailSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/course/[slug].astro"),
+				"utf-8",
+			);
+			assert.ok(
+				coursesIndexSrc.includes('startsWith("file-")'),
+				"courses/index.astro must verify videoCloudinary.asset._ref starts with file- so image assets are not counted as video lessons",
+			);
+			assert.ok(
+				courseDetailSrc.includes('startsWith("file-")'),
+				"course/[slug].astro must verify videoCloudinary.asset._ref starts with file- before labeling a lesson as Video + Lesson",
+			);
 		});
 	});
 });

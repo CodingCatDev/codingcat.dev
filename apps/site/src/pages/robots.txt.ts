@@ -10,7 +10,7 @@ import type { APIRoute } from "astro";
  *
  * In production, implements modern AI Agent Readiness standards:
  * - RFC 9309 compliance
- * - Content Signals (contentsignals.org): search=yes, ai-input=yes, ai-train=no
+ * - Content Signals (contentsignals.org): search=yes, ai-input=yes, ai-train=yes
  * - Explicit access for AI search and assistant crawlers
  * - Explicit allow rules for machine-readable discovery endpoints (/api/search, /api/mcp, /.well-known/, /llms.txt)
  */
