@@ -1,5 +1,9 @@
 import { env } from "cloudflare:workers";
-import { ensureDefaultUserAndSession, getPortalAuth } from "@/lib/auth";
+import {
+	BETTER_AUTH_SECRET,
+	ensureDefaultUserAndSession,
+	getPortalAuth,
+} from "@/lib/auth";
 
 const FORBIDDEN_GROQ_IDENTIFIERS = [
 	"booking",
@@ -271,6 +275,104 @@ export function maskEmailAddress(email?: string | null): string {
 	return `${local[0]}***${local[local.length - 1]}@${domain}`;
 }
 
+export const PORTAL_SESSION_COOKIE = "cc_portal_session";
+const PORTAL_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function toBase64Url(bytes: Uint8Array): string {
+	return btoa(String.fromCharCode(...bytes))
+		.replace(/\+/g, "-")
+		.replace(/\//g, "_")
+		.replace(/=+$/, "");
+}
+
+function fromBase64Url(str: string): string {
+	const padded =
+		str.replace(/-/g, "+").replace(/_/g, "/") +
+		"=".repeat((4 - (str.length % 4)) % 4);
+	return atob(padded);
+}
+
+async function signPortalSessionPayload(payloadB64: string): Promise<string> {
+	const enc = new TextEncoder();
+	const key = await crypto.subtle.importKey(
+		"raw",
+		enc.encode(BETTER_AUTH_SECRET),
+		{ name: "HMAC", hash: "SHA-256" },
+		false,
+		["sign"],
+	);
+	const sig = await crypto.subtle.sign("HMAC", key, enc.encode(payloadB64));
+	return toBase64Url(new Uint8Array(sig));
+}
+
+export async function createPortalSessionCookieHeader(opts: {
+	token: string;
+	email: string;
+	isHttps?: boolean;
+}): Promise<string> {
+	const payloadJson = JSON.stringify({
+		token: opts.token,
+		email: opts.email.trim().toLowerCase(),
+		exp: Date.now() + PORTAL_SESSION_TTL_MS,
+	});
+	const payloadB64 = toBase64Url(new TextEncoder().encode(payloadJson));
+	const sigB64 = await signPortalSessionPayload(payloadB64);
+	const secureAttr = opts.isHttps ? "; Secure" : "";
+	return `${PORTAL_SESSION_COOKIE}=${payloadB64}.${sigB64}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secureAttr}`;
+}
+
+export async function verifyPortalSessionCookie(
+	request: Request,
+	token: string,
+): Promise<string | null> {
+	const cookieHeader = request.headers.get("cookie") || "";
+	if (!cookieHeader) {
+		return null;
+	}
+	const match = cookieHeader
+		.split(";")
+		.map((c) => c.trim())
+		.find((c) => c.startsWith(`${PORTAL_SESSION_COOKIE}=`));
+	if (!match) {
+		return null;
+	}
+	const rawVal = match.slice(PORTAL_SESSION_COOKIE.length + 1);
+	const [payloadB64, sigB64] = rawVal.split(".");
+	if (!payloadB64 || !sigB64) {
+		return null;
+	}
+	const expectedSig = await signPortalSessionPayload(payloadB64);
+	if (expectedSig.length !== sigB64.length) {
+		return null;
+	}
+	let mismatch = 0;
+	for (let i = 0; i < expectedSig.length; i++) {
+		mismatch |= expectedSig.charCodeAt(i) ^ sigB64.charCodeAt(i);
+	}
+	if (mismatch !== 0) {
+		return null;
+	}
+	try {
+		const parsed = JSON.parse(fromBase64Url(payloadB64)) as {
+			token?: string;
+			email?: string;
+			exp?: number;
+		};
+		if (
+			!parsed.token ||
+			parsed.token !== token ||
+			!parsed.email ||
+			!parsed.exp ||
+			parsed.exp < Date.now()
+		) {
+			return null;
+		}
+		return parsed.email.trim().toLowerCase();
+	} catch {
+		return null;
+	}
+}
+
 export interface PortalAuthResult {
 	authorized: boolean;
 	authenticated: boolean;
@@ -312,6 +414,15 @@ export async function verifyPortalRequestAuth(opts: {
 			email === "explorer@codingcat.dev" ||
 			!isVerified
 		) {
+			const cookieEmail = await verifyPortalSessionCookie(request, opts.token);
+			if (cookieEmail && isAllowedPortalEmail(cookieEmail, allowedEmails)) {
+				return {
+					authorized: true,
+					authenticated: true,
+					verifiedEmail: cookieEmail,
+					userName: cookieEmail,
+				};
+			}
 			return {
 				authorized: false,
 				authenticated: false,
@@ -336,6 +447,18 @@ export async function verifyPortalRequestAuth(opts: {
 			userName: sessionUser.name || email,
 		};
 	} catch {
+		const cookieEmail = await verifyPortalSessionCookie(
+			request,
+			opts.token,
+		).catch(() => null);
+		if (cookieEmail && isAllowedPortalEmail(cookieEmail, allowedEmails)) {
+			return {
+				authorized: true,
+				authenticated: true,
+				verifiedEmail: cookieEmail,
+				userName: cookieEmail,
+			};
+		}
 		return {
 			authorized: false,
 			authenticated: false,

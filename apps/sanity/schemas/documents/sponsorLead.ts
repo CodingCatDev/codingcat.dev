@@ -127,6 +127,7 @@ export default defineType({
           {title: 'Pre-Roll / Integrated 60s Ad ($250)', value: 'mid-roll-ad'},
           {title: 'Sponsored X Thread ($150)', value: 'x-thread'},
           {title: 'Sponsored Social Post ($100)', value: 'social-post'},
+          {title: 'Custom / Hackathon / Event Sponsorship (From $250)', value: 'custom-hackathon'},
         ],
       },
     }),
@@ -204,6 +205,51 @@ export default defineType({
     defineField({
       name: 'stripeInvoiceId',
       title: 'Legacy Stripe Invoice ID',
+      type: 'string',
+    }),
+    defineField({
+      name: 'customBudget',
+      title: 'Custom Budget / Prize Pool Notes',
+      type: 'string',
+    }),
+    defineField({
+      name: 'billingEmail',
+      title: 'Accounts Payable / Billing Email',
+      type: 'string',
+    }),
+    defineField({
+      name: 'poNumber',
+      title: 'Purchase Order (PO) Number',
+      type: 'string',
+    }),
+    defineField({
+      name: 'billingAddress',
+      title: 'Billing Address / Entity Details',
+      type: 'text',
+    }),
+    defineField({
+      name: 'stripeDepositInvoicePdfUrl',
+      title: 'Stripe Deposit Invoice PDF URL',
+      type: 'url',
+    }),
+    defineField({
+      name: 'stripeDepositInvoiceNumber',
+      title: 'Stripe Deposit Invoice Number',
+      type: 'string',
+    }),
+    defineField({
+      name: 'adTalkingPoints',
+      title: 'Ad-Read / Key Talking Points',
+      type: 'text',
+    }),
+    defineField({
+      name: 'ctaUrl',
+      title: 'Primary CTA / UTM Link',
+      type: 'url',
+    }),
+    defineField({
+      name: 'targetLaunchDate',
+      title: 'Target Launch / Hackathon Dates',
       type: 'string',
     }),
     defineField({

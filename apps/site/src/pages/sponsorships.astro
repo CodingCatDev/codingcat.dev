@@ -5,13 +5,37 @@ import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getMultiCalendarAvailableSlots } from "@/lib/google-calendar";
+import { moreSponsorQuery } from "@/lib/sanity/queries";
 import { SPONSOR_PACKAGE_TIERS } from "@/lib/sanity/write-client";
 
 const { slots: kickoffSlots, liveVerified: calendarLiveVerified } =
 	await getMultiCalendarAvailableSlots(6, 15);
 
+interface PastSponsorItem {
+	_id: string;
+	title?: string;
+	slug?: string;
+	coverImage?: {
+		asset?: { url?: string };
+	};
+}
+
+let pastSponsors: PastSponsorItem[] = [];
+try {
+	const loaded = (await Astro.locals.sanity?.loadQuery(moreSponsorQuery, {
+		skip: "none",
+		offset: 0,
+		limit: 8,
+	})) as PastSponsorItem[] | undefined;
+	if (Array.isArray(loaded)) {
+		pastSponsors = loaded;
+	}
+} catch {
+	pastSponsors = [];
+}
+
 const metrics = {
-	subscribers: "61.2K+",
+	subscribers: "62.5K+",
 	totalViews: "405K+",
 	tier1GeoShare: "21.1%",
 	shortPlatforms: "7 Platforms",
@@ -27,7 +51,7 @@ const formatUsd = (cents: number) =>
 
 <BaseLayout
 	title="Sponsor CodingCat.dev: B2B DevTool Multi-Channel Launch Bundles"
-	description="Put your developer tool, AI platform, or cloud infrastructure in front of 61K+ engineers across YouTube, 7 short-form video networks, and canonical SEO + Agent-Ready (AEO) articles."
+	description="Put your developer tool, AI platform, or hackathon in front of 62.5K+ engineers across YouTube, 7 short-form video networks, and canonical SEO + Agent-Ready (AEO) articles."
 >
 	<Breadcrumbs links={[{ title: "Sponsorships" }]} />
 
@@ -46,7 +70,7 @@ const formatUsd = (cents: number) =>
 						<span class="cc-double-underline">Senior Dev Audience</span>
 					</p>
 					<p class="font-hand text-2xl font-bold text-[#4C1D95] dark:text-[#DDD6FE] max-w-3xl">
-						Stop buying isolated one-off shout-outs. Partner with Alex Patterson for end-to-end technical deep-dives, 7-platform vertical Shorts syndication, canonical SEO &amp; Agent-Ready (AEO / WebMCP / <code>llms.txt</code>) articles, and live ROI Deal Room telemetry.
+						Stop buying isolated one-off shout-outs. Partner with Alex Patterson for end-to-end technical deep-dives, 7-platform vertical Shorts syndication, canonical SEO &amp; Agent-Ready (AEO / WebMCP / <code>llms.txt</code>) articles, instant Deal Room invoicing, and live ROI telemetry.
 					</p>
 				</div>
 				<div class="hidden shrink-0 sm:block">
@@ -143,9 +167,9 @@ const formatUsd = (cents: number) =>
 			<!-- Verified First-Party Telemetry Banner -->
 			<div class="duo-card hand-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-6">
 				<div class="flex flex-col gap-1">
-					<span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">YouTube Subscribers</span>
-					<span class="text-2xl font-bold text-foreground">{metrics.subscribers}</span>
-					<span class="text-xs text-primary font-medium">✓ Verified First-Party YouTube API</span>
+					<span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">YouTube Reach</span>
+					<span class="text-2xl font-bold text-foreground">{metrics.subscribers} Subs</span>
+					<span class="text-xs text-primary font-medium">✓ {metrics.totalViews} Total Views (Verified API)</span>
 				</div>
 				<div class="flex flex-col gap-1">
 					<span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">US / CA / UK / AU Share</span>
@@ -153,99 +177,163 @@ const formatUsd = (cents: number) =>
 					<span class="text-xs text-primary font-medium">✓ #1 Watch-Time Engagement per Viewer</span>
 				</div>
 				<div class="flex flex-col gap-1">
-					<span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Short-Form Video Network</span>
+					<span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Podcast &amp; Short-Form</span>
 					<span class="text-2xl font-bold text-foreground">{metrics.shortPlatforms}</span>
 					<span class="text-xs text-primary font-medium">✓ YT, X, LinkedIn, BSky, Threads, Masto, IG/TT</span>
 				</div>
 				<div class="flex flex-col gap-1">
-					<span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Canonical SEO &amp; AEO</span>
+					<span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Newsletter, SEO &amp; AEO</span>
 					<span class="text-2xl font-bold text-foreground">WebMCP + llms.txt</span>
-					<span class="text-xs text-primary font-medium">✓ Syndicated to Dev.to &amp; Hashnode</span>
+					<span class="text-xs text-primary font-medium">✓ Weekly Dispatch + Dev.to &amp; Hashnode</span>
 				</div>
 			</div>
 
-			<ExcalidrawDiagram
-				title="Multi-Channel Sponsor Flywheel"
-				caption="1 Recording Session -> 7 Short-Form Video Networks + Canonical AEO Blog + Live Deal Room"
-				compact={true}
-				nodes={[
-					{
-						id: "kickoff",
-						badge: "Step 1",
-						label: "15-Min Kickoff",
-						sublabel: "Pick slot & lock campaign",
-						color: "green",
-					},
-					{
-						id: "record",
-						badge: "Step 2",
-						label: "Deep-Dive + Shorts",
-						sublabel: "YouTube + 7 Platforms",
-						color: "blue",
-					},
-					{
-						id: "dealroom",
-						badge: "Step 3",
-						label: "AEO Blog & ROI Room",
-						sublabel: "WebMCP + Live Telemetry",
-						color: "orange",
-					},
-				]}
-				edges={[
-					{ from: "kickoff", to: "record", label: "studio session" },
-					{ from: "record", to: "dealroom", label: "syndicate everywhere" },
-				]}
-			/>
+			{pastSponsors.length > 0 && (
+				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border bg-card/60 px-5 py-4">
+					<div class="flex flex-col gap-0.5 shrink-0">
+						<span class="text-[11px] font-mono font-bold uppercase tracking-wider text-primary">
+							Trusted By DevTools &amp; Cloud Teams
+						</span>
+						<a href="/sponsors/page/1" class="text-xs text-muted-foreground hover:text-primary hover:underline">
+							View all {pastSponsors.length}+ past sponsors &rarr;
+						</a>
+					</div>
+					<div class="flex flex-wrap items-center gap-3">
+						{pastSponsors.slice(0, 8).map((sp) => (
+							<a
+								href={sp.slug ? `/sponsor/${sp.slug}` : "/sponsors/page/1"}
+								class="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary/60 transition-colors"
+							>
+								{sp.coverImage?.asset?.url && (
+									<img
+										src={sp.coverImage.asset.url}
+										alt={sp.title || "Sponsor logo"}
+										class="h-4 w-4 rounded-sm object-contain"
+										loading="lazy"
+									/>
+								)}
+								<span>{sp.title || "Partner"}</span>
+							</a>
+						))}
+					</div>
+				</div>
+			)}
+
+			<!-- Mobile-friendly vertical flywheel summary -->
+			<div class="sm:hidden rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
+				<span class="text-xs font-mono font-bold uppercase tracking-wider text-primary">
+					Multi-Channel Sponsor Flywheel
+				</span>
+				<div class="grid grid-cols-1 gap-2 text-xs">
+					<div class="p-3 rounded-xl border border-border bg-background">
+						<strong class="text-foreground">Step 1: 15-Min Kickoff &amp; Invoice</strong>
+						<p class="text-muted-foreground mt-0.5">Generate an instant invoice for approval and lock your slot.</p>
+					</div>
+					<div class="p-3 rounded-xl border border-border bg-background">
+						<strong class="text-foreground">Step 2: Deep-Dive + 7-Platform Shorts</strong>
+						<p class="text-muted-foreground mt-0.5">1 recording session syndicated across YouTube &amp; 7 short-form networks.</p>
+					</div>
+					<div class="p-3 rounded-xl border border-border bg-background">
+						<strong class="text-foreground">Step 3: AEO Blog &amp; Live Deal Room</strong>
+						<p class="text-muted-foreground mt-0.5">Canonical WebMCP + llms.txt article and live ROI telemetry.</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="hidden sm:block">
+				<ExcalidrawDiagram
+					title="Multi-Channel Sponsor Flywheel"
+					caption="1 Recording Session -> 7 Short-Form Video Networks + Canonical AEO Blog + Live Deal Room"
+					compact={true}
+					nodes={[
+						{
+							id: "kickoff",
+							badge: "Step 1",
+							label: "15-Min Kickoff",
+							sublabel: "Pick slot & lock campaign",
+							color: "green",
+						},
+						{
+							id: "record",
+							badge: "Step 2",
+							label: "Deep-Dive + Shorts",
+							sublabel: "YouTube + 7 Platforms",
+							color: "blue",
+						},
+						{
+							id: "dealroom",
+							badge: "Step 3",
+							label: "AEO Blog & ROI Room",
+							sublabel: "WebMCP + Live Telemetry",
+							color: "orange",
+						},
+					]}
+					edges={[
+						{ from: "kickoff", to: "record", label: "studio session" },
+						{ from: "record", to: "dealroom", label: "syndicate everywhere" },
+					]}
+				/>
+			</div>
 		</header>
 
 		<!-- Sponsorship Tiers Grid -->
 		<section aria-labelledby="tiers-heading" class="flex flex-col gap-4">
-			<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+			<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-2">
 				<div>
 					<h2 id="tiers-heading" class="text-2xl font-bold tracking-tight">
 						Multi-Channel Launch Bundles &amp; Rate Card
 					</h2>
 					<p class="text-sm text-muted-foreground">
-						Simple Passionfroot-style billing: <strong>100% upfront via Card / ACH</strong>, or request a <strong>NET 15 / NET 30 corporate invoice</strong> if required by your AP team.
+						Simple Passionfroot-style billing: generate a <strong>NET 15 / NET 30 corporate invoice PDF</strong> for finance approval, or pay <strong>100% upfront via Card / ACH</strong>.
 					</p>
 				</div>
-				<a
-					href="#sponsorship-form"
-					class="text-xs font-semibold text-primary hover:underline shrink-0"
-				>
-					Prefer to talk first? Pick a 15-min Sponsor Kickoff Slot below &darr;
-				</a>
+				<div class="flex flex-wrap items-center gap-4 shrink-0 text-xs font-semibold">
+					<a
+						href="#sponsorship-form"
+						class="text-primary hover:underline"
+					>
+						Prefer to talk first? Pick a 15-min Kickoff Slot &darr;
+					</a>
+					<a
+						href="mailto:alex@codingcat.dev?subject=CodingCat.dev%20Sponsorship%20Inquiry"
+						class="text-muted-foreground hover:text-primary hover:underline"
+					>
+						Email alex@codingcat.dev
+					</a>
+				</div>
 			</div>
 
-			<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+			<div class="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
 				{
 					SPONSOR_PACKAGE_TIERS.map((tier, idx) => (
 						<article
-							class={`flex flex-col justify-between rounded-2xl border p-6 shadow-xs transition-colors ${
+							class={`flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition-colors ${
 								idx === 0
 									? "border-primary bg-primary/5 ring-1 ring-primary"
-									: "border-border bg-card hover:border-primary/50"
+									: tier.isCustom
+										? "border-dashed border-primary/60 bg-card hover:border-primary"
+										: "border-border bg-card hover:border-primary/50"
 							}`}
 						>
 							<div class="flex flex-col gap-3">
 								<span class="text-xs font-mono font-semibold uppercase tracking-wider text-primary">
 									{tier.tagline}
 								</span>
-								<h3 class="text-xl font-bold tracking-tight">
+								<h3 class="text-lg font-bold tracking-tight">
 									{tier.name}
 								</h3>
 								<div class="flex items-baseline gap-2">
-									<p class="text-3xl font-bold text-foreground">
-										{formatUsd(tier.totalAmountCents)}
+									<p class="text-2xl font-bold text-foreground">
+										{tier.isCustom ? `From ${formatUsd(tier.totalAmountCents)}` : formatUsd(tier.totalAmountCents)}
 									</p>
-									<span class="text-xs text-muted-foreground font-medium">
-										(100% or NET 15/30)
+									<span class="text-[11px] text-muted-foreground font-medium">
+										{tier.isCustom ? "(Custom / NET 15/30)" : "(100% or NET 15/30)"}
 									</span>
 								</div>
-								<p class="text-sm text-muted-foreground leading-relaxed">
+								<p class="text-xs text-muted-foreground leading-relaxed">
 									{tier.description}
 								</p>
-								<ul class="mt-2 flex flex-col gap-1.5 text-xs text-foreground">
+								<ul class="mt-1 flex flex-col gap-1.5 text-xs text-foreground">
 									{tier.deliverables.map((d) => (
 										<li class="flex items-start gap-2">
 											<span class="text-primary font-bold">✓</span>
@@ -254,14 +342,14 @@ const formatUsd = (cents: number) =>
 									))}
 								</ul>
 							</div>
-							<div class="mt-6 pt-4 border-t border-border/60 flex items-center justify-between">
+							<div class="mt-5 pt-4 border-t border-border/60 flex items-center justify-between">
 								<button
 									type="button"
-									class="tier-select-btn text-xs font-semibold uppercase tracking-wider text-primary hover:underline cursor-pointer"
+									class="tier-select-btn text-xs font-semibold uppercase tracking-wider text-primary hover:underline cursor-pointer text-left"
 									data-tier-id={tier.id}
 									data-tier-name={tier.name}
 								>
-									Launch Deal Room ({formatUsd(tier.totalAmountCents)}) &rarr;
+									{tier.isCustom ? "Request Custom Quote" : `Get Invoice / Book (${formatUsd(tier.totalAmountCents)})`} &rarr;
 								</button>
 							</div>
 						</article>
@@ -270,183 +358,336 @@ const formatUsd = (cents: number) =>
 			</div>
 		</section>
 
-		<!-- Inquiry & Instant Deal Room Generator Form -->
-		<section class="max-w-2xl rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs" aria-labelledby="form-heading">
-			<h2 id="form-heading" class="text-2xl font-bold tracking-tight mb-2">
-				Open Your Sponsor Deal Room
-			</h2>
-			<p class="text-sm text-muted-foreground mb-6">
-				Select your package below to immediately open your dedicated Deal Room with 100% Stripe Checkout (Card / ACH), on-demand NET 15 / NET 30 corporate invoicing, and direct Google Calendar scheduling.
-			</p>
+		<!-- Inquiry & Instant Deal Room Generator Form + 3-Step Approval Sidebar -->
+		<section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" aria-labelledby="form-heading">
+			<div class="lg:col-span-7 rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs">
+				<h2 id="form-heading" class="text-2xl font-bold tracking-tight mb-2">
+					Open Your Sponsor Deal Room
+				</h2>
+				<p class="text-sm text-muted-foreground mb-6">
+					Generate a shareable Stripe Invoice PDF for finance approval or pay immediately via Card / ACH, then upload your logo and talking points inside your Deal Room.
+				</p>
 
-			<div
-				id="form-feedback-success"
-				class="hidden mb-6 p-4 rounded-lg bg-green-500/10 border border-green-500/20 text-green-700 dark:text-green-300 text-sm"
-				role="status"
-			>
-				<strong>Deal Room Ready!</strong> Redirecting you now...
-			</div>
-
-			<div
-				id="form-feedback-error"
-				class="hidden mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-300 text-sm"
-				role="alert"
-			>
-			</div>
-
-			<form
-				id="sponsorship-form"
-				method="POST"
-				action="/api/sponsorship"
-				class="flex flex-col gap-4"
-				toolname="submit_sponsorship_inquiry"
-				tooldescription="Submit sponsorship inquiry and open a CodingCat.dev Sponsor Deal Room"
-			>
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-					<div>
-						<label for="name" class="block text-sm font-medium mb-1">
-							Your Name <span class="text-red-500">*</span>
-						</label>
-						<input
-							type="text"
-							id="name"
-							name="name"
-							required
-							placeholder="Jane Doe"
-							class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-							toolparamdescription="Contact person name"
-						/>
-					</div>
-
-					<div>
-						<label for="email" class="block text-sm font-medium mb-1">
-							Work Email <span class="text-red-500">*</span>
-						</label>
-						<input
-							type="email"
-							id="email"
-							name="email"
-							required
-							placeholder="jane@company.com"
-							class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-							toolparamdescription="Contact work email address"
-						/>
-					</div>
-				</div>
-
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-					<div>
-						<label for="company" class="block text-sm font-medium mb-1">
-							Company / Product Name <span class="text-red-500">*</span>
-						</label>
-						<input
-							type="text"
-							id="company"
-							name="company"
-							required
-							placeholder="Acme DevTools"
-							class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-							toolparamdescription="Company or brand name"
-						/>
-					</div>
-
-					<div>
-						<label for="website" class="block text-sm font-medium mb-1">
-							Product URL
-						</label>
-						<input
-							type="url"
-							id="website"
-							name="website"
-							placeholder="https://acme.dev"
-							class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-							toolparamdescription="Company website URL"
-						/>
-					</div>
-				</div>
-
-				<div>
-					<label for="tier" class="block text-sm font-medium mb-1">
-						Launch Package <span class="text-red-500">*</span>
-					</label>
-					<select
-						id="tier"
-						name="tier"
-						required
-						class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-						toolparamdescription="Selected sponsorship package tier"
-					>
-						<option value="" disabled selected>Select a sponsorship package</option>
-						{
-							SPONSOR_PACKAGE_TIERS.map((t) => (
-								<option value={t.id}>
-									{t.name} ({formatUsd(t.totalAmountCents)} &middot; Card/ACH or NET 15/30)
-								</option>
-							))
-						}
-					</select>
-				</div>
-
-				<div>
-					<div class="flex items-center justify-between gap-2 mb-1.5">
-						<label class="block text-sm font-medium">
-							Optional: Lock a 15-Min Sponsor Kickoff Call Now
-						</label>
-						{calendarLiveVerified && (
-							<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
-								✓ Multi-Calendar Conflict-Free
-							</span>
-						)}
-					</div>
-					<p class="text-xs text-muted-foreground mb-2.5">
-						Select a time below to automatically receive a Google Calendar invite upon opening your Deal Room, or skip and schedule later inside your Deal Room.
-					</p>
-					<input type="hidden" id="kickoffSlotStartAt" name="kickoffSlotStartAt" value="" />
-					<div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="kickoff-slot-grid">
-						{
-							kickoffSlots.map((slot) => (
-								<button
-									type="button"
-									data-kickoff-start={slot.startAt}
-									class="kickoff-slot-btn p-2.5 rounded-lg border border-border bg-background hover:border-primary text-left transition-all cursor-pointer flex flex-col gap-0.5"
-								>
-									<span class="font-semibold text-xs text-foreground">{slot.displayDate}</span>
-									<span class="text-[11px] text-muted-foreground font-mono">{slot.displayTime}</span>
-								</button>
-							))
-						}
-					</div>
-					<button
-						type="button"
-						id="clear-kickoff-slot"
-						class="hidden mt-1.5 text-xs text-muted-foreground hover:text-foreground underline cursor-pointer"
-					>
-						Clear selected kickoff slot (schedule later in Deal Room)
-					</button>
-				</div>
-
-				<div>
-					<label for="message" class="block text-sm font-medium mb-1">
-						Launch Goals, Target Window, &amp; Key Features
-					</label>
-					<textarea
-						id="message"
-						name="message"
-						rows="4"
-						placeholder="Tell us about your SDK/platform, target launch date, and what you want developers to build or try..."
-						class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-						toolparamdescription="Sponsorship inquiry details or campaign goals"
-					></textarea>
-				</div>
-
-				<button
-					type="submit"
-					id="submit-btn"
-					class="mt-2 inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
+				<div
+					id="form-feedback-success"
+					aria-hidden="true"
+					class="hidden mb-6 p-4 rounded-lg bg-green-500/10 border border-green-500/20 text-green-700 dark:text-green-300 text-sm"
+					role="status"
 				>
-					Create Deal Room &amp; View Billing Options &rarr;
-				</button>
-			</form>
+					<strong>Deal Room Ready!</strong> Redirecting you now...
+				</div>
+
+				<div
+					id="form-feedback-error"
+					aria-hidden="true"
+					class="hidden mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-300 text-sm"
+					role="alert"
+				>
+				</div>
+
+				<form
+					id="sponsorship-form"
+					method="POST"
+					action="/api/sponsorship"
+					class="flex flex-col gap-4"
+					toolname="submit_sponsorship_inquiry"
+					tooldescription="Submit sponsorship inquiry and open a CodingCat.dev Sponsor Deal Room"
+				>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div>
+							<label for="name" class="block text-sm font-medium mb-1">
+								Your Name <span class="text-red-500">*</span>
+							</label>
+							<input
+								type="text"
+								id="name"
+								name="name"
+								required
+								placeholder="Jane Doe"
+								class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+								toolparamdescription="Contact person name"
+							/>
+						</div>
+
+						<div>
+							<label for="email" class="block text-sm font-medium mb-1">
+								Work Email <span class="text-red-500">*</span>
+							</label>
+							<input
+								type="email"
+								id="email"
+								name="email"
+								required
+								placeholder="jane@company.com"
+								class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+								toolparamdescription="Contact work email address"
+							/>
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div>
+							<label for="company" class="block text-sm font-medium mb-1">
+								Company / Product Name <span class="text-red-500">*</span>
+							</label>
+							<input
+								type="text"
+								id="company"
+								name="company"
+								required
+								placeholder="Acme DevTools"
+								class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+								toolparamdescription="Company or brand name"
+							/>
+						</div>
+
+						<div>
+							<label for="website" class="block text-sm font-medium mb-1">
+								Product / Event URL
+							</label>
+							<input
+								type="url"
+								id="website"
+								name="website"
+								placeholder="https://acme.dev"
+								class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+								toolparamdescription="Company website URL"
+							/>
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div>
+							<label for="tier" class="block text-sm font-medium mb-1">
+								Launch Package <span class="text-red-500">*</span>
+							</label>
+							<select
+								id="tier"
+								name="tier"
+								required
+								class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+								toolparamdescription="Selected sponsorship package tier"
+							>
+								<option value="" disabled selected>Select a sponsorship package</option>
+								{
+									SPONSOR_PACKAGE_TIERS.map((t) => (
+										<option value={t.id}>
+											{t.name} ({t.isCustom ? `From ${formatUsd(t.totalAmountCents)}` : formatUsd(t.totalAmountCents)})
+										</option>
+									))
+								}
+							</select>
+						</div>
+
+						<div>
+							<label for="budget" class="block text-sm font-medium mb-1">
+								Custom Budget / Scope (Optional)
+							</label>
+							<input
+								type="text"
+								id="budget"
+								name="budget"
+								placeholder="e.g. $500 hackathon prize + livestream"
+								class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+								toolparamdescription="Optional custom budget or hackathon scope"
+							/>
+						</div>
+					</div>
+
+					<!-- Billing & Approval Preference -->
+					<div class="rounded-xl border border-border bg-background p-4 flex flex-col gap-3">
+						<span class="text-sm font-semibold text-foreground">
+							Billing &amp; Finance Approval Option
+						</span>
+						<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+							<label class="flex items-start gap-2.5 p-3 rounded-lg border border-primary bg-primary/5 cursor-pointer">
+								<input
+									type="radio"
+									name="paymentPreference"
+									value="invoice"
+									checked
+									class="mt-0.5 accent-primary"
+								/>
+								<div class="flex flex-col">
+									<span class="text-xs font-bold text-foreground">Generate Invoice for Approval</span>
+									<span class="text-[11px] text-muted-foreground">Get a Stripe Invoice PDF &amp; link (NET 15 / NET 30)</span>
+								</div>
+							</label>
+							<label class="flex items-start gap-2.5 p-3 rounded-lg border border-border bg-card cursor-pointer hover:border-primary/50">
+								<input
+									type="radio"
+									name="paymentPreference"
+									value="checkout"
+									class="mt-0.5 accent-primary"
+								/>
+								<div class="flex flex-col">
+									<span class="text-xs font-bold text-foreground">Pay Now (Card / ACH)</span>
+									<span class="text-[11px] text-muted-foreground">Instant 100% Stripe Checkout inside Deal Room</span>
+								</div>
+							</label>
+						</div>
+
+						<div id="invoice-details-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+							<div>
+								<label for="daysUntilDue" class="block text-xs font-medium mb-1 text-muted-foreground">
+									Payment Terms
+								</label>
+								<select
+									id="daysUntilDue"
+									name="daysUntilDue"
+									class="w-full rounded-md border border-input bg-card px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
+								>
+									<option value="15" selected>NET 15</option>
+									<option value="30">NET 30</option>
+								</select>
+							</div>
+							<div>
+								<label for="billingEmail" class="block text-xs font-medium mb-1 text-muted-foreground">
+									AP / Billing Email (Optional)
+								</label>
+								<input
+									type="email"
+									id="billingEmail"
+									name="billingEmail"
+									placeholder="ap@company.com"
+									class="w-full rounded-md border border-input bg-card px-2.5 py-1.5 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+								/>
+							</div>
+							<div>
+								<label for="poNumber" class="block text-xs font-medium mb-1 text-muted-foreground">
+									PO Number (Optional)
+								</label>
+								<input
+									type="text"
+									id="poNumber"
+									name="poNumber"
+									placeholder="PO-2026-042"
+									class="w-full rounded-md border border-input bg-card px-2.5 py-1.5 text-xs placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+								/>
+							</div>
+						</div>
+					</div>
+
+					<div>
+						<div class="flex items-center justify-between gap-2 mb-1.5">
+							<label class="block text-sm font-medium">
+								Optional: Lock a 15-Min Sponsor Kickoff Call Now
+							</label>
+							{calendarLiveVerified && (
+								<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
+									✓ Multi-Calendar Conflict-Free
+								</span>
+							)}
+						</div>
+						<p class="text-xs text-muted-foreground mb-2.5">
+							Select a time below to automatically receive a Google Calendar invite upon opening your Deal Room, or skip and schedule later inside your Deal Room.
+						</p>
+						<input type="hidden" id="kickoffSlotStartAt" name="kickoffSlotStartAt" value="" />
+						<div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="kickoff-slot-grid">
+							{
+								kickoffSlots.map((slot) => (
+									<button
+										type="button"
+										data-kickoff-start={slot.startAt}
+										class="kickoff-slot-btn p-2.5 rounded-lg border border-border bg-background hover:border-primary text-left transition-all cursor-pointer flex flex-col gap-0.5"
+									>
+										<span class="font-semibold text-xs text-foreground">{slot.displayDate}</span>
+										<span class="text-[11px] text-muted-foreground font-mono">{slot.displayTime}</span>
+									</button>
+								))
+							}
+						</div>
+						<button
+							type="button"
+							id="clear-kickoff-slot"
+							class="hidden mt-1.5 text-xs text-muted-foreground hover:text-foreground underline cursor-pointer"
+						>
+							Clear selected kickoff slot (schedule later in Deal Room)
+						</button>
+					</div>
+
+					<div>
+						<label for="message" class="block text-sm font-medium mb-1">
+							Launch Goals, Target Window, &amp; Key Features
+						</label>
+						<textarea
+							id="message"
+							name="message"
+							rows="3"
+							placeholder="Tell us about your SDK/platform, hackathon dates, or what you want developers to build or try..."
+							class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+							toolparamdescription="Sponsorship inquiry details or campaign goals"
+						></textarea>
+					</div>
+
+					<button
+						type="submit"
+						id="submit-btn"
+						class="mt-2 inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary transition-colors cursor-pointer"
+					>
+						Generate Invoice &amp; Open Deal Room &rarr;
+					</button>
+				</form>
+			</div>
+
+			<!-- 3-Step Approval & Billing Sidebar -->
+			<aside class="lg:col-span-5 flex flex-col gap-5">
+				<div class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col gap-4">
+					<span class="text-xs font-mono font-bold uppercase tracking-wider text-primary">
+						Fast-Track Procurement
+					</span>
+					<h3 class="text-xl font-bold tracking-tight text-foreground">
+						How Approval &amp; Billing Works
+					</h3>
+					<ol class="flex flex-col gap-4 text-sm">
+						<li class="flex items-start gap-3">
+							<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">1</span>
+							<div>
+								<strong class="text-foreground">Generate Invoice / Quote</strong>
+								<p class="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+									Submit the form to immediately open your private Deal Room with a live Stripe Hosted Invoice link and downloadable PDF (optional PO # and AP email included).
+								</p>
+							</div>
+						</li>
+						<li class="flex items-start gap-3">
+							<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">2</span>
+							<div>
+								<strong class="text-foreground">Finance Approval &amp; Payment</strong>
+								<p class="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+									Forward the invoice PDF or Deal Room link to your finance team. They can pay via Corporate Card, ACH, or Wire on NET 15 or NET 30 terms.
+								</p>
+							</div>
+						</li>
+						<li class="flex items-start gap-3">
+							<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">3</span>
+							<div>
+								<strong class="text-foreground">Upload Sponsor Assets</strong>
+								<p class="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+									Drop your brand logo, ad-read talking points, CTA/UTM link, and target launch dates right inside your Deal Room in one step.
+								</p>
+							</div>
+						</li>
+					</ol>
+				</div>
+
+				<div class="rounded-2xl border border-border bg-card/60 p-6 flex flex-col gap-2">
+					<span class="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
+						Direct Contact
+					</span>
+					<h4 class="text-base font-bold text-foreground">
+						Planning a Hackathon or Custom DevRel Campaign?
+					</h4>
+					<p class="text-xs text-muted-foreground leading-relaxed">
+						Have questions before opening a Deal Room, need a W-9, or want to coordinate a custom prize pool? Reach Alex directly.
+					</p>
+					<a
+						href="mailto:alex@codingcat.dev?subject=CodingCat.dev%20Hackathon%20%2F%20Custom%20Sponsorship"
+						class="mt-1 inline-flex w-fit items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+					>
+						alex@codingcat.dev &rarr;
+					</a>
+				</div>
+			</aside>
 		</section>
 	</div>
 </BaseLayout>
@@ -460,6 +701,26 @@ const formatUsd = (cents: number) =>
 	const kickoffInput = document.getElementById("kickoffSlotStartAt") as HTMLInputElement | null;
 	const clearKickoffBtn = document.getElementById("clear-kickoff-slot") as HTMLButtonElement | null;
 	const kickoffSlotBtns = document.querySelectorAll(".kickoff-slot-btn");
+	const invoiceDetailsFields = document.getElementById("invoice-details-fields");
+	const paymentRadios = document.querySelectorAll<HTMLInputElement>('input[name="paymentPreference"]');
+
+	function syncPaymentPreferenceUi() {
+		const selected = document.querySelector<HTMLInputElement>('input[name="paymentPreference"]:checked')?.value || "invoice";
+		if (invoiceDetailsFields) {
+			invoiceDetailsFields.classList.toggle("hidden", selected !== "invoice");
+		}
+		if (submitBtn && !submitBtn.disabled) {
+			submitBtn.textContent =
+				selected === "invoice"
+					? "Generate Invoice & Open Deal Room →"
+					: "Open Deal Room & Pay Now →";
+		}
+	}
+
+	paymentRadios.forEach((radio) => {
+		radio.addEventListener("change", syncPaymentPreferenceUi);
+	});
+	syncPaymentPreferenceUi();
 
 	kickoffSlotBtns.forEach((btn) => {
 		btn.addEventListener("click", () => {
@@ -553,16 +814,28 @@ const formatUsd = (cents: number) =>
 	if (form && submitBtn) {
 		form.addEventListener("submit", async (e) => {
 			e.preventDefault();
-			if (errorEl) errorEl.classList.add("hidden");
-			if (successEl) successEl.classList.add("hidden");
+			if (errorEl) {
+				errorEl.classList.add("hidden");
+				errorEl.setAttribute("aria-hidden", "true");
+			}
+			if (successEl) {
+				successEl.classList.add("hidden");
+				successEl.setAttribute("aria-hidden", "true");
+			}
 
 			const formData = new FormData(form);
+			const paymentPreference = formData.get("paymentPreference") || "invoice";
 			const payload = {
 				name: formData.get("name"),
 				email: formData.get("email"),
 				company: formData.get("company"),
 				website: formData.get("website"),
 				tier: formData.get("tier"),
+				budget: formData.get("budget") || undefined,
+				paymentPreference,
+				daysUntilDue: formData.get("daysUntilDue") || 15,
+				billingEmail: formData.get("billingEmail") || undefined,
+				poNumber: formData.get("poNumber") || undefined,
 				message: formData.get("message"),
 				kickoffSlotStartAt: formData.get("kickoffSlotStartAt") || undefined,
 			};
@@ -591,25 +864,31 @@ const formatUsd = (cents: number) =>
 						if (successEl) {
 							successEl.innerHTML = `<strong>Deal Room created!</strong> Opening your Deal Room portal... <br><a class="underline font-semibold" href="${targetUrl}">Click here if not redirected automatically &rarr;</a>`;
 							successEl.classList.remove("hidden");
+							successEl.setAttribute("aria-hidden", "false");
 						}
 						window.location.href = targetUrl;
 					} else {
-						if (successEl) successEl.classList.remove("hidden");
+						if (successEl) {
+							successEl.classList.remove("hidden");
+							successEl.setAttribute("aria-hidden", "false");
+						}
 					}
 				} else {
 					if (errorEl) {
 						errorEl.textContent = result.message || "Failed to submit inquiry. Please try again.";
 						errorEl.classList.remove("hidden");
+						errorEl.setAttribute("aria-hidden", "false");
 					}
 				}
 			} catch {
 				if (errorEl) {
 					errorEl.textContent = "A network error occurred. Please try again.";
 					errorEl.classList.remove("hidden");
+					errorEl.setAttribute("aria-hidden", "false");
 				}
 			} finally {
 				submitBtn.disabled = false;
-				submitBtn.textContent = "Create Deal Room & View Billing Options →";
+				syncPaymentPreferenceUi();
 			}
 		});
 	}
