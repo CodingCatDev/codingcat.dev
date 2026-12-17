@@ -124,13 +124,13 @@ const description =
 		<!-- Header -->
 		<header class="flex flex-col gap-4">
 			<div class="flex flex-col gap-2">
-				<span class="w-fit rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-					🎙️ CodingCat.dev Studio &amp; Google Calendar Sync
+				<span class="w-fit rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+					CodingCat.dev Studio &amp; Google Calendar Sync
 				</span>
 				<h1 class="mt-2 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white md:text-6xl">
-					podcast <span class="text-[#7C3AED] dark:text-[#C084FC]">recording session.</span>
+					Podcast <span class="text-[#7C3AED] dark:text-[#C084FC]">Recording Session.</span>
 				</h1>
-				<p class="font-hand text-2xl font-bold text-[#4C1D95] dark:text-purple-200">
+				<p class="font-sans text-lg md:text-2xl font-bold text-[#4C1D95] dark:text-purple-200">
 					Join Alex Patterson for an in-depth conversation exploring AI agents, web engineering, cloud infrastructure, and modern developer tooling.
 				</p>
 			</div>
@@ -147,7 +147,7 @@ const description =
 				</div>
 				<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card">
 					<span class="text-muted-foreground">Recording Window:</span>
-					<span class="text-primary font-semibold">8:00 AM &ndash; 5:00 PM PT / ET</span>
+					<span class="text-primary font-semibold">8:00 AM to 5:00 PM PT / ET</span>
 				</div>
 				<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card">
 					<span class="text-muted-foreground">Calendar Sync:</span>
@@ -213,7 +213,7 @@ const description =
 					>
 						<div class="flex flex-col gap-1">
 							<div class="flex items-center justify-between">
-								<span class="text-xs font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+								<span class="text-xs font-sans uppercase tracking-wider text-muted-foreground font-semibold">
 									Editorial Track
 								</span>
 								<span class="text-sm font-bold text-foreground">Free</span>
@@ -241,7 +241,7 @@ const description =
 					>
 						<div class="flex flex-col gap-1">
 							<div class="flex items-center justify-between">
-								<span class="text-xs font-mono uppercase tracking-wider text-primary font-semibold">
+								<span class="text-xs font-sans uppercase tracking-wider text-primary font-semibold">
 									Fast-Track Showcase
 								</span>
 								<span class="text-sm font-bold text-primary">$500</span>
@@ -267,12 +267,12 @@ const description =
 						<span class="flex items-center justify-center size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">2</span>
 						{existingBooking ? "Reschedule or Select Preferred Recording Window" : "Select Preferred Recording Window"}
 						{liveVerified && (
-							<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
+							<span class="text-[11px] font-sans font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
 								✓ Live Calendar FreeBusy Verified
 							</span>
 						)}
 					</h2>
-					<span id="slot-window-status" class="text-xs text-muted-foreground font-mono">
+					<span id="slot-window-status" class="text-xs text-muted-foreground font-sans">
 						Showing available slots (Pacific Time)
 					</span>
 				</div>
@@ -280,7 +280,7 @@ const description =
 				{existingBooking && (
 					<div class="rounded-xl border border-primary/40 bg-primary/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 						<div class="flex flex-col gap-1">
-							<span class="text-xs font-bold text-primary uppercase font-mono tracking-wider">
+							<span class="text-xs font-bold text-primary uppercase font-sans tracking-wider">
 								{existingSlotFormatted
 									? `Current Scheduled Window: ${existingSlotFormatted}`
 									: `Rescheduling Session for ${initialName || initialCompany || "Guest"}`}
@@ -353,7 +353,7 @@ const description =
 							type="date"
 							id="slot-date-picker"
 							aria-label="Choose starting date for available recording slots"
-							class="flex-1 sm:flex-initial min-w-[130px] rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+							class="flex-1 sm:flex-initial min-w-[130px] rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
 						/>
 						<button
 							type="button"
@@ -376,7 +376,7 @@ const description =
 								class={`slot-btn p-3 rounded-xl border border-border text-left transition-all hover:border-primary cursor-pointer flex flex-col gap-1 ${index === 0 ? "border-primary bg-primary/5 ring-1 ring-primary" : "bg-card hover:bg-muted/50"}`}
 							>
 								<span class="font-semibold text-sm text-foreground">{slot.displayDate}</span>
-								<span class="text-xs text-muted-foreground font-mono">{slot.displayTime}</span>
+								<span class="text-xs text-muted-foreground font-sans tabular-nums">{slot.displayTime}</span>
 							</button>
 						))
 					}
@@ -417,7 +417,7 @@ const description =
 										}`}
 									>
 										<span class="font-semibold text-xs text-foreground">{slot.displayDate}</span>
-										<span class="text-[11px] text-muted-foreground font-mono">{slot.displayTime}</span>
+										<span class="text-[11px] text-muted-foreground font-sans tabular-nums">{slot.displayTime}</span>
 									</button>
 								))
 							}
@@ -510,13 +510,13 @@ const description =
 						<span class="flex items-center justify-center size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold">4</span>
 						Digital Appearance &amp; Media Release Agreement
 					</h2>
-					<span class="text-xs font-mono bg-muted text-muted-foreground px-2 py-0.5 rounded">
+					<span class="text-xs font-sans font-semibold bg-muted text-muted-foreground px-2 py-0.5 rounded">
 						Terms v1.0 &middot; E-SIGN Valid
 					</span>
 				</div>
 
 				<!-- Legal Terms Scrollbox -->
-				<div class="rounded-lg border border-border bg-muted/40 p-3 max-h-32 overflow-y-auto text-xs font-mono text-muted-foreground leading-relaxed">
+				<div class="rounded-lg border border-border bg-muted/40 p-3 max-h-32 overflow-y-auto text-xs font-sans text-muted-foreground leading-relaxed">
 					CODINGCAT.DEV PODCAST APPEARANCE RELEASE AGREEMENT (v1.0)<br /><br />
 					1. GRANT OF RIGHTS: The Participant grants CodingCat.dev the irrevocable, worldwide, perpetual right to record, edit, broadcast, stream, and commercially distribute their voice, video likeness, conversation, and biographical materials across any digital distribution channels.<br /><br />
 					2. CLIPPING &amp; TRANSCRIPTS: The Producer retains sole discretion to create derivative works, short-form clips (YouTube Shorts, X, LinkedIn, Bluesky, Threads, Mastodon, TikTok, Reels), and word-by-word transcripts.<br /><br />
@@ -611,7 +611,7 @@ const description =
 			class="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-50 rounded-2xl border-2 border-primary bg-card/95 backdrop-blur-md p-3.5 shadow-2xl flex items-center justify-between gap-3"
 		>
 			<div class="flex flex-col min-w-0">
-				<span class="text-[10px] font-mono font-extrabold uppercase tracking-wider text-primary">
+				<span class="text-[10px] font-sans font-extrabold uppercase tracking-wider text-primary">
 					{existingBooking ? "Selected New Window" : "Selected Recording Window"}
 				</span>
 				<span id="sticky-selected-slot-label" class="text-xs font-bold text-foreground truncate">
@@ -804,7 +804,7 @@ const description =
 				stickySlotLabel.textContent = label;
 			}
 			if (selectedSlotBannerText && label) {
-				selectedSlotBannerText.innerHTML = `Selected new window: <strong class="text-primary font-mono">${label}</strong>. Tap <strong>Confirm New Date &amp; Time</strong> to save.`;
+				selectedSlotBannerText.innerHTML = `Selected new window: <strong class="text-primary font-sans tabular-nums">${label}</strong>. Tap <strong>Confirm New Date &amp; Time</strong> to save.`;
 			}
 		}
 
@@ -874,7 +874,7 @@ const description =
 								}"
 							>
 								<span class="font-semibold text-sm text-foreground">${slot.displayDate}</span>
-								<span class="text-xs text-muted-foreground font-mono">${slot.displayTime}</span>
+								<span class="text-xs text-muted-foreground font-sans tabular-nums">${slot.displayTime}</span>
 							</button>
 						`,
 						)

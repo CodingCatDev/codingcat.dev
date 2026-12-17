@@ -1,63 +1,47 @@
 ---
 /**
- * CodingCat.dev 2027 - Option A2 Editorial Chalkboard Hero (`AnimatedHero.astro`).
+ * CodingCat.dev 2027 Editorial Studio Hero (`AnimatedHero.astro`).
  *
- * Dual-Theme Chalkboard Paper & Obsidian Indigo hero anchored in AI-First Web
- * Engineering (Google AI, Cloudflare Edge, Astro, and Sanity Content OS).
- * Uses canonical terminology: Courses, Podcasts, Blog, and Diagrams.
+ * Dual-theme Warm Chalkboard and Warm Plum-Charcoal hero using Plus Jakarta Sans display
+ * headings, Inter UI typography, max 2 CTAs, closed-mouth studio Alex portrait, and a
+ * pure-white circular AJHeadphones medallion.
  */
-import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
+import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 ---
 
-<section class="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 md:pb-24 md:pt-10">
-	<div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-		{/* Left Column: Authoritative Positioning & Primary Actions */}
-		<div class="space-y-6 lg:col-span-5">
-			<div class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1.5 dark:border-purple-400/40 dark:bg-purple-950/60 hand-border shadow-sketch-sm">
-				<span class="size-2.5 animate-pulse rounded-full bg-[#58CC02] dark:bg-emerald-400"></span>
-				<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-purple-200">
-					Google AI · Cloudflare Edge · Sanity
-				</span>
-			</div>
-
-			<h1 class="font-display text-5xl font-black leading-[1.05] tracking-tight text-[#2A1155] dark:text-white sm:text-6xl lg:text-7xl">
-				build ai-first. <br />
-				<span class="relative inline-block text-[#7C3AED] dark:bg-gradient-to-r dark:from-[#C084FC] dark:via-purple-300 dark:to-fuchsia-300 dark:bg-clip-text dark:text-transparent">
-					ship on the edge.
+<section class="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 md:pb-20 md:pt-10">
+	<div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+		{/* Left Column: Crisp Title Case Authority & Focused Dual Actions */}
+		<div class="space-y-6 lg:col-span-6">
+			<h1 class="font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-[#2A1155] dark:text-[#F5F3FF] sm:text-5xl lg:text-6xl">
+				Practical AI &amp;{" "}
+				<span class="relative inline-block text-[#7C3AED] dark:text-[#C084FC]">
+					Edge Web Engineering.
 					<svg
-						class="absolute -bottom-2 left-0 h-4 w-full text-[#7C3AED] dark:text-[#C084FC]"
+						class="absolute -bottom-1.5 left-0 h-3 w-full text-[#7C3AED]/70 dark:text-[#C084FC]/75"
 						fill="none"
-						viewBox="0 0 200 16"
+						viewBox="0 0 220 12"
 						xmlns="http://www.w3.org/2000/svg"
 						aria-hidden="true"
 					>
 						<path
-							d="M3 12C50 4 140 2 197 11"
+							d="M3 8.5C58 3 152 2.5 217 9"
 							stroke="currentColor"
 							stroke-linecap="round"
-							stroke-width="5"
+							stroke-width="4"
 						></path>
 					</svg>
 				</span>
 			</h1>
 
-			<p class="font-hand -rotate-1 text-3xl font-bold text-[#2A1155] dark:text-purple-200 sm:text-4xl">
-				production web engineering with Alex Patterson.
+			<p class="max-w-xl text-base font-medium leading-relaxed text-[#4C1D95] dark:text-[#DDD6FE] sm:text-xl">
+				Hands-on courses, developer podcasts, and deep-dive engineering guides on Google AI, Cloudflare Workers, and Sanity by Alex Patterson.
 			</p>
 
-			<p class="max-w-md text-lg font-medium leading-relaxed text-[#2A1155]/80 dark:text-slate-300">
-				Real code, zero hype. Master Gemini, Chrome Built-in AI, WebMCP, Cloudflare Workers, Astro, and Sanity through{" "}
-				<strong class="font-bold text-[#7C3AED] underline decoration-[#7C3AED] decoration-wavy dark:text-[#C084FC] dark:decoration-[#C084FC]">
-					visual diagrams
-				</strong>
-				, structured courses, builder podcasts, and deep-dive blog posts.
-			</p>
-
-			{/* Primary CTA Stack */}
-			<div class="flex flex-col items-start gap-3.5 pt-2">
+			<div class="flex flex-wrap items-center gap-3.5 pt-1">
 				<a
 					href="/podcasts"
-					class="tactile-btn inline-flex items-center gap-2.5 px-7 py-3.5 text-base font-extrabold tracking-wide sm:text-lg"
+					class="tactile-btn inline-flex items-center gap-2.5 px-7 py-3.5 text-base font-bold"
 				>
 					<svg
 						class="size-5 text-[#86EFAC]"
@@ -72,171 +56,50 @@ import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 						></path>
 					</svg>
 					<span>Watch Podcasts</span>
-					<span class="text-[#86EFAC]">→</span>
 				</a>
-				<div class="flex flex-wrap items-center gap-3">
-					<a
-						href="/courses"
-						class="duo-btn cc-btn-outline inline-flex items-center gap-2 px-5 py-3 text-sm font-bold sm:text-base"
-					>
-						<span>Explore Courses</span>
-					</a>
-					<a
-						href="/blog"
-						class="duo-btn cc-btn-outline inline-flex items-center gap-2 px-5 py-3 text-sm font-bold sm:text-base"
-					>
-						<span>Read Blog</span>
-					</a>
-					<a
-						href="/demos/web-ai"
-						class="duo-btn cc-btn-outline inline-flex items-center gap-1.5 border-[#7C3AED]/40 bg-[#EDE9FE]/60 px-4 py-3 text-sm font-extrabold text-[#4C1D95] dark:border-[#C084FC]/40 dark:bg-purple-950/50 dark:text-purple-100 sm:text-base"
-					>
-						<span>Web AI Lab</span>
-						<span>→</span>
-					</a>
-				</div>
-			</div>
-
-			{/* Author & Ecosystem Credibility Row */}
-			<div class="flex flex-wrap items-center gap-2 pt-2">
-				<span class="rounded-full border border-[#2A1155]/25 bg-white px-3 py-1 font-mono text-xs font-extrabold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-[#F5F3FF]">
-					Google GDE
-				</span>
-				<span class="rounded-full border border-[#2A1155]/25 bg-white px-3 py-1 font-mono text-xs font-extrabold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-[#F5F3FF]">
-					Cloudflare Workers + D1
-				</span>
-				<span class="rounded-full border border-[#2A1155]/25 bg-[#DCFCE7] px-3 py-1 font-mono text-xs font-extrabold text-[#166534] dark:border-emerald-400/35 dark:bg-emerald-950/70 dark:text-emerald-300">
-					Sanity Content OS
-				</span>
+				<a
+					href="/courses"
+					class="duo-btn cc-btn-outline inline-flex items-center gap-2 px-6 py-3.5 text-base font-bold"
+				>
+					<span>Browse Courses</span>
+				</a>
 			</div>
 		</div>
 
-		{/* Right Column: Production Architecture Card */}
-		<div class="relative lg:col-span-7">
-			<div class="relative z-10 rounded-3xl bg-white p-5 sm:p-7 md:p-8 dark:bg-[#281E36]/92 hand-border shadow-sketch-lg dark:shadow-glow-purple">
-				{/* Card Header (Clean borderless-top editorial bar, zero fake window dots) */}
-				<div class="mb-5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#2A1155]/15 pb-4 dark:border-white/15">
-					<div class="flex items-center gap-2.5">
-						<span class="size-3 rounded-full bg-[#7C3AED] dark:bg-[#C084FC]"></span>
-						<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#2A1155] dark:text-[#DDD6FE]">
-							CODINGCAT.DEV · PRODUCTION ARCHITECTURE
-						</span>
-					</div>
-					<span class="rounded-full border border-[#166534]/35 bg-[#DCFCE7] px-3 py-1 font-mono text-xs font-extrabold text-[#166534] dark:border-emerald-400/40 dark:bg-emerald-950/80 dark:text-[#86EFAC]">
-						LIVE ON EDGE
-					</span>
-				</div>
-
-				{/* Real 3-Tier Stack Flow */}
-				<div class="space-y-3.5">
-					{/* Layer 1: Browser AI */}
-					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm dark:border-[#38BDF8]/50 dark:bg-[#140E1C]">
-						<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-							<span class="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#0369A1] dark:text-[#38BDF8]">
-								01 · Browser &amp; Client AI
-							</span>
-							<span class="cc-washi-mint font-mono text-[10px] font-extrabold text-[#166534] dark:text-[#86EFAC]">
-								0ms On-Device
-							</span>
-						</div>
-						<div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-							<div class="rounded-xl border border-[#2A1155]/25 bg-white px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-white">
-								Chrome Gemini Nano
-							</div>
-							<div class="rounded-xl border border-[#2A1155]/25 bg-white px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-white">
-								WebMCP Tools
-							</div>
-							<div class="rounded-xl border border-[#2A1155]/25 bg-white px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-white">
-								Astro 7 Islands
-							</div>
-						</div>
-					</div>
-
-					{/* Flow Connector */}
-					<div class="flex items-center justify-center gap-2 font-mono text-[11px] font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
-						<span>↓</span>
-						<span>Firebase Hybrid AI + Streaming SSR + OAuth 2.1</span>
-						<span>↓</span>
-					</div>
-
-					{/* Layer 2: Cloudflare Edge */}
-					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#EDE9FE] p-4 shadow-sketch-sm dark:border-[#C084FC]/50 dark:bg-[#332645]/80">
-						<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-							<span class="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#4C1D95] dark:text-[#C084FC]">
-								02 · Cloudflare Edge Compute
-							</span>
-							<span class="rounded-full border border-[#2A1155]/30 bg-white px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-[#7C3AED] dark:border-purple-400/30 dark:bg-[#1D1528] dark:text-purple-200">
-								V8 Isolates
-							</span>
-						</div>
-						<div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-							<div class="rounded-xl border border-[#2A1155]/25 bg-white px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-white">
-								Cloudflare Workers
-							</div>
-							<div class="rounded-xl border border-[#2A1155]/25 bg-white px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-white">
-								Better-Auth + D1
-							</div>
-							<div class="rounded-xl border border-[#2A1155]/25 bg-white px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-white">
-								/mcp Agent Gateway
-							</div>
-						</div>
-					</div>
-
-					{/* Flow Connector */}
-					<div class="flex items-center justify-center gap-2 font-mono text-[11px] font-extrabold text-[#166534] dark:text-[#86EFAC]">
-						<span>↓</span>
-						<span>GROQ Queries + Media Library CDN + Syndication</span>
-						<span>↓</span>
-					</div>
-
-					{/* Layer 3: Sanity Content OS */}
-					<div class="rounded-2xl border-2 border-[#2A1155] bg-[#DCFCE7] p-4 shadow-sketch-sm dark:border-emerald-400/50 dark:bg-[#064E3B]/35">
-						<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-							<span class="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#166534] dark:text-[#86EFAC]">
-								03 · Sanity Content OS
-							</span>
-							<span class="rounded-full border border-[#166534]/35 bg-white px-2.5 py-0.5 font-mono text-[10px] font-extrabold text-[#166534] dark:border-emerald-400/35 dark:bg-[#1D1528] dark:text-emerald-200">
-								Live + TypeGen
-							</span>
-						</div>
-						<div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-							<div class="rounded-xl border border-[#2A1155]/25 bg-white px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-white">
-								Structured Content
-							</div>
-							<div class="rounded-xl border border-[#2A1155]/25 bg-white px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-white">
-								Media Library CDN
-							</div>
-							<div class="rounded-xl border border-[#2A1155]/25 bg-white px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-white">
-								Multi-Author Drafts
-							</div>
-						</div>
-					</div>
-				</div>
-
-				{/* Card Footer with Compact AJ Cameo */}
-				<div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-[#2A1155]/15 pt-4 dark:border-white/15">
-					<div class="flex items-center gap-3">
-						<div class="shrink-0">
-							<AjAnimatedMascot
-								id="hero-aj"
-								variant="head"
-								state="point-diagram"
-								angle="three-quarter-left"
-								showYarnBall={false}
-								cls="size-12 sm:size-14"
-							/>
-						</div>
-						<p class="font-hand text-xl font-bold leading-snug text-[#2A1155] dark:text-[#DDD6FE]">
-							Every tutorial ships from this production codebase.
-						</p>
-					</div>
-					<a
-						href="/demos/web-ai"
-						class="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-[#166534] bg-[#DCFCE7] px-4 py-1.5 font-mono text-xs font-extrabold text-[#166534] shadow-sketch-sm transition-transform hover:-translate-y-0.5 dark:border-[#86EFAC]/55 dark:bg-[#064E3B]/75 dark:text-[#86EFAC]"
+		{/* Right Column: Torn-Paper Studio Portrait + Pure-White AJ Medallion */}
+		<div class="relative mx-auto w-full max-w-xl lg:col-span-6">
+			<div class="relative rounded-3xl border-2 border-[#2A1155] bg-white p-2.5 shadow-sketch-lg dark:border-white/25 dark:bg-[#281E36] sm:p-3">
+				<div class="relative aspect-4/3 w-full overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#1D1528] dark:border-white/20">
+					<img
+						src="/images/alex-studio-hero-2027.jpg"
+						alt="Alex Patterson in the CodingCat.dev purple and charcoal acoustic studio with broadcast microphone"
+						width="1200"
+						height="900"
+						fetchpriority="high"
+						decoding="sync"
+						class="h-full w-full object-cover object-center"
+					/>
+					{/* Torn-paper lower edge accents framing studio frame */}
+					<svg
+						viewBox="0 0 600 28"
+						preserveAspectRatio="none"
+						class="pointer-events-none absolute inset-x-0 bottom-0 h-5 w-full"
+						aria-hidden="true"
 					>
-						<span>Open Live Web AI Lab</span>
-						<span>→</span>
-					</a>
+						<path
+							d="M0,12 L24,18 L52,8 L84,20 L118,10 L150,22 L184,9 L216,19 L250,11 L286,21 L320,8 L354,20 L388,10 L422,22 L456,11 L492,20 L526,9 L562,18 L600,12 L600,28 L0,28 Z"
+							fill="#FFFFFF"
+							class="dark:fill-[#281E36]"
+						></path>
+					</svg>
+				</div>
+
+				{/* Pure-white circular AJ headphones medallion */}
+				<div
+					class="absolute -left-4 -top-4 z-10 flex size-18 items-center justify-center overflow-hidden rounded-full border-2 border-[#2A1155] bg-white shadow-sketch dark:border-[#C084FC] sm:-left-6 sm:-top-6 sm:size-22"
+					aria-hidden="true"
+				>
+					<AjHeadphones cls="block size-14 sm:size-16" />
 				</div>
 			</div>
 		</div>

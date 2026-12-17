@@ -3,7 +3,6 @@
  * `/sign-in` | CodingCat.dev Better-Auth Sign-In Page (Email OTP, Magic Link, Google OAuth & MCP OAuth 2.1).
  * Zero em-dashes used.
  */
-import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
 export const prerender = false;
@@ -11,7 +10,7 @@ export const prerender = false;
 const query = Astro.url.searchParams;
 const clientId = query.get("client_id") || "";
 const redirectUri = query.get("redirect_uri") || "";
-const redirectPath = query.get("redirect") || "/mascot-lab";
+const redirectPath = query.get("redirect") || "/";
 
 // If this is an OAuth authorization redirect, the authorize endpoint can be linked directly
 const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
@@ -19,23 +18,12 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 
 <BaseLayout
 	title="Sign In | CodingCat.dev"
-	description="Sign in to CodingCat.dev Studio Portals, Mascot Lab, and Model Context Protocol (MCP) sessions via Better-Auth."
+	description="Sign in to CodingCat.dev Studio Portals and Model Context Protocol (MCP) sessions via Better-Auth."
 	canonical="/sign-in"
 	robots="noindex, follow"
 >
 	<div class="min-h-[70vh] flex items-center justify-center px-4 py-12">
 		<div class="duo-card hand-border max-w-md w-full p-8 text-center">
-			<div class="mx-auto mb-4 flex justify-center">
-				<AjAnimatedMascot
-					id="signin-aj"
-					variant="head"
-					state="idle-wave"
-					angle="three-quarter-right"
-					cls="w-24 h-24"
-					showYarnBall={false}
-				/>
-			</div>
-
 			<h1 class="font-display text-3xl font-black text-[#2A1155] dark:text-white mb-2">
 				Sign In to CodingCat.dev
 			</h1>
@@ -48,7 +36,7 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 					<div class="rounded-xl bg-[#EDE9FE] dark:bg-slate-800/70 p-4 text-left text-xs text-[#2A1155] dark:text-slate-300 border-2 border-[#2A1155] dark:border-slate-700 space-y-1.5">
 						<div class="flex justify-between">
 							<span class="font-bold">Application</span>
-							<span class="font-mono font-bold text-[#7C3AED] dark:text-purple-300">
+							<span class="font-sans font-bold text-[#7C3AED] dark:text-purple-300">
 								Custom MCP / Gemini
 							</span>
 						</div>
@@ -93,7 +81,7 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 
 					<div class="relative flex items-center py-1">
 						<div class="flex-grow border-t border-[#2A1155]/20 dark:border-slate-700"></div>
-						<span class="flex-shrink mx-3 text-[11px] font-mono uppercase tracking-wider text-[#2A1155]/60 dark:text-slate-400">
+						<span class="flex-shrink mx-3 text-[11px] font-sans font-bold uppercase tracking-wider text-[#2A1155]/60 dark:text-slate-400">
 							or Email OTP / Magic Link
 						</span>
 						<div class="flex-grow border-t border-[#2A1155]/20 dark:border-slate-700"></div>
@@ -103,7 +91,7 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 						<div>
 							<label
 								for="signin-email"
-								class="block font-mono text-xs font-extrabold uppercase tracking-wider text-[#2A1155] dark:text-purple-200 mb-1.5"
+								class="block font-sans text-xs font-extrabold uppercase tracking-wider text-[#2A1155] dark:text-purple-200 mb-1.5"
 							>
 								Email Address
 							</label>
@@ -139,7 +127,7 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 					<form id="signin-otp-verify-form" class="hidden space-y-3 p-4 rounded-xl border-2 border-[#7C3AED]/40 bg-[#7C3AED]/5">
 						<label
 							for="signin-otp-code"
-							class="block font-mono text-xs font-extrabold uppercase tracking-wider text-[#2A1155] dark:text-purple-200"
+							class="block font-sans text-xs font-extrabold uppercase tracking-wider text-[#2A1155] dark:text-purple-200"
 						>
 							Enter 6-Digit Verification Code
 						</label>
@@ -169,7 +157,7 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 					<div class="pt-2 text-center">
 						<a
 							href={redirectPath}
-							class="font-mono text-xs font-bold text-[#7C3AED] hover:underline dark:text-[#C084FC]"
+							class="font-sans text-xs font-bold text-[#7C3AED] hover:underline dark:text-[#C084FC]"
 						>
 							Return to {redirectPath}
 						</a>
@@ -181,7 +169,7 @@ const authorizeTarget = `/oauth2/authorize?${query.toString()}`;
 
 	<script>
 		const root = document.getElementById("better-auth-signin-root");
-		const redirect = root?.getAttribute("data-redirect") || "/mascot-lab";
+		const redirect = root?.getAttribute("data-redirect") || "/";
 		const emailInput = document.getElementById("signin-email") as HTMLInputElement | null;
 		const otpReqForm = document.getElementById("signin-otp-request-form") as HTMLFormElement | null;
 		const otpVerifyForm = document.getElementById("signin-otp-verify-form") as HTMLFormElement | null;

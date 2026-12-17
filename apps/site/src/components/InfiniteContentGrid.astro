@@ -185,7 +185,7 @@ const effectivePlaceholder =
 		<p class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
 			No matching {nounPlural} found for this filter.
 		</p>
-		<p class="font-hand mt-2 text-xl font-bold text-[#4C1D95] dark:text-purple-200">
+		<p class="mt-2 text-base font-medium text-[#4C1D95] dark:text-purple-200 sm:text-lg">
 			Try clearing the filter above to browse the full feed.
 		</p>
 	</div>
@@ -200,7 +200,7 @@ const effectivePlaceholder =
 	>
 		<div
 			data-feed-spinner
-			class="hidden items-center gap-3 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-5 py-2.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] shadow-sketch-sm dark:border-purple-400/40 dark:bg-purple-950/80 dark:text-purple-200"
+			class="hidden items-center gap-3 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-[#7C3AED] shadow-sketch-sm dark:border-purple-400/40 dark:bg-purple-950/80 dark:text-purple-200"
 		>
 			<span class="inline-block size-2.5 animate-ping rounded-full bg-[#7C3AED] dark:bg-[#C084FC]"></span>
 			<span>Loading more {nounPlural}...</span>
@@ -234,8 +234,8 @@ const effectivePlaceholder =
 			(hasMoreInitial || items.length === 0) && "hidden",
 		]}
 	>
-		<span class="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-[#2A1155]/25 bg-[#FAF9FC] px-5 py-2 font-hand text-lg font-bold text-[#4C1D95] dark:border-white/20 dark:bg-[#281E36] dark:text-purple-200">
-			✓ All {nounPlural} loaded
+		<span class="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-[#2A1155]/25 bg-[#FAF9FC] px-5 py-2 font-sans text-sm font-bold text-[#4C1D95] dark:border-white/20 dark:bg-[#281E36] dark:text-purple-200">
+			All {nounPlural} loaded
 		</span>
 	</div>
 </div>

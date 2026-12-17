@@ -59,11 +59,6 @@ function portableTextToMarkdown(
 		lines.push(`*${issue.preheader}*`, "");
 	}
 
-	lines.push(
-		"> **Road to 100K on YouTube (62.5K / 100K Subscribers):** Help us cross 100,000 subscribers so we can publish even more free full-length architecture deep dives! [**Subscribe to @CodingCatDev on YouTube →**](https://www.youtube.com/@CodingCatDev?sub_confirmation=1)",
-		"",
-	);
-
 	for (const block of blocks || []) {
 		if (block._type === "block") {
 			const markDefs = new Map<string, Record<string, any>>(

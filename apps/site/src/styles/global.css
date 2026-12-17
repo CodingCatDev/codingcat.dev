@@ -87,9 +87,9 @@
 	--color-ring: var(--ring);
 	/* Bound by Astro fonts config + Virgil Excalidraw webfont */
 	--font-sans: var(--font-inter), system-ui, sans-serif;
-	--font-display: var(--font-nunito), var(--font-inter), system-ui, sans-serif;
+	--font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
 	--font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-	--font-hand: "Virgil", var(--font-caveat), cursive, sans-serif;
+	--font-hand: "Virgil", sans-serif;
 }
 
 @layer base {
@@ -126,14 +126,14 @@
 			100% 100%,
 			20px 20px;
 	}
-	/* H1 & H2 use chunky rounded Nunito 900 per Stitch reference */
+	/* H1 through H3 use crisp Plus Jakarta Sans display typography */
 	h1,
-	h2 {
+	h2,
+	h3 {
 		font-family: var(--font-display);
 		letter-spacing: -0.025em;
 		overflow-wrap: break-word;
 	}
-	h3,
 	h4,
 	h5,
 	h6 {
@@ -673,17 +673,6 @@
 	animation: pulse-yarn 6s linear infinite;
 }
 
-@keyframes excalidraw-pop-in {
-	0% {
-		opacity: 0;
-		transform: translateY(24px) scale(0.97);
-	}
-	100% {
-		opacity: 1;
-		transform: translateY(0) scale(1);
-	}
-}
-
 @keyframes yarn-pulse {
 	0%,
 	100% {
@@ -696,16 +685,6 @@
 
 .yarn-glow {
 	animation: yarn-pulse 3s ease-in-out infinite;
-}
-
-@supports (animation-timeline: view()) {
-	@media (prefers-reduced-motion: no-preference) {
-		.duo-scroll-reveal {
-			animation: excalidraw-pop-in linear both;
-			animation-timeline: view();
-			animation-range: entry 5% cover 28%;
-		}
-	}
 }
 
 .ais-SearchBox-input[type="search"]::-webkit-search-cancel-button {

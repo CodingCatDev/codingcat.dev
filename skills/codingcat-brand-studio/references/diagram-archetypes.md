@@ -7,7 +7,7 @@ Use these **12 engineering topologies** strictly for **in-article technical diag
 ## 1. Non-Negotiable Diagram Rules
 
 1. **Public UI Naming Law**: Always label these **Diagrams**, **Visual Diagrams**, or **Architecture Diagrams** in UI badges, headings, and captions (never write `"Excalidraw"` in user-facing copy).
-2. **Render Deterministic SVG / Remotion First**: On `codingcat.dev`, Remotion (`tools/video-studio/src/brand-2027/`), or DaVinci Resolve (`ccpod/diagrams.py`), render crisp vector boxes/text (`Virgil` + `JetBrains Mono` / `Nunito Black`) with dynamic padding and Layered Kit non-yellow emphasis (Mint Washi-Tape, Soft Lavender, Royal Purple, Warm Coral).
+2. **Render Deterministic SVG / Remotion First**: On `codingcat.dev`, Remotion (`tools/video-studio/src/brand-2027/`), or DaVinci Resolve (`ccpod/diagrams.py`), render crisp vector boxes/text (`Virgil` + `JetBrains Mono` / `Plus Jakarta Sans`) with dynamic padding and Layered Kit non-yellow emphasis (Mint Washi-Tape, Soft Lavender, Royal Purple, Warm Coral).
 3. **Markdown Table Companion**: Follow every diagram in Blog Posts or Show Notes with a structured Markdown comparison/summary table (zero em-dashes).
 
 ---
