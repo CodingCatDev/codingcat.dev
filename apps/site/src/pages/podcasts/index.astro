@@ -3,6 +3,7 @@ import Avatar from "@/components/Avatar.astro";
 import CoverImage from "@/components/CoverImage.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import InfiniteContentGrid from "@/components/InfiniteContentGrid.astro";
+import LatestShortsStrip from "@/components/LatestShortsStrip.astro";
 import Pagination from "@/components/Pagination.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import TagPills from "@/components/TagPills.astro";
@@ -184,6 +185,8 @@ const people = [
 				</p>
 			)
 		}
+
+		<LatestShortsStrip items={more} />
 
 		<aside class="mb-20">
 			<SectionHeader title="All Episodes" />

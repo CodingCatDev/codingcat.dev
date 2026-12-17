@@ -12,6 +12,8 @@ interface Props {
 	image?: (SanityImageSource & { alt?: string }) | null;
 	video?: { asset?: { _ref?: string } } | null;
 	youtube?: string | null;
+	duration?: string | null;
+	badgeLabel?: string;
 	width?: number;
 	height?: number;
 	sizes?: string;
@@ -22,6 +24,8 @@ const {
 	image,
 	video,
 	youtube,
+	duration,
+	badgeLabel,
 	width,
 	height,
 	sizes = "(max-width: 896px) 100vw, 896px",
@@ -31,7 +35,7 @@ const {
 /**
  * Sanity file refs are `file-{hash}-{ext}`. The Next version read the project
  * id and dataset from `process.env.NEXT_PUBLIC_*` at module scope, which does
- * not exist on Workers — resolved from the per-request config instead.
+ * not exist on Workers: resolved from the per-request config instead.
  */
 function fileUrl(ref: string | undefined) {
 	if (!ref?.startsWith("file-")) {
@@ -68,6 +72,8 @@ const youtubeUrl = stegaClean(youtube);
 		<PtYouTube
 			node={{ _type: "youtube", youtube: youtubeUrl }}
 			coverImage={image}
+			duration={duration}
+			badgeLabel={badgeLabel}
 			priority
 			index={0}
 			isInline={false}

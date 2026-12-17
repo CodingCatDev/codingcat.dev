@@ -16,10 +16,12 @@ export const postQuery =
   ${contentFields}
 }`);
 
-/** Newest post — the featured slot on /blog. */
+/** Newest post for the featured slot on /blog. */
 export const latestPostQuery =
 	defineQuery(`*[_type == "post" && defined(slug.current)] | order(date desc, _updatedAt desc) [0] {
   ${baseFieldsNoContent},
+  youtube,
+  "duration": transcript->duration,
   author[]->{
     ${personRefFields}
   }
@@ -29,6 +31,8 @@ export const latestPostQuery =
 export const morePostQuery =
 	defineQuery(`*[_type == "post" && _id != $skip && defined(slug.current)] | order(date desc, _updatedAt desc) [$offset...$limit] {
   ${baseFieldsNoContent},
+  youtube,
+  "duration": transcript->duration,
   author[]->{
     ${personRefFields}
   }

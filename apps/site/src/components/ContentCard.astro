@@ -5,6 +5,7 @@ import FormattedDate from "@/components/FormattedDate.astro";
 import TagPills from "@/components/TagPills.astro";
 import { type ContentListItem, isPerson } from "@/lib/content";
 import { resolveHref } from "@/lib/sanity/resolve-href";
+import { youtubeId } from "@/lib/youtube";
 
 interface Props {
 	item: ContentListItem;
@@ -16,6 +17,9 @@ const { item, priority = false, deferred = !priority } = Astro.props;
 
 const href = resolveHref(item._type, item.slug ?? undefined);
 const person = isPerson(item._type);
+const hasVideo = !person && Boolean(youtubeId(item.youtube));
+const videoBadgeText = item._type === "podcast" ? "Episode Video" : "Video + Guide";
+const durationLabel = item.duration?.trim();
 const people = [
 	...(item.author ?? []).map((p) => ({ ...p, type: "author" })),
 	...(item.guest ?? []).map((p) => ({ ...p, type: "guest" })),
@@ -30,7 +34,7 @@ const people = [
 >
 	{
 		href && (
-			<a href={href} class="mb-4 block overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#2A1155] dark:border-white/20 dark:bg-[#140E1C]">
+			<a href={href} class="relative mb-4 block overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#2A1155] dark:border-white/20 dark:bg-[#140E1C]">
 				{person ? (
 					<CoverImage
 						image={item.coverImage}
@@ -48,6 +52,13 @@ const people = [
 						sizes="(max-width: 768px) 100vw, 560px"
 						priority={priority}
 					/>
+				)}
+				{hasVideo && (
+					<span class="pointer-events-none absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#1D1528]/90 px-2.5 py-1 font-mono text-[11px] font-bold text-[#F5F3FF] shadow-sm backdrop-blur-xs">
+						<span class="size-2 rounded-full bg-[#86EFAC]" aria-hidden="true"></span>
+						<span>{videoBadgeText}</span>
+						{durationLabel && <span class="text-[#86EFAC]">{durationLabel}</span>}
+					</span>
 				)}
 			</a>
 		)

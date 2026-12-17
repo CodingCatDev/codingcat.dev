@@ -29,6 +29,7 @@ export const coursesQuery =
   archived,
   lastUpdated,
   youtube,
+  "duration": transcript->duration,
   videoCloudinary,
   "sectionsCount": count(sections),
   "lessonsCount": count(sections[].lesson[]),
