@@ -1,4 +1,9 @@
 ---
+/**
+ * Concept #40: Torn-Paper Warm Plum-Charcoal Footer Ecosystem
+ * Full-bleed jagged horizontal paper tear transitioning smoothly into Warm Plum-Charcoal (#1D1528),
+ * pure-white circular AJHeadphones medallion, Mint Astro 7 + Cloudflare badge, and compact newsletter signup.
+ */
 import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 import NavLink from "./NavLink.astro";
 
@@ -9,6 +14,7 @@ const primaryLinks = [
 	{ href: "/podcasts", label: "Podcasts" },
 	{ href: "/blog", label: "Blog" },
 	{ href: "/topics", label: "Topics & Vendors" },
+	{ href: "/tier-list", label: "Stack Tier List" },
 	{ href: "/search", label: "Search" },
 ];
 
@@ -59,185 +65,214 @@ const socialLinks = [
 ];
 ---
 
-<footer class="mx-auto w-full max-w-7xl px-4 pb-12 pt-8 sm:px-6">
-	<div class="rounded-3xl bg-white p-8 md:p-12 dark:bg-[#131B2E]/90 hand-border shadow-sketch">
-		<div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-			{/* Brand & AJ Bio */}
-			<div class="space-y-4 lg:col-span-3">
-				<a href="/" class="flex items-center gap-3">
-					<div class="flex size-10 items-center justify-center overflow-hidden rounded-full border-2 border-[#2A1155] bg-[#7C3AED] dark:border-white/40 shadow-sketch-sm">
-						<AjHeadphones cls="block size-8" />
-					</div>
-					<span class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
-						CodingCat<span class="text-[#7C3AED] dark:text-[#C084FC]">.dev</span>
-					</span>
-				</a>
-				<p class="max-w-sm text-sm font-medium leading-relaxed text-[#2A1155]/75 dark:text-slate-300">
-					Purrfect courses, podcasts, and blog posts with visual architecture diagrams hosted by Alex Patterson &amp; AJ.
-				</p>
-				<div class="flex items-center gap-3 pt-1">
-					{
-						socialLinks.map((link) => (
-							<a
-								href={link.href}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="inline-flex size-9 items-center justify-center rounded-full border-2 border-[#2A1155] bg-[#FAF9FC] text-[#2A1155] transition-colors hover:bg-[#7C3AED] hover:text-white dark:border-white/20 dark:bg-[#0B1326] dark:text-slate-300 dark:hover:bg-[#7C3AED] dark:hover:text-white shadow-sketch-sm"
-							>
-								<svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-									<path d={link.path} />
-								</svg>
-								<span class="sr-only">{link.label}</span>
-							</a>
-						))
-					}
-				</div>
-				<a
-					href="https://www.youtube.com/@codingcatdev?sub_confirmation=1"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-[#2A1155] bg-[#FF0000] px-3.5 py-2 font-display text-xs font-black text-white shadow-sketch-sm transition hover:bg-[#DC2626] dark:border-white/60"
-				>
-					<svg class="size-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-						<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-					</svg>
-					<span>Subscribe on YouTube (62.5K / 100K) →</span>
-				</a>
-			</div>
+<footer class="relative mt-14 w-full">
+	{/* Jagged Horizontal Torn-Paper Seam into Warm Plum-Charcoal Dark Footer */}
+	<div class="w-full overflow-hidden leading-none" aria-hidden="true">
+		<svg
+			viewBox="0 0 1440 44"
+			preserveAspectRatio="none"
+			class="block h-8 w-full sm:h-11"
+		>
+			<path
+				d="M0,16 L36,24 L78,10 L118,22 L162,8 L208,25 L254,12 L298,27 L344,9 L390,22 L438,14 L484,26 L532,9 L576,23 L626,11 L672,25 L720,13 L768,24 L814,8 L860,22 L908,11 L956,26 L1004,10 L1052,24 L1100,12 L1148,25 L1196,9 L1244,23 L1290,11 L1338,24 L1388,12 L1440,20 L1440,44 L0,44 Z"
+				fill="#F5F3FB"
+				class="dark:fill-[#281E36]"
+				transform="translate(0, -3)"
+			/>
+			<path
+				d="M0,20 L40,29 L82,14 L122,26 L168,12 L212,29 L258,16 L302,31 L348,14 L394,26 L442,18 L488,30 L536,13 L580,27 L630,15 L676,29 L724,17 L772,28 L818,12 L864,26 L912,15 L960,30 L1008,14 L1056,28 L1104,16 L1152,29 L1200,13 L1248,27 L1294,15 L1342,28 L1392,16 L1440,24 L1440,44 L0,44 Z"
+				fill="#1D1528"
+			/>
+		</svg>
+	</div>
 
-			{/* Structured Sitemap Columns */}
-			<div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-5">
-				<div class="space-y-2.5">
-					<h4 class="font-display text-sm font-black uppercase tracking-wider text-[#2A1155] dark:text-white">
-						Learn
-					</h4>
-					<nav class="flex flex-col gap-1.5" aria-label="Learn">
+	<div class="bg-[#1D1528] px-4 pb-12 pt-8 text-[#F5F3FF] sm:px-6">
+		<div class="mx-auto max-w-7xl">
+			<div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+				{/* Brand & White AJ Medallion */}
+				<div class="space-y-4 lg:col-span-3">
+					<a href="/" class="flex items-center gap-3">
+						<div class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-white shadow-[2px_3px_0px_0px_rgba(10,6,18,0.8)]">
+							<AjHeadphones cls="block size-10" />
+						</div>
+						<span class="font-display text-2xl font-black text-white">
+							CodingCat<span class="text-[#C084FC]">.dev</span>
+						</span>
+					</a>
+
+					<div class="inline-flex items-center rounded-full border border-[#86EFAC]/55 bg-[#064E3B]/60 px-3 py-1 font-mono text-[11px] font-bold text-[#86EFAC]">
+						Built on Astro 7 &amp; Cloudflare
+					</div>
+
+					<p class="max-w-sm text-sm font-medium leading-relaxed text-[#DDD6FE]/85">
+						Courses, podcasts, architecture diagrams, and blog posts hosted by Alex Patterson &amp; AJ.
+					</p>
+
+					<div class="flex items-center gap-3 pt-1">
 						{
-							primaryLinks.map((link) => (
-								<NavLink
-									href={link.href}
-									class="text-xs font-bold text-[#2A1155]/75 hover:text-[#7C3AED] hover:underline underline-offset-4 dark:text-slate-300 dark:hover:text-[#C084FC]"
-									prefix={false}
-								>
-									{link.label}
-								</NavLink>
-							))
-						}
-					</nav>
-				</div>
-				<div class="space-y-2.5">
-					<h4 class="font-display text-sm font-black uppercase tracking-wider text-[#2A1155] dark:text-white">
-						Community
-					</h4>
-					<nav class="flex flex-col gap-1.5" aria-label="Community">
-						{
-							communityLinks.map((link) => (
-								<NavLink
-									href={link.href}
-									class="text-xs font-bold text-[#2A1155]/75 hover:text-[#7C3AED] hover:underline underline-offset-4 dark:text-slate-300 dark:hover:text-[#C084FC]"
-									prefix={false}
-								>
-									{link.label}
-								</NavLink>
-							))
-						}
-					</nav>
-				</div>
-				<div class="col-span-2 space-y-2.5 sm:col-span-1">
-					<h4 class="font-display text-sm font-black uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
-						LLM &amp; Agent Ready
-					</h4>
-					<nav class="flex flex-col gap-1.5" aria-label="LLM Resources">
-						{
-							llmResourceLinks.map((link) => (
+							socialLinks.map((link) => (
 								<a
 									href={link.href}
-									class="font-mono text-xs font-bold text-[#2A1155]/80 hover:text-[#7C3AED] hover:underline underline-offset-4 dark:text-slate-300 dark:hover:text-[#C084FC]"
+									target="_blank"
+									rel="noopener noreferrer"
+									class="inline-flex size-9 items-center justify-center rounded-full border-2 border-purple-300/25 bg-[#281E36] text-[#DDD6FE] transition-colors hover:border-[#C084FC] hover:bg-[#7C3AED] hover:text-white shadow-sketch-sm"
 								>
-									{link.label}
+									<svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+										<path d={link.path} />
+									</svg>
+									<span class="sr-only">{link.label}</span>
 								</a>
 							))
 						}
-					</nav>
-				</div>
-			</div>
+					</div>
 
-			{/* Newsletter Box ("The Purrfect Dispatch" from Stitch 8d131990 & b9e00f99) */}
-			<div class="rounded-2xl border-2 border-[#2A1155] bg-[#EDE9FE] p-6 dark:border-purple-400/30 dark:bg-purple-950/50 lg:col-span-4 hand-border-rect shadow-sketch-sm">
-				<div class="flex items-center justify-between gap-2">
-					<h4 class="font-display text-lg font-black text-[#2A1155] dark:text-white">
-						The Purrfect Dispatch
-					</h4>
 					<a
-						href="/newsletter"
-						class="font-mono text-xs font-bold text-[#7C3AED] hover:underline dark:text-[#C084FC]"
+						href="https://www.youtube.com/@codingcatdev?sub_confirmation=1"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-white/50 bg-[#7C3AED] px-3.5 py-2 font-display text-xs font-black text-white shadow-sketch-sm transition hover:bg-[#8B5CF6]"
 					>
-						Archive →
+						<svg class="size-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+						</svg>
+						<span>Subscribe on YouTube (62.5K / 100K) →</span>
 					</a>
 				</div>
-				<p class="mt-1 mb-4 text-xs font-medium text-[#2A1155]/75 dark:text-purple-200/80">
-					Get weekly courses, podcast episodes, blog posts, and system diagrams in your inbox.
-				</p>
-				<form
-					id="footer-newsletter-form"
-					class="flex gap-2"
-					action="https://buttondown.com/api/emails/embed-subscribe/codingcatdev"
-					method="post"
-					toolname="subscribe_newsletter"
-					tooldescription="Subscribe to the CodingCat.dev web development newsletter (The Purrfect Dispatch)"
-				>
-					<label class="sr-only" for="footer-email">Email</label>
-					<input
-						id="footer-email"
-						name="email"
-						type="email"
-						autocomplete="email"
-						required
-						placeholder="you@domain.dev"
-						toolparamdescription="Subscriber email address"
-						class="h-10 flex-1 rounded-xl border-2 border-[#2A1155] bg-white px-3 py-2 text-sm font-medium text-[#2A1155] placeholder:text-[#2A1155]/40 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:border-white/25 dark:bg-[#060E20] dark:text-white dark:placeholder:text-slate-500"
-					/>
-					<input type="hidden" value="1" name="embed" />
-					<button
-						type="submit"
-						class="tactile-btn h-10 px-4 text-xs font-extrabold"
-					>
-						Join
-					</button>
-				</form>
-				<p
-					id="footer-newsletter-status"
-					role="status"
-					aria-live="polite"
-					class="mt-2 hidden rounded-xl border border-[#7C3AED]/40 bg-white/90 px-3 py-2 text-xs font-bold text-[#2A1155] dark:border-purple-400/40 dark:bg-[#0B1326]/90 dark:text-purple-200"
-				></p>
-				<script is:inline>
-					(() => {
-						const params = new URLSearchParams(window.location.search);
-						const sub = params.get("subscribed");
-						const statusEl = document.getElementById("footer-newsletter-status");
-						if (!statusEl || !sub) return;
-						if (sub === "pending") {
-							statusEl.textContent =
-								"🐾 Almost there! Check your inbox and click the confirmation link to join The Purrfect Dispatch.";
-							statusEl.classList.remove("hidden");
-							statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
-						} else if (sub === "confirmed") {
-							statusEl.textContent =
-								"🎉 You are subscribed to The Purrfect Dispatch! Watch your inbox on Fridays.";
-							statusEl.classList.remove("hidden");
-							statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
-						}
-					})();
-				</script>
-			</div>
-		</div>
 
-		<div class="mt-8 flex flex-col items-center justify-between gap-2 border-t-2 border-dashed border-[#2A1155]/15 pt-6 text-xs font-bold text-[#2A1155]/60 dark:border-white/10 dark:text-slate-400 sm:flex-row">
-			<p>&copy; {year} CodingCat.dev. Purrfect Web Tutorials.</p>
-			<p class="font-hand text-base text-[#7C3AED] dark:text-[#C084FC]">
-				✏️ Built with Astro + Sanity + Cloudflare Workers
-			</p>
+				{/* Structured Sitemap Columns */}
+				<div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-5">
+					<div class="space-y-2.5">
+						<h4 class="font-display text-sm font-black uppercase tracking-wider text-white">
+							Learn
+						</h4>
+						<nav class="flex flex-col gap-1.5" aria-label="Learn">
+							{
+								primaryLinks.map((link) => (
+									<NavLink
+										href={link.href}
+										class="text-xs font-bold text-[#DDD6FE]/85 hover:text-[#86EFAC] hover:underline underline-offset-4"
+										prefix={false}
+									>
+										{link.label}
+									</NavLink>
+								))
+							}
+						</nav>
+					</div>
+					<div class="space-y-2.5">
+						<h4 class="font-display text-sm font-black uppercase tracking-wider text-white">
+							Community
+						</h4>
+						<nav class="flex flex-col gap-1.5" aria-label="Community">
+							{
+								communityLinks.map((link) => (
+									<NavLink
+										href={link.href}
+										class="text-xs font-bold text-[#DDD6FE]/85 hover:text-[#86EFAC] hover:underline underline-offset-4"
+										prefix={false}
+									>
+										{link.label}
+									</NavLink>
+								))
+							}
+						</nav>
+					</div>
+					<div class="col-span-2 space-y-2.5 sm:col-span-1">
+						<h4 class="font-display text-sm font-black uppercase tracking-wider text-[#C084FC]">
+							LLM &amp; Agent Ready
+						</h4>
+						<nav class="flex flex-col gap-1.5" aria-label="LLM Resources">
+							{
+								llmResourceLinks.map((link) => (
+									<a
+										href={link.href}
+										class="font-mono text-xs font-bold text-[#DDD6FE]/85 hover:text-[#86EFAC] hover:underline underline-offset-4"
+									>
+										{link.label}
+									</a>
+								))
+							}
+						</nav>
+					</div>
+				</div>
+
+				{/* Compact Warm Plum-Charcoal Newsletter Box */}
+				<div class="rounded-2xl border-2 border-purple-300/25 bg-[#281E36] p-6 lg:col-span-4 shadow-sketch-sm">
+					<div class="flex items-center justify-between gap-2">
+						<h4 class="font-display text-lg font-black text-white">
+							Weekly Architect Briefing
+						</h4>
+						<a
+							href="/newsletter"
+							class="font-mono text-xs font-bold text-[#86EFAC] hover:underline"
+						>
+							Archive →
+						</a>
+					</div>
+					<p class="mt-1 mb-4 text-xs font-medium text-[#DDD6FE]/80">
+						One architecture diagram, new courses, podcasts, and blog posts in your inbox.
+					</p>
+					<form
+						id="footer-newsletter-form"
+						class="flex gap-2"
+						action="https://buttondown.com/api/emails/embed-subscribe/codingcatdev"
+						method="post"
+						toolname="subscribe_newsletter"
+						tooldescription="Subscribe to the CodingCat.dev web development newsletter"
+					>
+						<label class="sr-only" for="footer-email">Email</label>
+						<input
+							id="footer-email"
+							name="email"
+							type="email"
+							autocomplete="email"
+							required
+							placeholder="you@domain.dev"
+							toolparamdescription="Subscriber email address"
+							class="h-10 flex-1 rounded-xl border-2 border-purple-300/25 bg-[#140E1C] px-3 py-2 text-sm font-medium text-white placeholder:text-purple-200/40 focus:outline-none focus:ring-2 focus:ring-[#C084FC]"
+						/>
+						<input type="hidden" value="1" name="embed" />
+						<button
+							type="submit"
+							class="tactile-btn h-10 px-4 text-xs font-extrabold"
+						>
+							Join
+						</button>
+					</form>
+					<p
+						id="footer-newsletter-status"
+						role="status"
+						aria-live="polite"
+						class="mt-2 hidden rounded-xl border border-[#86EFAC]/45 bg-[#140E1C]/90 px-3 py-2 text-xs font-bold text-[#86EFAC]"
+					></p>
+					<script is:inline>
+						(() => {
+							const params = new URLSearchParams(window.location.search);
+							const sub = params.get("subscribed");
+							const statusEl = document.getElementById("footer-newsletter-status");
+							if (!statusEl || !sub) return;
+							if (sub === "pending") {
+								statusEl.textContent =
+									"Almost there! Check your inbox and click the confirmation link to confirm.";
+								statusEl.classList.remove("hidden");
+								statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+							} else if (sub === "confirmed") {
+								statusEl.textContent =
+									"You are subscribed to the Weekly Architect Briefing!";
+								statusEl.classList.remove("hidden");
+								statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
+							}
+						})();
+					</script>
+				</div>
+			</div>
+
+			<div class="mt-8 flex flex-col items-center justify-between gap-2 border-t-2 border-dashed border-white/15 pt-6 text-xs font-bold text-[#DDD6FE]/70 sm:flex-row">
+				<p>&copy; {year} CodingCat.dev. Build AI-First on the Edge.</p>
+				<p class="font-hand text-base text-[#86EFAC]">
+					Built with Astro 7 + Sanity + Cloudflare Workers
+				</p>
+			</div>
 		</div>
 	</div>
 </footer>

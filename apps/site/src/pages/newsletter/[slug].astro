@@ -22,12 +22,11 @@ const origin = Astro.locals.siteUrl.origin;
 const coverThumbnail = sanity.resolveOpenGraphImage(
 	issue.coverImage ?? undefined,
 );
-const ogCardImageUrl = sanity
-	.urlForImage(issue.coverImage ?? undefined)
-	?.width(640)
-	.height(360)
-	.fit("crop")
-	.url();
+const ogSocialImage = sanity.resolveOpenGraphImage(
+	issue.coverImage ?? undefined,
+	1200,
+	630,
+);
 const catImageUrl = issue.catOfTheWeek?.image
 	? sanity
 			.urlForImage(issue.catOfTheWeek.image)
@@ -41,13 +40,7 @@ const authors = issue.author ?? [];
 <BaseLayout
 	title={issue.title}
 	description={issue.preheader || issue.excerpt}
-	ogFallback={{
-		title: issue.title,
-		subtitle: issue.preheader || issue.excerpt,
-		type: "Blog",
-		author: authors[0]?.title,
-		image: ogCardImageUrl,
-	}}
+	image={ogSocialImage}
 	type="article"
 	publishedAt={issue.date}
 	modifiedAt={issue._updatedAt}

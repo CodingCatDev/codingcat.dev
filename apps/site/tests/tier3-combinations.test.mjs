@@ -215,69 +215,69 @@ describe("Tier 3 - Cross-Feature Combinations", () => {
 		});
 	});
 
-	// ── 3. Dynamic OG Fallback Scaling & Long Titles ───────────────────────
-	describe("Dynamic OG Fallback Scaling & Long Titles", () => {
-		const ogUtils = loadModule("src/lib/og-utils.ts");
+	// ── 3. Social Cover Resolution, MIME Inference & Stega Cleaning ────────
+	describe("Social Cover Resolution, MIME Inference & Stega Cleaning", () => {
+		const socialCover = loadModule("src/lib/social-cover.ts");
 
-		it("3.1 Short title (<= 30 chars) receives 56px font size", () => {
-			const title = "Astro vs Next.js";
-			assert.equal(title.length <= 30, true);
-			assert.equal(ogUtils.titleFontSize(title), 56);
-		});
-
-		it("3.2 Medium title (51-70 chars) receives 44px font size", () => {
-			const title = "Complete Guide to Cloudflare Workers with Astro SSR";
-			assert.ok(title.length > 50 && title.length <= 70);
-			assert.equal(ogUtils.titleFontSize(title), 44);
-		});
-
-		it("3.3 Long title (> 70 chars) receives 38px font size", () => {
-			const title =
-				"Why We Are Absolutely Obsessed With Sticker Mule's Holographic Stickers";
-			assert.ok(title.length > 70);
-			assert.equal(ogUtils.titleFontSize(title), 38);
-		});
-
-		it("3.4 Extreme long title (> 120 chars) remains stable at 38px", () => {
-			const title = "A".repeat(150);
-			assert.equal(ogUtils.titleFontSize(title), 38);
-		});
-
-		it("3.5 fallbackOgImage safely generates OG image URL with query params and stega cleaning", () => {
-			const ogLib = loadModule("src/lib/og.ts");
-			const res = ogLib.fallbackOgImage("https://codingcat.dev", {
-				title: "Building & Designing: The 'Ultimate' Guide — 100% Free",
-				type: "Blog",
-				author: "Alex Patterson",
+		it("3.1 resolveSiteSocialImage strips stega characters from custom URL and alt text", () => {
+			const stega = "\u200B\u200C\u200D\uFEFF";
+			const res = socialCover.resolveSiteSocialImage({
+				image: {
+					url: `https://cdn.sanity.io/images/hfh83o0w/production/hero.jpg${stega}`,
+					alt: `Sanity${stega} AI Content OS`,
+					width: 1920,
+					height: 1080,
+				},
 			});
-			assert.ok(res.url.startsWith("https://codingcat.dev/api/og/blog.png?"));
-			assert.ok(res.url.includes("title="));
-			assert.equal(res.width, 1200);
-			assert.equal(res.height, 630);
+			assert.equal(res.status, "custom");
 			assert.equal(
-				res.alt,
-				"Building & Designing: The 'Ultimate' Guide — 100% Free",
+				res.image.url,
+				"https://cdn.sanity.io/images/hfh83o0w/production/hero.jpg",
 			);
+			assert.equal(res.image.alt, "Sanity AI Content OS");
+			assert.equal(res.image.width, 1920);
+			assert.equal(res.image.height, 1080);
 		});
 
-		it("3.6 authorInitials helper produces 2-letter uppercase monogram", () => {
-			const author = "Alex Patterson";
-			const initials = author
-				.split(" ")
-				.map((n) => n[0])
-				.join("")
-				.slice(0, 2)
-				.toUpperCase();
-			assert.equal(initials, "AP");
+		it("3.2 Empty or whitespace-only custom URLs fall back cleanly to settings.ogImage or Option A2 static image", () => {
+			const res = socialCover.resolveSiteSocialImage({
+				image: { url: "   ", alt: "Ignored" },
+				settingsOgImage: {
+					url: "https://cdn.sanity.io/images/hfh83o0w/production/default-a2.jpg?fm=jpg",
+				},
+				fallbackAlt: "Fallback Title",
+			});
+			assert.equal(res.status, "site-fallback");
+			assert.equal(
+				res.image.url,
+				"https://cdn.sanity.io/images/hfh83o0w/production/default-a2.jpg?fm=jpg",
+			);
+			assert.equal(res.image.alt, "Fallback Title");
+		});
 
-			const singleName = "Cher";
-			const singleInitials = singleName
-				.split(" ")
-				.map((n) => n[0])
-				.join("")
-				.slice(0, 2)
-				.toUpperCase();
-			assert.equal(singleInitials, "C");
+		it("3.3 inferOgImageType handles relative URLs, query fm overrides, and fallback jpeg", () => {
+			assert.equal(
+				socialCover.inferOgImageType("/images/og/codingcat-2027-default.jpg"),
+				"image/jpeg",
+			);
+			assert.equal(
+				socialCover.inferOgImageType(
+					"https://cdn.sanity.io/images/hfh83o0w/production/abc.jpg?fm=png&w=1200",
+				),
+				"image/png",
+			);
+			assert.equal(
+				socialCover.inferOgImageType(
+					"https://cdn.sanity.io/images/hfh83o0w/production/abc.png?fm=webp",
+				),
+				"image/webp",
+			);
+			assert.equal(
+				socialCover.inferOgImageType(
+					"https://cdn.sanity.io/images/hfh83o0w/production/noext",
+				),
+				"image/jpeg",
+			);
 		});
 	});
 

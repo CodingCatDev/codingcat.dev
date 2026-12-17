@@ -30,25 +30,17 @@ const items = await sanity.loadQuery(morePodcastQuery, {
 });
 
 const title = page === 1 ? "Podcasts" : `Podcasts: Page ${page}`;
-const ogCardImageUrl = sanity
-	.urlForImage(items[0]?.coverImage ?? undefined)
-	?.width(640)
-	.height(360)
-	.fit("crop")
-	.url();
+const description =
+	page === 1
+		? "Purrfect Web Development podcast episodes, interviews, and conversations."
+		: `Browse page ${page} of ${totalPages} of CodingCat.dev podcast episodes, developer interviews, and system architecture conversations.`;
 ---
 
 <BaseLayout
 	title={`${title} | CodingCat.dev`}
-	description="Purrfect Web Development podcast episodes, interviews, and conversations."
-	ogFallback={{
-		title,
-		subtitle:
-			"Purrfect Web Development podcast episodes, interviews, and conversations.",
-		type: "Podcast",
-		image: ogCardImageUrl,
-	}}
-	canonical={`/podcasts/page/${page}`}
+	description={description}
+	canonical={page === 1 ? "/podcasts" : `/podcasts/page/${page}`}
+	robots={page === 1 ? "noindex, follow" : undefined}
 >
 	<Fragment slot="head">
 		{page > 1 && <link rel="prev" href={`/podcasts/page/${page - 1}`} />}
@@ -76,8 +68,6 @@ const ogCardImageUrl = sanity
 			priorityCount={2}
 			nounPlural="episodes"
 		/>
-		<noscript>
-			<Pagination base="podcasts" page={page} totalPages={totalPages} />
-		</noscript>
+		<Pagination base="podcasts" page={page} totalPages={totalPages} />
 	</div>
 </BaseLayout>

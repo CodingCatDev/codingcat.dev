@@ -50,3 +50,8 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+
+# video studio local renders & vendored repos
+tools/video-studio/out/
+tools/video-studio/vendor/
+

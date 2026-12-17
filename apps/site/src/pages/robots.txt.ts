@@ -22,7 +22,6 @@ export const GET: APIRoute = async ({ locals }) => {
 		? `User-Agent: *
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Allow: /
-Allow: /api/og/
 Allow: /api/search
 Allow: /api/mcp
 Allow: /.well-known/
@@ -93,7 +92,6 @@ Allow: /
 
 Host: ${origin}
 Sitemap: ${origin}/sitemap.xml
-Sitemap: ${origin}/sitemap-index.xml
 `
 		: `User-Agent: *
 Disallow: /

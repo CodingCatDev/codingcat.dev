@@ -97,9 +97,9 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		rank: 3,
 		track: "flagship",
 		tier: "2026 Flagship · Content OS",
-		color: "#FEF08A",
+		color: "#FEE2E2",
 		lip: "#2A1155",
-		textColor: "#713F12",
+		textColor: "#991B1B",
 		badge: "📚 Sanity Content OS",
 	},
 	"full-stack-ai-agents-typescript": {
@@ -124,9 +124,9 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		rank: 6,
 		track: "flagship",
 		tier: "2026 Flagship · Full-Stack React",
-		color: "#FEF08A",
+		color: "#DCFCE7",
 		lip: "#2A1155",
-		textColor: "#713F12",
+		textColor: "#166534",
 		badge: "🏖️ TanStack Start & Drizzle",
 	},
 	"local-first-web-apps-pglite-electric-sql": {
@@ -169,9 +169,9 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		rank: 11,
 		track: "flagship",
 		tier: "2026 Flagship · Event Pipelines",
-		color: "#FEF08A",
+		color: "#DDD6FE",
 		lip: "#2A1155",
-		textColor: "#713F12",
+		textColor: "#4C1D95",
 		badge: "📨 Cloudflare Queues & R2",
 	},
 	"monorepo-architecture-pnpm-turborepo-changesets": {
@@ -196,9 +196,9 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		rank: 21,
 		track: "odin",
 		tier: "Odin Project 2 · Git & GitHub",
-		color: "#FEF08A",
+		color: "#FEE2E2",
 		lip: "#2A1155",
-		textColor: "#713F12",
+		textColor: "#991B1B",
 		badge: "🌿 Git Internals & Rebase",
 	},
 	"odin-intermediate-html-and-css-grid": {
@@ -214,9 +214,9 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		rank: 23,
 		track: "odin",
 		tier: "Odin Project 4 · JS Deep Dive",
-		color: "#FEF08A",
+		color: "#EDE9FE",
 		lip: "#2A1155",
-		textColor: "#713F12",
+		textColor: "#5B21B6",
 		badge: "⚙️ Event Loop, Closures & TDD",
 	},
 	"odin-advanced-html-css-and-a11y": {
@@ -286,9 +286,9 @@ const LEARNING_ORDER: Record<string, CourseOrderMeta> = {
 		rank: 43,
 		track: "frameworks",
 		tier: "Component Architecture",
-		color: "#FEF08A",
+		color: "#FEE2E2",
 		lip: "#2A1155",
-		textColor: "#713F12",
+		textColor: "#991B1B",
 		badge: "🧶 Svelte Deep Dive",
 	},
 	"sveltekit-firebase": {
@@ -321,9 +321,9 @@ function resolveCourseMeta(course: CourseListItem, fallbackIdx: number): CourseO
 			rank: 30 + fallbackIdx,
 			track: "odin",
 			tier: "Odin Project Series",
-			color: "#FEF08A",
+			color: "#DCFCE7",
 			lip: "#2A1155",
-			textColor: "#713F12",
+			textColor: "#166534",
 			badge: "🛡️ Full-Stack Foundations",
 		};
 	}
@@ -450,11 +450,6 @@ const COURSE_TRACK_SECTIONS: Array<{
 <BaseLayout
 	title="Courses & Lessons | CodingCat.dev"
 	description="Explore CodingCat.dev hands-on courses and video lessons covering Model Context Protocol (MCP), Astro 7, Cloudflare Workers, D1, Better-Auth, Sanity Content OS, The Odin Project, and Full-Stack AI Agents in TypeScript."
-	ogFallback={{
-		title: "CodingCat.dev Courses",
-		subtitle: "Hands-On Web Development Courses & Lessons",
-		type: "Blog",
-	}}
 >
 	<section
 		class="py-8 md:py-12"
@@ -553,7 +548,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 							"course-track-btn rounded-full border-2 border-[#2A1155] px-4 py-1.5 font-display text-xs font-black shadow-sketch-sm transition hover:-translate-y-0.5 cursor-pointer",
 							initialTrackParam === "all"
 								? "bg-[#7C3AED] text-white dark:border-white/50"
-								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100",
+								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100",
 						]}
 					>
 						All Tracks ({enrichedCourses.length})
@@ -566,7 +561,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 							"course-track-btn rounded-full border-2 border-[#2A1155] px-4 py-1.5 font-display text-xs font-black shadow-sketch-sm transition hover:-translate-y-0.5 cursor-pointer",
 							initialTrackParam === "flagship"
 								? "bg-[#7C3AED] text-white dark:border-white/50"
-								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100",
+								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100",
 						]}
 					>
 						★ 2026 Flagships ({flagshipCount})
@@ -579,7 +574,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 							"course-track-btn rounded-full border-2 border-[#2A1155] px-4 py-1.5 font-display text-xs font-black shadow-sketch-sm transition hover:-translate-y-0.5 cursor-pointer",
 							initialTrackParam === "odin"
 								? "bg-[#7C3AED] text-white dark:border-white/50"
-								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100",
+								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100",
 						]}
 					>
 						🛡️ The Odin Project ({odinCount})
@@ -592,7 +587,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 							"course-track-btn rounded-full border-2 border-[#2A1155] px-4 py-1.5 font-display text-xs font-black shadow-sketch-sm transition hover:-translate-y-0.5 cursor-pointer",
 							initialTrackParam === "frameworks"
 								? "bg-[#7C3AED] text-white dark:border-white/50"
-								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100",
+								: "bg-white text-[#2A1155] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100",
 						]}
 					>
 						⚡ Frameworks &amp; UI ({frameworksCount})
@@ -607,7 +602,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 						placeholder="Search courses, lessons, or stack tags..."
 						aria-label="Search courses, lessons, or stack tags"
 						data-courses-search-input
-						class="w-full rounded-full border-2 border-[#2A1155] bg-white px-4 py-2 font-sans text-xs font-bold text-[#2A1155] placeholder-[#2A1155]/45 focus:border-[#7C3AED] focus:outline-none dark:border-white/25 dark:bg-[#0B1326] dark:text-white dark:placeholder-slate-400 dark:focus:border-[#C084FC]"
+						class="w-full rounded-full border-2 border-[#2A1155] bg-white px-4 py-2 font-sans text-xs font-bold text-[#2A1155] placeholder-[#2A1155]/45 focus:border-[#7C3AED] focus:outline-none dark:border-white/25 dark:bg-[#1D1528] dark:text-white dark:placeholder-slate-400 dark:focus:border-[#C084FC]"
 					/>
 				</div>
 			</div>
@@ -746,7 +741,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 												{course.coverImage && (
 													<a
 														href={href}
-														class="mb-4 block overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#2A1155] dark:border-white/20 dark:bg-[#060E20]"
+														class="mb-4 block overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#2A1155] dark:border-white/20 dark:bg-[#140E1C]"
 													>
 														<CoverImage
 															image={course.coverImage}
@@ -909,7 +904,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 								"hover:bg-[#EDE9FE]",
 								"hover:text-[#7C3AED]",
 								"dark:border-white/25",
-								"dark:bg-[#131B2E]",
+								"dark:bg-[#281E36]",
 								"dark:text-slate-100",
 							);
 							pill.classList.remove("hidden");
@@ -925,7 +920,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 								"hover:bg-[#EDE9FE]",
 								"hover:text-[#7C3AED]",
 								"dark:border-white/25",
-								"dark:bg-[#131B2E]",
+								"dark:bg-[#281E36]",
 								"dark:text-slate-100",
 							);
 						}
@@ -950,7 +945,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 								"hover:bg-[#EDE9FE]",
 								"hover:text-[#7C3AED]",
 								"dark:border-white/25",
-								"dark:bg-[#131B2E]",
+								"dark:bg-[#281E36]",
 								"dark:text-slate-100",
 							);
 						} else {
@@ -965,7 +960,7 @@ const COURSE_TRACK_SECTIONS: Array<{
 								"hover:bg-[#EDE9FE]",
 								"hover:text-[#7C3AED]",
 								"dark:border-white/25",
-								"dark:bg-[#131B2E]",
+								"dark:bg-[#281E36]",
 								"dark:text-slate-100",
 							);
 						}

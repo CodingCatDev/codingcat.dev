@@ -676,17 +676,17 @@ function buildMcpHtml(
 		})();
 	</script>
 	<style>
-		body { background: #0B1326; color: #F8FAFC; font-family: Inter, system-ui, sans-serif; line-height: 1.6; margin: 0; padding: 2rem 1rem; }
+		body { background: #1D1528; color: #F8FAFC; font-family: Inter, system-ui, sans-serif; line-height: 1.6; margin: 0; padding: 2rem 1rem; }
 		main { max-width: 960px; margin: 0 auto; }
 		h1, h2 { font-family: Nunito, system-ui, sans-serif; color: #FFFFFF; }
 		a { color: #C084FC; }
 		code, pre { font-family: "JetBrains Mono", monospace; }
-		pre { background: #131B2E; border: 2px solid #2A1155; border-radius: 12px; padding: 1rem; overflow-x: auto; }
-		table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: #131B2E; border-radius: 12px; overflow: hidden; }
+		pre { background: #281E36; border: 2px solid #2A1155; border-radius: 12px; padding: 1rem; overflow-x: auto; }
+		table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: #281E36; border-radius: 12px; overflow: hidden; }
 		th, td { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid #1E293B; }
 		th { background: #1E293B; color: #C084FC; }
-		form { background: #131B2E; border: 2px solid #2A1155; border-radius: 12px; padding: 1rem; margin: 1rem 0; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
-		input, select, button { padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid #4B2E83; background: #0B1326; color: #F8FAFC; }
+		form { background: #281E36; border: 2px solid #2A1155; border-radius: 12px; padding: 1rem; margin: 1rem 0; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+		input, select, button { padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid #4B2E83; background: #1D1528; color: #F8FAFC; }
 		button { background: #7C3AED; border-color: #7C3AED; font-weight: 700; cursor: pointer; }
 	</style>
 </head>

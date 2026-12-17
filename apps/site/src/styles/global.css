@@ -3,11 +3,7 @@
 @plugin "@tailwindcss/typography";
 
 /*
- * CodingCat.dev 2026 - Dual-Theme Excalidraw Chalkboard & Royal Purple Design System
- *
- * Reference Google Stitch Screens:
- * - Light Mode (Chalkboard Paper): 8d1319903d504a79ae56110486455e17
- * - Dark Mode (Obsidian Chalkboard): b9e00f99c0d34e9884bf7766a014577b
+ * CodingCat.dev 2027 - Warm Chalkboard & Warm Plum-Charcoal Design System
  */
 
 @font-face {
@@ -45,23 +41,23 @@
 
 	.dark {
 		--radius: 1.25rem;
-		--background: #0b1326;
-		--foreground: #f1f5f9;
-		--card: #171f33;
-		--card-foreground: #f1f5f9;
-		--popover: #131b2e;
-		--popover-foreground: #f1f5f9;
+		--background: #1d1528;
+		--foreground: #f5f3ff;
+		--card: #332645;
+		--card-foreground: #f5f3ff;
+		--popover: #281e36;
+		--popover-foreground: #f5f3ff;
 		--primary: #7c3aed;
 		--primary-foreground: #ffffff;
-		--secondary: #131b2e;
-		--secondary-foreground: #f1f5f9;
-		--muted: #131b2e;
-		--muted-foreground: #cbd5e1;
-		--accent: #171f33;
+		--secondary: #281e36;
+		--secondary-foreground: #f5f3ff;
+		--muted: #281e36;
+		--muted-foreground: #ddd6fe;
+		--accent: #332645;
 		--accent-foreground: #c084fc;
 		--destructive: #fca5a5;
-		--border: rgba(255, 255, 255, 0.22);
-		--input: #060e20;
+		--border: rgba(233, 213, 255, 0.24);
+		--input: #140e1c;
 		--ring: #c084fc;
 	}
 }
@@ -112,11 +108,11 @@
 		background-size: 20px 20px;
 	}
 	:root.dark body {
-		background-color: #0b1326;
+		background-color: #1d1528;
 		background-image:
 			radial-gradient(
 				circle at 20% 15%,
-				rgba(124, 58, 237, 0.16) 0%,
+				rgba(124, 58, 237, 0.18) 0%,
 				transparent 45%
 			),
 			radial-gradient(
@@ -124,7 +120,7 @@
 				rgba(217, 70, 239, 0.12) 0%,
 				transparent 40%
 			),
-			radial-gradient(rgba(216, 180, 254, 0.08) 1.25px, transparent 1.25px);
+			radial-gradient(rgba(216, 180, 254, 0.12) 1.25px, transparent 1.25px);
 		background-size:
 			100% 100%,
 			100% 100%,
@@ -419,13 +415,12 @@
 :root.dark .duo-btn-blue,
 :root.dark .cc-btn-purple,
 :root.dark .duo-btn-outline,
-:root.dark .duo-btn-outline,
 :root.dark .cc-btn-outline,
 :root.dark .cc-btn-lavender {
-	background-color: #131b2e;
-	color: #f1f5f9;
-	border: 2px solid rgba(255, 255, 255, 0.22);
-	box-shadow: 3px 4px 0px 0px rgba(0, 0, 0, 0.75);
+	background-color: #281e36;
+	color: #f5f3ff;
+	border: 2px solid rgba(233, 213, 255, 0.24);
+	box-shadow: 3px 4px 0px 0px rgba(10, 6, 18, 0.82);
 }
 
 :root.dark .tactile-btn-secondary:hover,
@@ -434,14 +429,14 @@
 :root.dark .duo-btn-outline:hover,
 :root.dark .cc-btn-outline:hover,
 :root.dark .cc-btn-lavender:hover {
-	background-color: #171f33;
+	background-color: #332645;
 	border-color: #a855f7;
 	color: #ffffff;
 	transform: translateY(-2px);
 }
 
 /*
- * Dual-Theme Sketch Cards & Excalidraw Wells
+ * Dual-Theme Sketch Cards & Chalkboard Wells
  */
 .duo-card {
 	background-color: #ffffff;
@@ -451,10 +446,10 @@
 }
 
 :root.dark .duo-card {
-	background-color: rgba(19, 27, 46, 0.92);
-	border: 2px solid rgba(255, 255, 255, 0.22);
+	background-color: rgba(40, 30, 54, 0.94);
+	border: 2px solid rgba(233, 213, 255, 0.24);
 	border-radius: 1.5rem;
-	box-shadow: 3px 4px 0px 0px rgba(0, 0, 0, 0.75);
+	box-shadow: 3px 4px 0px 0px rgba(10, 6, 18, 0.82);
 }
 
 .excalidraw-well {
@@ -467,17 +462,183 @@
 }
 
 :root.dark .excalidraw-well {
-	background-color: rgba(19, 27, 46, 0.9);
+	background-color: rgba(40, 30, 54, 0.92);
 	background-image: radial-gradient(
-		rgba(216, 180, 254, 0.12) 1.25px,
+		rgba(216, 180, 254, 0.14) 1.25px,
 		transparent 1.25px
 	);
 	background-size: 20px 20px;
-	border: 2px solid rgba(255, 255, 255, 0.22);
+	border: 2px solid rgba(233, 213, 255, 0.24);
 	border-radius: 1.5rem;
 	box-shadow:
-		6px 7px 0px 0px rgba(0, 0, 0, 0.85),
-		0 0 28px rgba(124, 58, 237, 0.25);
+		6px 7px 0px 0px rgba(10, 6, 18, 0.88),
+		0 0 28px rgba(124, 58, 237, 0.28);
+}
+
+/*
+ * 2027 Locked Non-Yellow Emphasis Kit ("Layered Kit")
+ */
+.cc-washi-mint {
+	position: relative;
+	display: inline;
+	background: linear-gradient(
+		180deg,
+		transparent 8%,
+		rgba(134, 239, 172, 0.42) 12%,
+		rgba(134, 239, 172, 0.52) 90%,
+		transparent 94%
+	);
+	padding: 0.08em 0.45em;
+	border-radius: 0.25rem;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+
+:root.dark .cc-washi-mint {
+	background: linear-gradient(
+		180deg,
+		transparent 8%,
+		rgba(134, 239, 172, 0.22) 12%,
+		rgba(134, 239, 172, 0.28) 90%,
+		transparent 94%
+	);
+	color: #f5f3ff;
+}
+
+.cc-ink-loop {
+	display: inline-block;
+	padding: 0.14em 0.72em;
+	border: 3px solid #7c3aed;
+	border-radius: 54% 46% 52% 48% / 64% 36% 62% 38%;
+}
+
+:root.dark .cc-ink-loop {
+	border-color: #c084fc;
+}
+
+.cc-ink-loop-coral {
+	display: inline-block;
+	padding: 0.14em 0.72em;
+	border: 3px solid #f87171;
+	border-radius: 54% 46% 52% 48% / 64% 36% 62% 38%;
+}
+
+.cc-double-underline {
+	position: relative;
+	display: inline-block;
+	text-decoration: none;
+	border-bottom: 3px solid #7c3aed;
+	box-shadow: 0 4px 0 -1px #faf9fc, 0 7px 0 -1px #f87171;
+}
+
+:root.dark .cc-double-underline {
+	border-bottom-color: #c084fc;
+	box-shadow: 0 4px 0 -1px #1d1528, 0 7px 0 -1px #fca5a5;
+}
+
+.cc-rubber-stamp,
+.cc-rubber-stamp-mint {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.16rem 0.5rem;
+	border: 2px solid #166534;
+	outline: 1px dashed rgba(22, 101, 52, 0.65);
+	outline-offset: -4px;
+	border-radius: 0.4rem;
+	background-color: #dcfce7;
+	color: #166534;
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	font-weight: 900;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	transform: rotate(-4deg);
+}
+
+:root.dark .cc-rubber-stamp,
+:root.dark .cc-rubber-stamp-mint {
+	background-color: rgba(6, 78, 59, 0.78);
+	border-color: #86efac;
+	outline-color: rgba(134, 239, 172, 0.55);
+	color: #86efac;
+}
+
+.cc-rubber-stamp-coral {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.16rem 0.5rem;
+	border: 2px solid #991b1b;
+	outline: 1px dashed rgba(153, 27, 27, 0.55);
+	outline-offset: -4px;
+	border-radius: 0.4rem;
+	background-color: #fee2e2;
+	color: #991b1b;
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	font-weight: 900;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	transform: rotate(-3deg);
+}
+
+:root.dark .cc-rubber-stamp-coral {
+	background-color: rgba(127, 29, 29, 0.6);
+	border-color: #fca5a5;
+	outline-color: rgba(252, 165, 165, 0.55);
+	color: #fca5a5;
+}
+
+.cc-lavender-callout {
+	border-radius: 0.85rem;
+	border: 2px solid #ddd6fe;
+	border-left: 5px solid #7c3aed;
+	background-color: #ede9fe;
+	color: #2a1155;
+}
+
+:root.dark .cc-lavender-callout {
+	border-color: rgba(192, 132, 252, 0.35);
+	border-left: 5px solid #c084fc;
+	background-color: #281e36;
+	color: #f5f3ff;
+}
+
+.cc-margin-bracket {
+	position: relative;
+	border-left: 3px solid #7c3aed;
+	padding-left: 1rem;
+}
+
+:root.dark .cc-margin-bracket {
+	border-left-color: #c084fc;
+}
+
+.astro-code .line.cc-code-line-highlight {
+	display: inline-block;
+	width: calc(100% + 2rem);
+	margin-left: -1rem;
+	margin-right: -1rem;
+	padding-left: 0.75rem;
+	padding-right: 1rem;
+	border-left: 4px solid #166534;
+	background-color: rgba(134, 239, 172, 0.28);
+}
+
+.astro-code .line.cc-code-line-highlight::before {
+	content: "+ ";
+	font-weight: 800;
+	color: #166534;
+}
+
+:root.dark .astro-code .line.cc-code-line-highlight {
+	border-left-color: #86efac;
+	background-color: rgba(134, 239, 172, 0.16);
+}
+
+:root.dark .astro-code .line.cc-code-line-highlight::before {
+	color: #86efac;
 }
 
 /*

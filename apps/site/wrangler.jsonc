@@ -56,6 +56,10 @@
         {
           "pattern": "codingcat.dev",
           "custom_domain": true
+        },
+        {
+          "pattern": "www.codingcat.dev/*",
+          "zone_name": "codingcat.dev"
         }
       ],
       "ai": { "binding": "AI" },

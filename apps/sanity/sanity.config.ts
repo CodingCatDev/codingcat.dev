@@ -41,6 +41,8 @@ import sponsorPool from "./schemas/documents/sponsorPool";
 import booking from "./schemas/documents/booking";
 import bookingBlackout from "./schemas/documents/bookingBlackout";
 import tableSchema, { rowType } from "./schemas/custom/table";
+import swarmSimulatorSchema from "./schemas/custom/swarmSimulator";
+import nanoBananaStudioSchema from "./schemas/custom/nanoBananaStudio";
 import tierListSchema, {
 	tierDetailType,
 	tierItemType,
@@ -147,9 +149,11 @@ const newsletterLocation = {
 
 // ── Shared schema types ──────────────────────────────────────────────
 const schemaTypes = [
-	// Portable text block types (table & tierList)
+	// Portable text block types (table, swarmSimulator, nanoBananaStudio & tierList)
 	tableSchema,
 	rowType,
+	swarmSimulatorSchema,
+	nanoBananaStudioSchema,
 	tierListSchema,
 	tierItemType,
 	tierDetailType,

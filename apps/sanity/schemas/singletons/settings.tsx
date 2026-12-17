@@ -1,5 +1,6 @@
 import { CogIcon } from "@sanity/icons/Cog";
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { SocialCoverPreviewInput } from "../../components/SocialCoverPreviewInput";
 
 export default defineType({
 	name: "settings",
@@ -80,10 +81,14 @@ export default defineType({
 		}),
 		defineField({
 			name: "ogImage",
-			title: "Open Graph Image",
+			title: "Default Site-Wide Social Cover (2027 Fallback)",
 			type: "image",
 			options: { hotspot: true },
-			description: "Displayed on social cards and search engine results.",
+			components: {
+				input: SocialCoverPreviewInput,
+			},
+			description:
+				"Last-resort 1200x630 Option A2 social share image used only when a page has no custom ogImage or coverImage.",
 		}),
 	],
 	preview: {

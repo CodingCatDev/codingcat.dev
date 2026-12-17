@@ -8,6 +8,8 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 <BaseLayout
 	title="Search | CodingCat.dev"
 	description="Search CodingCat.dev courses, blog posts, podcast episodes, authors, and guests with Sanity Semantic Search."
+	canonical="/search"
+	robots="noindex, follow"
 >
 	<Breadcrumbs links={[{ title: "Search" }]} />
 
@@ -71,7 +73,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 						name="q"
 						autocomplete="off"
 						placeholder="Search courses, podcasts, and blog posts..."
-						class="w-full rounded-2xl border-2 border-[#2A1155] bg-white py-4 pl-12 pr-12 font-display text-base font-bold text-[#2A1155] shadow-sketch-sm transition-all placeholder:text-[#2A1155]/45 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-white dark:placeholder:text-slate-400 md:text-lg"
+						class="w-full rounded-2xl border-2 border-[#2A1155] bg-white py-4 pl-12 pr-12 font-display text-base font-bold text-[#2A1155] shadow-sketch-sm transition-all placeholder:text-[#2A1155]/45 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-white dark:placeholder:text-slate-400 md:text-lg"
 						toolparamdescription="Search keyword or technical topic"
 					/>
 					<button
@@ -148,42 +150,42 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 			</button>
 			<button
 				type="button"
-				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 				data-type="course"
 			>
 				Courses
 			</button>
 			<button
 				type="button"
-				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 				data-type="post"
 			>
 				Blog Posts
 			</button>
 			<button
 				type="button"
-				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 				data-type="podcast"
 			>
 				Podcasts
 			</button>
 			<button
 				type="button"
-				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 				data-type="youtube"
 			>
 				YouTube
 			</button>
 			<button
 				type="button"
-				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 				data-type="author"
 			>
 				Authors
 			</button>
 			<button
 				type="button"
-				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+				class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 				data-type="guest"
 			>
 				Guests
@@ -244,7 +246,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 						(topic) => (
 							<button
 								type="button"
-								class="topic-suggestion-btn cursor-pointer rounded-xl border-2 border-[#2A1155] bg-white px-3 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B1326] dark:text-white"
+								class="topic-suggestion-btn cursor-pointer rounded-xl border-2 border-[#2A1155] bg-white px-3 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-white"
 								data-topic={topic}
 							>
 								{topic}
@@ -408,7 +410,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 			case "podcast":
 				return {
 					label: "🎧 Podcast Episode",
-					badgeClass: "bg-[#FEF08A] text-[#713F12]",
+					badgeClass: "bg-[#EDE9FE] text-[#4C1D95]",
 				};
 			case "youtube":
 			case "transcript":
@@ -462,7 +464,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 
 			const thumbHtml = hit.thumbnailUrl
 				? `
-				<a href="${hit.youtubeUrl || href}" ${hit.youtubeUrl || isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} class="relative shrink-0 w-full sm:w-44 aspect-video rounded-xl overflow-hidden border-2 border-[#2A1155] bg-[#0B1326] shadow-sketch-sm group/thumb">
+				<a href="${hit.youtubeUrl || href}" ${hit.youtubeUrl || isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} class="relative shrink-0 w-full sm:w-44 aspect-video rounded-xl overflow-hidden border-2 border-[#2A1155] bg-[#1D1528] shadow-sketch-sm group/thumb">
 					<img src="${hit.thumbnailUrl}" alt="${title.replace(/"/g, "&quot;")}" loading="lazy" class="h-full w-full object-cover transition-transform duration-200 group-hover/thumb:scale-105" />
 					<span class="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity group-hover/thumb:opacity-100">
 						<span class="flex size-9 items-center justify-center rounded-full bg-red-600 text-white shadow-md">▶</span>
@@ -609,10 +611,10 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 		pill.addEventListener("click", () => {
 			document.querySelectorAll(".filter-pill").forEach((p) => {
 				p.classList.remove("active-pill", "bg-[#7C3AED]", "text-white");
-				p.classList.add("bg-white", "text-[#2A1155]", "dark:bg-[#131B2E]", "dark:text-white");
+				p.classList.add("bg-white", "text-[#2A1155]", "dark:bg-[#281E36]", "dark:text-white");
 			});
 			pill.classList.add("active-pill", "bg-[#7C3AED]", "text-white");
-			pill.classList.remove("bg-white", "text-[#2A1155]", "dark:bg-[#131B2E]");
+			pill.classList.remove("bg-white", "text-[#2A1155]", "dark:bg-[#281E36]");
 
 			selectedType = pill.getAttribute("data-type") || "all";
 			performSearch(currentQuery, selectedType);

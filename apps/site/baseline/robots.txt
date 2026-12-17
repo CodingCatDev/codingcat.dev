@@ -1,7 +1,6 @@
 User-Agent: *
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Allow: /
-Allow: /api/og/
 Allow: /api/search
 Allow: /api/mcp
 Allow: /.well-known/
@@ -72,4 +71,3 @@ Allow: /
 
 Host: https://codingcat.dev
 Sitemap: https://codingcat.dev/sitemap.xml
-Sitemap: https://codingcat.dev/sitemap-index.xml

@@ -50,6 +50,7 @@ export interface FeedItemSource {
 	date?: string | null;
 	content?: unknown;
 	author?: Array<{ title: string; slug: string | null }> | null;
+	episodeNumber?: number | null;
 	season?: number | null;
 	episode?: number | null;
 	spotify?: {
@@ -250,11 +251,10 @@ export function buildPodcastRss(ctx: FeedContext): string {
 				itunesXml += `\n        <itunes:image href="${escapeXml(itunes.image.href)}" />`;
 			}
 
-			const season = item.season
-				? `\n        <itunes:season>${item.season}</itunes:season>`
-				: "";
-			const episode = item.episode
-				? `\n        <itunes:episode>${item.episode}</itunes:episode>`
+			// Seasons are retired; emit continuous <itunes:episode> only
+			const epNum = item.episodeNumber ?? item.episode;
+			const episode = epNum
+				? `\n        <itunes:episode>${epNum}</itunes:episode>`
 				: "";
 			const duration = itunes?.duration
 				? `\n        <itunes:duration>${escapeXml(itunes.duration)}</itunes:duration>`
@@ -269,7 +269,7 @@ export function buildPodcastRss(ctx: FeedContext): string {
       <author>${escapeXml(authorName)}</author>
       ${enclosureXml}<itunes:title>${title}</itunes:title>
       <itunes:author>${escapeXml(authorName)}</itunes:author>
-      <itunes:image href="${escapeXml(image)}" />${season}${episode}
+      <itunes:image href="${escapeXml(image)}" />${episode}
       <itunes:episodeType>${escapeXml(itunes?.episodeType ?? "full")}</itunes:episodeType>${duration}${itunesXml}
     </item>`;
 		})

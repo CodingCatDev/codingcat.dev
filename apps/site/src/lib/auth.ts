@@ -192,7 +192,7 @@ function buildPortalAuthPlugins() {
 				].join("\n");
 
 				const html = `
-					<div style="font-family: Inter, system-ui, sans-serif; max-width: 520px; margin: 0 auto; padding: 28px; background: #0B1326; color: #F8FAFC; border-radius: 16px; border: 2px solid #7C3AED;">
+					<div style="font-family: Inter, system-ui, sans-serif; max-width: 520px; margin: 0 auto; padding: 28px; background: #1D1528; color: #F8FAFC; border-radius: 16px; border: 2px solid #7C3AED;">
 						<div style="font-family: monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #C084FC; font-weight: 700; margin-bottom: 8px;">
 							CodingCat.dev Studio &middot; Better-Auth OTP
 						</div>
@@ -202,7 +202,7 @@ function buildPortalAuthPlugins() {
 						<p style="font-size: 14px; line-height: 1.6; color: #CBD5E1; margin: 0 0 20px;">
 							Enter this One-Time Password on your CodingCat.dev Studio Portal to verify <strong>${email}</strong>:
 						</p>
-						<div style="background: #131B2E; border: 2px solid #C084FC; border-radius: 12px; padding: 18px; text-align: center; font-family: monospace; font-size: 32px; font-weight: 800; letter-spacing: 0.25em; color: #86EFAC; margin-bottom: 20px;">
+						<div style="background: #281E36; border: 2px solid #C084FC; border-radius: 12px; padding: 18px; text-align: center; font-family: monospace; font-size: 32px; font-weight: 800; letter-spacing: 0.25em; color: #86EFAC; margin-bottom: 20px;">
 							${otp}
 						</div>
 						<p style="font-size: 12px; color: #94A3B8; margin: 0;">
@@ -239,7 +239,7 @@ function buildPortalAuthPlugins() {
 				].join("\n");
 
 				const html = `
-					<div style="font-family: Inter, system-ui, sans-serif; max-width: 520px; margin: 0 auto; padding: 28px; background: #0B1326; color: #F8FAFC; border-radius: 16px; border: 2px solid #7C3AED;">
+					<div style="font-family: Inter, system-ui, sans-serif; max-width: 520px; margin: 0 auto; padding: 28px; background: #1D1528; color: #F8FAFC; border-radius: 16px; border: 2px solid #7C3AED;">
 						<div style="font-family: monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #C084FC; font-weight: 700; margin-bottom: 8px;">
 							CodingCat.dev Studio &middot; Better-Auth Magic Link
 						</div>

@@ -234,8 +234,8 @@ function deserializeTableElement(
 				_type: "tierList",
 				title: `Alex's Architectural Tier List (${items.length} Platforms Ranked)`,
 				subtitle:
-					"Ranked from S-Tier (Purrfect Production Pick) to D-Tier based on security boundaries, memory architecture, and real-world DX.",
-				ajComment: "I ranked all of them! Watch out for shared VMs... 👀🐾",
+					"Ranked from S-Tier (Top Production Pick) to D-Tier based on security boundaries, memory architecture, and real-world DX.",
+				ajComment: "I ranked all of them. Watch out for shared VMs.",
 				items,
 			});
 		}

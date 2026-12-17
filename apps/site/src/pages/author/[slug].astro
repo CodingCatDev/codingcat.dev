@@ -38,12 +38,11 @@ const personImage = sanity.resolveOpenGraphImage(
 	400,
 	400,
 );
-const avatarUrl = sanity
-	.urlForImage(person.coverImage ?? undefined)
-	?.width(256)
-	.height(256)
-	.fit("crop")
-	.url();
+const personOgImage = sanity.resolveOpenGraphImage(
+	person.coverImage ?? undefined,
+	1200,
+	630,
+);
 const rawExcerpt = person.excerpt?.trim();
 const description =
 	rawExcerpt && rawExcerpt.toLowerCase() !== "fix me"
@@ -60,12 +59,7 @@ const totalPosts = counts.posts ?? relatedPosts.length;
 	title={`${person.title}: Author | CodingCat.dev`}
 	ogTitle={`${person.title}: CodingCat.dev Author`}
 	description={description}
-	ogFallback={{
-		title: person.title,
-		subtitle: description,
-		type: "Author",
-		avatar: avatarUrl,
-	}}
+	image={personOgImage}
 	canonical={path}
 	schema={[
 		personSchema(

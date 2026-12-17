@@ -107,7 +107,7 @@ export const AJ_BONE_PIVOTS: AjBonePivotSpec[] = [
 		label: "#aj-arm-right",
 		x: 200,
 		y: 615,
-		color: "#FACC15",
+		color: "#86EFAC",
 		description:
 			"Foreground left-side shoulder pivot (resting hip follow-through & cheer)",
 	},

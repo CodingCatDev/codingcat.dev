@@ -163,7 +163,7 @@ export function buildPodcastPortalEmailCard(
 	const runOfShowHtml =
 		opts.runOfShowLines && opts.runOfShowLines.length > 0
 			? `
-			<div style="margin: 22px 0; padding: 18px; background: #131B2E; border-radius: 12px; border: 1px solid #334155;">
+			<div style="margin: 22px 0; padding: 18px; background: #281E36; border-radius: 12px; border: 1px solid #334155;">
 				<div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #C084FC; font-weight: 700; margin-bottom: 10px;">
 					Proposed 5-Part Run-of-Show (Co-Editable in Portal)
 				</div>
@@ -181,13 +181,13 @@ export function buildPodcastPortalEmailCard(
 	const secondaryButtonHtml =
 		opts.secondaryCtaUrl && opts.secondaryCtaLabel
 			? `
-			<a href="${escapeHtml(opts.secondaryCtaUrl)}" style="display: inline-block; background: #131B2E; color: #C084FC; border: 1px solid #7C3AED; font-weight: 700; font-size: 13.5px; text-decoration: none; padding: 12px 20px; border-radius: 10px; margin-right: 10px; margin-bottom: 10px;">
+			<a href="${escapeHtml(opts.secondaryCtaUrl)}" style="display: inline-block; background: #281E36; color: #C084FC; border: 1px solid #7C3AED; font-weight: 700; font-size: 13.5px; text-decoration: none; padding: 12px 20px; border-radius: 10px; margin-right: 10px; margin-bottom: 10px;">
 				${escapeHtml(opts.secondaryCtaLabel)}
 			</a>`
 			: "";
 
 	const html = `
-<div style="font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 640px; margin: 0 auto; padding: 28px; background: #0B1326; color: #F8FAFC; border-radius: 16px; border: 2px solid #7C3AED;">
+<div style="font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 640px; margin: 0 auto; padding: 28px; background: #1D1528; color: #F8FAFC; border-radius: 16px; border: 2px solid #7C3AED;">
 	<div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #C084FC; font-weight: 700; margin-bottom: 8px;">
 		${escapeHtml(opts.statusBadge)}
 	</div>
@@ -199,7 +199,7 @@ export function buildPodcastPortalEmailCard(
 	</p>
 	${
 		opts.slotSummary
-			? `<div style="margin: 0 0 18px; padding: 12px 16px; background: #131B2E; border-left: 4px solid #C5E86C; border-radius: 8px; font-size: 13.5px; color: #F8FAFC;">
+			? `<div style="margin: 0 0 18px; padding: 12px 16px; background: #281E36; border-left: 4px solid #C5E86C; border-radius: 8px; font-size: 13.5px; color: #F8FAFC;">
 				<strong style="color: #C5E86C;">Scheduled Slot:</strong> ${escapeHtml(opts.slotSummary)}
 			</div>`
 			: ""
@@ -210,7 +210,7 @@ export function buildPodcastPortalEmailCard(
 		</a>
 		${secondaryButtonHtml}
 	</div>
-	<div style="margin: 18px 0; padding: 16px 18px; background: #131B2E; border-radius: 12px; border: 1px solid #1E293B;">
+	<div style="margin: 18px 0; padding: 16px 18px; background: #281E36; border-radius: 12px; border: 1px solid #1E293B;">
 		<div style="font-size: 13px; font-weight: 700; color: #FFFFFF; margin-bottom: 8px;">
 			What You Can Do in Your Studio Portal:
 		</div>
