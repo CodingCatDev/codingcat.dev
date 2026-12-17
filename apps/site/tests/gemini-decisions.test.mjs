@@ -263,6 +263,8 @@ describe("Gemini Decision 2 Toggle & v1beta/decisions Control Plane", () => {
 
 		const postSlugSource = readSource("src/pages/post/[slug].astro");
 		assert.ok(postSlugSource.includes("SearchPlayground"));
-		assert.ok(postSlugSource.includes("gemini-decisions-api-vs-jev-vs-clef"));
+		assert.ok(
+			postSlugSource.includes("gemini-decision-2-eap-to-ga-codingcat-dev"),
+		);
 	});
 });
