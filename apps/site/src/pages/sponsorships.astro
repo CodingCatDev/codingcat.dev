@@ -181,9 +181,14 @@ const formatUsd = (cents: number) =>
 						<span class="text-[11px] font-sans font-bold uppercase tracking-wider text-primary">
 							Trusted By DevTools &amp; Cloud Teams
 						</span>
-						<a href="/sponsors/page/1" class="text-xs text-muted-foreground hover:text-primary hover:underline">
-							View all {pastSponsors.length}+ past sponsors &rarr;
-						</a>
+						<div class="flex flex-wrap items-center gap-3 text-xs">
+							<a href="/sponsors/page/1" class="text-muted-foreground hover:text-primary hover:underline">
+								View all {pastSponsors.length}+ past sponsors &rarr;
+							</a>
+							<a href="/merch" class="text-primary hover:underline font-semibold">
+								Official Merch &amp; Swag &rarr;
+							</a>
+						</div>
 					</div>
 					<div class="flex flex-wrap items-center gap-3">
 						{pastSponsors.slice(0, 8).map((sp) => (

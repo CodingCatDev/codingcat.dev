@@ -5,6 +5,7 @@ import FormattedDate from "@/components/FormattedDate.astro";
 import InfiniteContentGrid from "@/components/InfiniteContentGrid.astro";
 import LatestShortsStrip from "@/components/LatestShortsStrip.astro";
 import Pagination from "@/components/Pagination.astro";
+import PotluckQuestionBox from "@/components/PotluckQuestionBox.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import TagPills from "@/components/TagPills.astro";
 import AjHeadphones from "@/components/icons/AjHeadphones.astro";
@@ -187,6 +188,8 @@ const people = [
 		}
 
 		<LatestShortsStrip items={more} />
+
+		<PotluckQuestionBox sourcePath={Astro.url.pathname} compact />
 
 		<aside class="mb-20">
 			<SectionHeader title="All Episodes" />
