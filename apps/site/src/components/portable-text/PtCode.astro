@@ -3,7 +3,7 @@ import { Code } from "astro:components";
 import { stegaClean } from "@sanity/client/stega";
 import type { Props as PtProps } from "astro-portabletext/types";
 import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
-import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro";
+import ArchitectureDiagram from "@/components/ArchitectureDiagram.astro";
 import KiroCrewPlayground from "@/components/KiroCrewPlayground.astro";
 import { normalizeLanguage } from "@/lib/code-languages";
 
@@ -89,8 +89,8 @@ const shikiTransformers =
 			title={explicitFilename || "Interactive Lab: Try AWS Kiro Specs & Kiro Crew Semantic Memory"}
 		/>
 	) : rawCode && isDiagram ? (
-		<ExcalidrawDiagram
-			title={diagramTitle || "Interactive Architecture Diagram"}
+		<ArchitectureDiagram
+			title={diagramTitle || "Architecture Diagram"}
 			rawCode={rawCode}
 		/>
 	) : rawCode && isMath ? (

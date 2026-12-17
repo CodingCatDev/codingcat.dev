@@ -1,0 +1,544 @@
+---
+/**
+ * ArchitectureDiagram.astro
+ *
+ * 2027 Brand Studio Architecture & Flow Diagram Card for Mermaid / Diagram code blocks.
+ * - Typography: Plus Jakarta Sans (`font-display`) headings/nodes, Inter (`font-sans`) prose,
+ *   JetBrains Mono (`font-mono`) strictly for badges, edge protocols, and step counters.
+ * - Layout: Responsive mobile-stacking (`flex-col` on < md, horizontal connected pipeline on md+)
+ *   so diagram nodes never clip horizontally or force horizontal scrolling on mobile viewports.
+ */
+
+export type DiagramAccent =
+	| "purple"
+	| "blue"
+	| "green"
+	| "red"
+	| "coral"
+	| "neutral";
+
+export interface DiagramNode {
+	id: string;
+	label: string;
+	sublabel?: string;
+	badge?: string;
+	color?: DiagramAccent;
+	status?: "good" | "bad";
+	fields?: string[];
+	methods?: string[];
+}
+
+export interface DiagramEdge {
+	from: string;
+	to: string;
+	label?: string;
+	dashed?: boolean;
+}
+
+export interface DiagramTrack {
+	title: string;
+	status?: "good" | "bad";
+	nodes: DiagramNode[];
+	edges: DiagramEdge[];
+}
+
+export interface Props {
+	title?: string;
+	caption?: string;
+	rawCode?: string;
+	nodes?: DiagramNode[];
+	edges?: DiagramEdge[];
+}
+
+const {
+	title = "Architecture Diagram",
+	caption,
+	rawCode = "",
+	nodes: propNodes,
+	edges: propEdges,
+} = Astro.props as Props;
+
+const CLEAN_PALETTE: DiagramAccent[] = ["purple", "blue", "green"];
+
+function cleanNodeText(str: string): string {
+	return str
+		.replace(/^[\[\(\{\>]+|[\]\)\}]+$/g, "")
+		.replace(/["']/g, "")
+		.replace(/^[✓✗⚠]\s*/g, "")
+		.trim();
+}
+
+function parseArrowStatements(
+	lines: string[],
+	defaultStatus?: "good" | "bad",
+): { nodes: DiagramNode[]; edges: DiagramEdge[] } {
+	const nodeMap = new Map<string, DiagramNode>();
+	const edges: DiagramEdge[] = [];
+
+	const nodeToken = String.raw`([A-Za-z0-9_-]+)(?:\[\(([^)]+)\)\]|\(\(([^)]+)\)\)|\[([^\]]+)\]|\(([^)]+)\)|\{([^}]+)\})?`;
+	const arrowPattern = new RegExp(
+		`^${nodeToken}\\s*(?:(--+>)|(==+>)|(-\\.+->)|(?:--\\s*([^-|]+)\\s*--+>)|(?:--+>\\|([^|]+)\\|))\\s*${nodeToken}`,
+	);
+	const seqPattern = /^([A-Za-z0-9_.-]+)\s*(--?>>?)\s*([A-Za-z0-9_.-]+)\s*:\s*(.+)$/;
+	const statePattern =
+		/^(\[\*\]|[A-Za-z0-9_.-]+)\s*--+>\s*(\[\*\]|[A-Za-z0-9_.-]+)(?:\s*:\s*(.+))?$/;
+
+	for (const rawLine of lines) {
+		const line = rawLine.trim();
+		if (
+			!line ||
+			line.startsWith("%%") ||
+			/^(?:flowchart|graph|sequenceDiagram|stateDiagram|classDiagram|direction|style|classDef|linkStyle|participant|actor)\b/i.test(
+				line,
+			)
+		) {
+			continue;
+		}
+
+		const seqMatch = line.match(seqPattern);
+		if (seqMatch) {
+			const [, fromRaw, arrowOp, toRaw, msg] = seqMatch;
+			const fromId = cleanNodeText(fromRaw);
+			const toId = cleanNodeText(toRaw);
+			if (!nodeMap.has(fromId)) {
+				nodeMap.set(fromId, {
+					id: fromId,
+					label: fromId,
+					color: CLEAN_PALETTE[nodeMap.size % CLEAN_PALETTE.length],
+					status: defaultStatus,
+				});
+			}
+			if (!nodeMap.has(toId)) {
+				nodeMap.set(toId, {
+					id: toId,
+					label: toId,
+					color: CLEAN_PALETTE[nodeMap.size % CLEAN_PALETTE.length],
+					status: defaultStatus,
+				});
+			}
+			edges.push({
+				from: fromId,
+				to: toId,
+				label: cleanNodeText(msg),
+				dashed: arrowOp.includes("--"),
+			});
+			continue;
+		}
+
+		const flowMatch = line.match(arrowPattern);
+		if (flowMatch) {
+			const fromId = flowMatch[1];
+			const fromRawLabel =
+				flowMatch[2] || flowMatch[3] || flowMatch[4] || flowMatch[5] || flowMatch[6] || fromId;
+			const edgeDashed = Boolean(flowMatch[9]);
+			const edgeLabel = flowMatch[10] || flowMatch[11];
+			const toId = flowMatch[12];
+			const toRawLabel =
+				flowMatch[13] ||
+				flowMatch[14] ||
+				flowMatch[15] ||
+				flowMatch[16] ||
+				flowMatch[17] ||
+				toId;
+
+			if (!nodeMap.has(fromId)) {
+				nodeMap.set(fromId, {
+					id: fromId,
+					label: cleanNodeText(fromRawLabel),
+					color:
+						defaultStatus === "bad"
+							? "coral"
+							: defaultStatus === "good"
+								? "green"
+								: CLEAN_PALETTE[nodeMap.size % CLEAN_PALETTE.length],
+					status: defaultStatus,
+				});
+			}
+			if (!nodeMap.has(toId)) {
+				nodeMap.set(toId, {
+					id: toId,
+					label: cleanNodeText(toRawLabel),
+					color:
+						defaultStatus === "bad"
+							? "coral"
+							: defaultStatus === "good"
+								? "green"
+								: CLEAN_PALETTE[nodeMap.size % CLEAN_PALETTE.length],
+					status: defaultStatus,
+				});
+			}
+			edges.push({
+				from: fromId,
+				to: toId,
+				label: edgeLabel ? cleanNodeText(edgeLabel) : undefined,
+				dashed: edgeDashed,
+			});
+			continue;
+		}
+
+		const stateMatch = line.match(statePattern);
+		if (stateMatch) {
+			const [, fRaw, tRaw, sLbl] = stateMatch;
+			const fId = fRaw === "[*]" ? "Start" : cleanNodeText(fRaw);
+			const tId = tRaw === "[*]" ? "End" : cleanNodeText(tRaw);
+			if (!nodeMap.has(fId)) {
+				nodeMap.set(fId, {
+					id: fId,
+					label: fId,
+					color: CLEAN_PALETTE[nodeMap.size % CLEAN_PALETTE.length],
+					status: defaultStatus,
+				});
+			}
+			if (!nodeMap.has(tId)) {
+				nodeMap.set(tId, {
+					id: tId,
+					label: tId,
+					color: CLEAN_PALETTE[nodeMap.size % CLEAN_PALETTE.length],
+					status: defaultStatus,
+				});
+			}
+			edges.push({
+				from: fId,
+				to: tId,
+				label: sLbl ? cleanNodeText(sLbl) : undefined,
+			});
+		}
+	}
+
+	return {
+		nodes: Array.from(nodeMap.values()).slice(0, 8),
+		edges,
+	};
+}
+
+function parseDiagram(
+	raw: string,
+	providedNodes?: DiagramNode[],
+	providedEdges?: DiagramEdge[],
+): {
+	kindLabel: string;
+	isComparison: boolean;
+	tracks: DiagramTrack[];
+	nodes: DiagramNode[];
+	edges: DiagramEdge[];
+} {
+	if (providedNodes && providedNodes.length > 0) {
+		return {
+			kindLabel: "Architecture Diagram",
+			isComparison: false,
+			tracks: [],
+			nodes: providedNodes,
+			edges: providedEdges ?? [],
+		};
+	}
+
+	const trimmed = raw.trim();
+	const isSeq = /^\s*(?:%%[^\n]*\n\s*)*sequenceDiagram/i.test(trimmed);
+	const isState = /^\s*(?:%%[^\n]*\n\s*)*stateDiagram/i.test(trimmed);
+
+	const subgraphBlocks = Array.from(
+		trimmed.matchAll(
+			/subgraph\s+[A-Za-z0-9_-]+(?:\s*\["?([^\]"\r\n]+)"?\])?\s*\r?\n([\s\S]*?)\r?\n\s*end\b/gi,
+		),
+	);
+
+	if (subgraphBlocks.length >= 2) {
+		const isComparison =
+			subgraphBlocks.length === 2 ||
+			/\b(vs\.?|versus|legacy|old|baseline|new|recommended|system one|autoregressive)\b/i.test(
+				`${title} ${subgraphBlocks.map((m) => m[1] || "").join(" ")}`,
+			);
+
+		const tracks: DiagramTrack[] = subgraphBlocks.slice(0, 4).map((match, idx) => {
+			const sgTitle = (match[1] || `Track ${idx + 1}`).trim();
+			const inferredStatus: "bad" | "good" | undefined = isComparison
+				? idx === 0
+					? "bad"
+					: "good"
+				: undefined;
+			const parsed = parseArrowStatements(match[2].split(/\r?\n/), inferredStatus);
+			return {
+				title: sgTitle,
+				status: inferredStatus,
+				nodes: parsed.nodes,
+				edges: parsed.edges,
+			};
+		});
+
+		const validTracks = tracks.filter((t) => t.nodes.length > 0);
+		if (validTracks.length > 0) {
+			return {
+				kindLabel: isComparison ? "Architecture Comparison" : "Multi-Track Flow",
+				isComparison,
+				tracks: validTracks,
+				nodes: [],
+				edges: [],
+			};
+		}
+	}
+
+	const parsedSingle = parseArrowStatements(trimmed.split(/\r?\n/));
+	return {
+		kindLabel: isSeq
+			? "Sequence Flow"
+			: isState
+				? "State Machine"
+				: "System Flow",
+		isComparison: false,
+		tracks: [],
+		nodes: parsedSingle.nodes,
+		edges: parsedSingle.edges,
+	};
+}
+
+const parsed = parseDiagram(rawCode, propNodes, propEdges);
+
+function edgeAfterNode(
+	nodeId: string,
+	nextNodeId: string | undefined,
+	edges: DiagramEdge[],
+): DiagramEdge | undefined {
+	if (!nextNodeId) return undefined;
+	return edges.find((e) => e.from === nodeId && e.to === nextNodeId);
+}
+
+function getNodeCardClasses(node: DiagramNode): string {
+	if (node.status === "bad" || node.color === "coral" || node.color === "red") {
+		return "border-[#F87171]/60 bg-white dark:border-[#FCA5A5]/45 dark:bg-[#281E36]";
+	}
+	if (node.status === "good" || node.color === "green") {
+		return "border-[#10B981]/60 bg-white dark:border-[#86EFAC]/50 dark:bg-[#192826]";
+	}
+	if (node.color === "blue") {
+		return "border-[#38BDF8]/65 bg-white dark:border-[#38BDF8]/45 dark:bg-[#1C2438]";
+	}
+	return "border-[#7C3AED]/45 bg-white dark:border-[#C084FC]/45 dark:bg-[#281E36]";
+}
+
+function getStepPillClasses(node: DiagramNode): string {
+	if (node.status === "bad" || node.color === "coral" || node.color === "red") {
+		return "bg-[#FEE2E2] text-[#991B1B] dark:bg-[#7F1D1D]/55 dark:text-[#FCA5A5]";
+	}
+	if (node.status === "good" || node.color === "green") {
+		return "bg-[#DCFCE7] text-[#166534] dark:bg-[#064E3B]/75 dark:text-[#86EFAC]";
+	}
+	if (node.color === "blue") {
+		return "bg-[#E0F2FE] text-[#0369A1] dark:bg-[#0C4A6E]/70 dark:text-[#BAE6FD]";
+	}
+	return "bg-[#EDE9FE] text-[#5B21B6] dark:bg-[#3B0764]/70 dark:text-[#DDD6FE]";
+}
+
+function getTrackClasses(track: DiagramTrack, isComparison: boolean): string {
+	if (isComparison && track.status === "bad") {
+		return "border-[#F87171]/40 bg-[#FEF2F2]/60 dark:border-[#FCA5A5]/30 dark:bg-[#26192C]";
+	}
+	if (isComparison && track.status === "good") {
+		return "border-[#10B981]/45 bg-[#ECFDF5]/60 dark:border-[#86EFAC]/35 dark:bg-[#162726]";
+	}
+	return "border-[#2A1155]/15 bg-[#F5F3FB] dark:border-[#DDD6FE]/20 dark:bg-[#241B31]";
+}
+---
+
+<figure
+	class="cc-architecture-diagram not-prose duo-card my-6 overflow-hidden border-2 border-[#2A1155] bg-[#FAF9FC] p-4 sm:p-6 dark:border-[#DDD6FE]/25 dark:bg-[#1D1528]"
+>
+	<div
+		class="flex flex-wrap items-center justify-between gap-2 border-b border-[#2A1155]/15 pb-3.5 dark:border-[#DDD6FE]/15"
+	>
+		<figcaption
+			class="flex min-w-0 flex-1 items-center gap-2.5 font-display text-base font-extrabold tracking-tight text-[#2A1155] sm:text-lg dark:text-[#F5F3FF]"
+		>
+			<span
+				class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#7C3AED] dark:bg-[#C084FC]"
+				aria-hidden="true"
+			></span>
+			<span class="min-w-0 break-words">{title}</span>
+		</figcaption>
+		<span
+			class="inline-flex shrink-0 items-center rounded-full border border-[#7C3AED]/30 bg-[#EDE9FE] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#5B21B6] dark:border-[#C084FC]/35 dark:bg-[#281E36] dark:text-[#DDD6FE]"
+		>
+			{parsed.kindLabel}
+		</span>
+	</div>
+
+	{
+		parsed.tracks.length > 0 ? (
+			<div class="mt-4 flex flex-col gap-4">
+				{parsed.tracks.map((track, trackIdx) => {
+					const trackLabel = parsed.isComparison
+						? track.status === "bad"
+							? "Baseline"
+							: "Recommended"
+						: `Track 0${trackIdx + 1}`;
+					const badgeTone =
+						parsed.isComparison && track.status === "bad"
+							? "bg-[#FEE2E2] text-[#991B1B] border-[#F87171]/40 dark:bg-[#7F1D1D]/55 dark:text-[#FCA5A5] dark:border-[#FCA5A5]/35"
+							: parsed.isComparison && track.status === "good"
+								? "bg-[#DCFCE7] text-[#166534] border-[#10B981]/40 dark:bg-[#064E3B]/75 dark:text-[#86EFAC] dark:border-[#86EFAC]/35"
+								: "bg-[#EDE9FE] text-[#5B21B6] border-[#7C3AED]/30 dark:bg-[#332645] dark:text-[#DDD6FE] dark:border-[#C084FC]/35";
+
+					return (
+						<div
+							class={`rounded-2xl border p-3.5 sm:p-4 ${getTrackClasses(track, parsed.isComparison)}`}
+						>
+							<div class="flex flex-wrap items-center gap-2">
+								<span
+									class={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${badgeTone}`}
+								>
+									{trackLabel}
+								</span>
+								<h4 class="min-w-0 font-display text-sm font-bold text-[#2A1155] sm:text-base dark:text-[#F5F3FF] break-words">
+									{track.title}
+								</h4>
+							</div>
+
+							<div class="mt-3 flex flex-col items-stretch gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2">
+								{track.nodes.map((node, nodeIdx) => {
+									const nextNode = track.nodes[nodeIdx + 1];
+									const edge = edgeAfterNode(node.id, nextNode?.id, track.edges);
+									return (
+										<>
+											<div
+												class={`min-w-0 flex-1 rounded-xl border-2 px-3.5 py-2.5 shadow-xs ${getNodeCardClasses(node)}`}
+											>
+												<div class="flex items-center justify-between gap-2">
+													<span
+														class={`inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${getStepPillClasses(node)}`}
+													>
+														{node.badge || `0${nodeIdx + 1}`}
+													</span>
+												</div>
+												<div class="mt-1.5 break-words font-display text-sm font-bold leading-snug text-[#2A1155] dark:text-[#F5F3FF]">
+													{node.label}
+												</div>
+												{node.sublabel && (
+													<div class="mt-0.5 break-words font-sans text-xs text-[#4C1D95]/85 dark:text-[#DDD6FE]/80">
+														{node.sublabel}
+													</div>
+												)}
+											</div>
+
+											{nextNode && (
+												<div
+													class="flex shrink-0 flex-col items-center justify-center gap-1 py-0.5 text-[#7C3AED] md:flex-row md:px-0.5 dark:text-[#C084FC]"
+													aria-hidden="true"
+												>
+													{edge?.label && (
+														<span class="rounded bg-[#EDE9FE] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#5B21B6] dark:bg-[#332645] dark:text-[#DDD6FE]">
+															{edge.label}
+														</span>
+													)}
+													<svg
+														class="h-4 w-4 md:hidden"
+														viewBox="0 0 20 20"
+														fill="none"
+														stroke="currentColor"
+														stroke-width="2.25"
+														stroke-linecap="round"
+														stroke-linejoin="round"
+													>
+														<path d="M10 4v12" />
+														<path d="M5 11l5 5 5-5" />
+													</svg>
+													<svg
+														class="hidden h-4 w-4 md:block"
+														viewBox="0 0 20 20"
+														fill="none"
+														stroke="currentColor"
+														stroke-width="2.25"
+														stroke-linecap="round"
+														stroke-linejoin="round"
+													>
+														<path d="M4 10h12" />
+														<path d="M11 5l5 5-5 5" />
+													</svg>
+												</div>
+											)}
+										</>
+									);
+								})}
+							</div>
+						</div>
+					);
+				})}
+			</div>
+		) : parsed.nodes.length > 0 ? (
+			<div class="mt-4 flex flex-col items-stretch gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
+				{parsed.nodes.map((node, nodeIdx) => {
+					const nextNode = parsed.nodes[nodeIdx + 1];
+					const edge = edgeAfterNode(node.id, nextNode?.id, parsed.edges);
+					return (
+						<>
+							<div
+								class={`min-w-0 flex-1 rounded-xl border-2 px-3.5 py-3 shadow-xs ${getNodeCardClasses(node)}`}
+							>
+								<span
+									class={`inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${getStepPillClasses(node)}`}
+								>
+									{node.badge || `0${nodeIdx + 1}`}
+								</span>
+								<div class="mt-1.5 break-words font-display text-sm font-bold leading-snug text-[#2A1155] dark:text-[#F5F3FF]">
+									{node.label}
+								</div>
+								{node.sublabel && (
+									<div class="mt-0.5 break-words font-sans text-xs text-[#4C1D95]/85 dark:text-[#DDD6FE]/80">
+										{node.sublabel}
+									</div>
+								)}
+							</div>
+
+							{nextNode && (
+								<div
+									class="flex shrink-0 flex-col items-center justify-center gap-1 py-0.5 text-[#7C3AED] md:flex-row md:px-0.5 dark:text-[#C084FC]"
+									aria-hidden="true"
+								>
+									{edge?.label && (
+										<span class="rounded bg-[#EDE9FE] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#5B21B6] dark:bg-[#332645] dark:text-[#DDD6FE]">
+											{edge.label}
+										</span>
+									)}
+									<svg
+										class="h-4 w-4 md:hidden"
+										viewBox="0 0 20 20"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2.25"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									>
+										<path d="M10 4v12" />
+										<path d="M5 11l5 5 5-5" />
+									</svg>
+									<svg
+										class="hidden h-4 w-4 md:block"
+										viewBox="0 0 20 20"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2.25"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+									>
+										<path d="M4 10h12" />
+										<path d="M11 5l5 5-5 5" />
+									</svg>
+								</div>
+							)}
+						</>
+					);
+				})}
+			</div>
+		) : (
+			<pre class="mt-4 overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-[#2A1155]/15 bg-white p-4 font-mono text-xs leading-relaxed text-[#2A1155] dark:border-[#DDD6FE]/20 dark:bg-[#140E1C] dark:text-[#F5F3FF]">
+				{rawCode}
+			</pre>
+		)
+	}
+
+	{
+		caption && (
+			<p class="mt-4 border-t border-[#2A1155]/15 pt-3 font-sans text-sm leading-relaxed text-[#2A1155]/85 dark:border-[#DDD6FE]/15 dark:text-[#DDD6FE]/90">
+				{caption}
+			</p>
+		)
+	}
+</figure>

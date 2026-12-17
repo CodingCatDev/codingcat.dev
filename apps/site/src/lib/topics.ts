@@ -125,15 +125,6 @@ const CONCEPT_SLUGS = new Set([
 	"web-technologies",
 ]);
 
-const NON_DIAGRAM_SLUGS = new Set([
-	"career",
-	"mental-health",
-	"oss",
-	"webdev",
-	"video",
-	"design",
-]);
-
 function compileKeywordRegex(keyword: string): RegExp {
 	const trimmed = keyword.trim().toLowerCase();
 	const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1700,11 +1691,31 @@ const RAW_TOPICS: RawTopicSeed[] = [
 		badge: "🤖 AI & Agentic Web Hub",
 		keywords: [
 			"ai",
+			"artificial intelligence",
+			"llm",
+			"llms",
 			"ai agent",
 			"ai agents",
-			"llm",
-			"generative ai",
+			"coding agent",
+			"coding agents",
+			"multi-agent",
+			"agentic",
 			"genai",
+			"generative ai",
+			"prompt engineering",
+			"prompt api",
+			"openai",
+			"chatgpt",
+			"gpt",
+			"claude",
+			"anthropic",
+			"gemini",
+			"genkit",
+			"vertex ai",
+			"mcp",
+			"webmcp",
+			"rag",
+			"embeddings",
 			"machine learning",
 		],
 		diagram: {
@@ -2324,7 +2335,7 @@ export const TOPICS: TopicDefinition[] = RAW_TOPICS.map((seed) => {
 		title: seed.title,
 		category: seed.category,
 		kind: isConcept ? "concept" : "brand",
-		hasArchitectureDiagram: !NON_DIAGRAM_SLUGS.has(seed.slug),
+		hasArchitectureDiagram: false,
 		featured: Boolean(seed.featured),
 		aliases: seed.aliases ?? [],
 		tagline: seed.tagline,

@@ -1034,15 +1034,38 @@ export function inferTagsForDocument(doc, transcript, parentContext = "") {
 	const spokenText = stripSponsorBoilerplate(transcript?.fullText || "");
 
 	const scoredCandidates = [];
+	const docDateStr = String(
+		doc.date || doc.publishedAt || doc._createdAt || "",
+	).slice(0, 10);
 
 	for (const entry of TAG_TAXONOMY) {
 		if (byValue.has(entry.value)) continue;
+
+		// MCP was introduced in November 2024; never infer MCP/WebMCP on older content
+		if (
+			(entry.value === "mcp" || entry.value === "webmcp") &&
+			docDateStr &&
+			docDateStr < "2024-11-01"
+		) {
+			continue;
+		}
 
 		const titleHits = countPatternMatches(titleAndSlug, entry.strongPatterns);
 		const ytTagHits = countPatternMatches(ytTagsText, entry.strongPatterns);
 		const descHits = countPatternMatches(excerptAndDesc, entry.strongPatterns);
 		const bodyHits = countPatternMatches(bodyText, entry.strongPatterns);
 		const spokenHits = countPatternMatches(spokenText, entry.strongPatterns);
+
+		// For AI category tags, require explicit signal in title, description, or YouTube tags
+		// so incidental body/transcript mentions never misclassify unrelated web tutorials.
+		if (
+			entry.category === "ai" &&
+			titleHits === 0 &&
+			descHits === 0 &&
+			ytTagHits === 0
+		) {
+			continue;
+		}
 
 		const score =
 			(titleHits > 0 ? 10 : 0) +
@@ -1097,6 +1120,9 @@ export async function autoTagAllContent({ dryRun = isDryRun } = {}) {
 		`*[_type in ["course", "lesson", "post", "podcast"] && !(_id in path("drafts.**"))]{
 			_id,
 			_type,
+			date,
+			publishedAt,
+			_createdAt,
 			title,
 			"slug": slug.current,
 			excerpt,

@@ -3,12 +3,11 @@
  * `/topic/[slug]` | Vendor, Framework, Language & Technology Hub Page
  * (e.g. `/topic/sanity`, `/topic/firebase`, `/topic/amplify`, `/topic/typescript`, `/topic/hono`).
  *
- * Displays the official vendor/brand logo lockup, a hand-drawn architecture diagram,
+ * Displays the official vendor/brand logo lockup,
  * partner CTA (if applicable), and matching Courses, Podcasts (Episodes), and Blog Posts from Sanity.
  */
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
-import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro";
 import InfiniteContentGrid from "@/components/InfiniteContentGrid.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import TopicFilterStrip from "@/components/TopicFilterStrip.astro";
@@ -189,19 +188,6 @@ const partnerHref = topic.partnerUrl
 				)}
 			</div>
 		</div>
-
-		{/* Hand-Drawn Architecture Diagram (only for technical & vendor hubs) */}
-		{topic.hasArchitectureDiagram && (
-			<div class="mt-8">
-				<ExcalidrawDiagram
-					title={topic.diagram.title}
-					caption={topic.diagram.caption}
-					compact={true}
-					nodes={topic.diagram.nodes}
-					edges={topic.diagram.edges}
-				/>
-			</div>
-		)}
 	</section>
 
 	{/* Matching Courses */}
