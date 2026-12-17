@@ -12,7 +12,7 @@ export const SITE_URL = (
 export const SITE_NAME = "CodingCat.dev";
 
 export const SITE_DESCRIPTION =
-	"Purrfect web development tutorials, deep-dive articles, and weekly podcast conversations with software engineers and tech leaders.";
+	"Practical web development courses, deep-dive engineering articles, and weekly podcast conversations with software engineers and builders.";
 
 const FALLBACK = new URL(SITE_URL);
 

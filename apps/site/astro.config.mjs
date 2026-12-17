@@ -9,7 +9,7 @@ import { defineConfig, fontProviders } from "astro/config";
  * Inline font files as Uint8Array at build time.
  * Required for OG image generation on Workers, which has no filesystem.
  * Harvested verbatim from the pre-Next Astro app (branch `dev`,
- * apps/web/astro.config.mjs) — it is the payoff of a long debugging arc
+ * apps/web/astro.config.mjs): it is the payoff of a long debugging arc
  * around Satori/workers-og and should not be re-derived.
  */
 function rawFonts(extensions) {
@@ -62,21 +62,12 @@ export default defineConfig({
 		},
 		{
 			provider: fontProviders.google(),
-			name: "Nunito",
-			cssVariable: "--font-nunito",
-			weights: ["400 900"],
+			name: "Plus Jakarta Sans",
+			cssVariable: "--font-jakarta",
+			weights: ["600 800"],
 			styles: ["normal"],
 			subsets: ["latin"],
 			fallbacks: ["system-ui", "sans-serif"],
-		},
-		{
-			provider: fontProviders.google(),
-			name: "Caveat",
-			cssVariable: "--font-caveat",
-			weights: ["400 700"],
-			styles: ["normal"],
-			subsets: ["latin"],
-			fallbacks: ["cursive", "sans-serif"],
 		},
 		{
 			provider: fontProviders.google(),
@@ -104,35 +95,31 @@ export default defineConfig({
 		"/portal": { status: 301, destination: "/sponsorships" },
 		"/post/meta-muse-vs-grok-bot-2026-persistent-ai-agent-landscape": {
 			status: 301,
-			destination: "/course/full-stack-ai-agents-typescript",
+			destination: "/courses",
 		},
 		"/course/deterministic-html5-video-rendering-hyperframes-gsap": {
 			status: 301,
-			destination:
-				"/course/deterministic-html-motion-hyperframes-gsap-devtools-mcp",
+			destination: "/courses",
 		},
 		"/post/deterministic-html5-video-rendering-hyperframes-gsap": {
 			status: 301,
-			destination:
-				"/course/deterministic-html-motion-hyperframes-gsap-devtools-mcp",
+			destination: "/courses",
 		},
 		"/course/local-rtx-5090-voice-cloning-f5-tts-chatterbox-whisper": {
 			status: 301,
-			destination:
-				"/course/local-gpu-audio-diffusion-chatterbox-faster-whisper-comfyui",
+			destination: "/courses",
 		},
 		"/post/local-rtx-5090-voice-cloning-f5-tts-chatterbox-whisper": {
 			status: 301,
-			destination:
-				"/course/local-gpu-audio-diffusion-chatterbox-faster-whisper-comfyui",
+			destination: "/courses",
 		},
 		"/course/visual-qa-reference-grammar-chrome-devtools-mcp-ffmpeg": {
 			status: 301,
-			destination: "/course/chrome-devtools-mcp-visual-agent-loops",
+			destination: "/courses",
 		},
 		"/post/visual-qa-reference-grammar-chrome-devtools-mcp-ffmpeg": {
 			status: 301,
-			destination: "/course/chrome-devtools-mcp-visual-agent-loops",
+			destination: "/courses",
 		},
 		"/course/hybrid-web-ai-gemini-nano-firebase-workers": {
 			status: 301,
@@ -146,7 +133,7 @@ export default defineConfig({
 		},
 		"/course/odin-react-19-and-typescript": {
 			status: 301,
-			destination: "/course/odin-modern-react-and-typescript",
+			destination: "/courses",
 		},
 		"/podcast": { status: 301, destination: "/sponsorships" },
 		"/code-with-codingcatdev": { status: 301, destination: "/sponsorships" },

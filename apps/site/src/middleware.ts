@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 import { trackEdgeRequest } from "@/lib/analytics";
 import { classifyFirebaseArchiveSlug } from "@/lib/firebase-archive-redirects";
 import { htmlToMarkdown } from "@/lib/html-to-markdown";
+import { resolveLegacyRedirect } from "@/lib/legacy-redirects";
 import { createSanityContext, PREVIEW_COOKIE } from "@/lib/sanity/context";
 import { resolveSiteUrl } from "@/lib/site";
 import { getTopicBySlug } from "@/lib/topics";
@@ -15,7 +16,7 @@ const NON_SLUG_LISTING_SEGMENTS = new Set([
 	"index.md",
 ]);
 
-function resolveLegacyRedirect(pathname: string): string | null {
+function resolveSiteLegacyRedirect(pathname: string): string | null {
 	const cleanPath =
 		pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : pathname;
 
@@ -202,7 +203,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				: reqPath;
 		const legacyDest =
 			reqMethod === "GET" || reqMethod === "HEAD"
-				? resolveLegacyRedirect(normalizedPath)
+				? (resolveLegacyRedirect(normalizedPath) ??
+					resolveSiteLegacyRedirect(normalizedPath))
 				: null;
 		const destPath = legacyDest ?? `${normalizedPath}${context.url.search}`;
 		const target = new URL(destPath, "https://codingcat.dev");
@@ -236,7 +238,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	// Legacy & broken path 301 recovery for Google Search Console validation
 	if (isNavMethod) {
-		const legacyDest = resolveLegacyRedirect(pathname);
+		const legacyDest =
+			resolveLegacyRedirect(pathname) ?? resolveSiteLegacyRedirect(pathname);
 		if (legacyDest) {
 			return context.redirect(legacyDest, 301);
 		}
@@ -404,7 +407,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const isMachineOrAuthEndpoint =
 		isDedicatedMarkdownEndpoint ||
 		pathname.startsWith("/.well-known/") ||
-		(pathname.startsWith("/api/") && !pathname.startsWith("/api/og/")) ||
+		pathname.startsWith("/api/") ||
 		pathname.startsWith("/oauth") ||
 		pathname.startsWith("/agent/") ||
 		pathname.startsWith("/portal/") ||

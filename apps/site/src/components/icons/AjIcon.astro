@@ -1,0 +1,23 @@
+---
+interface Props {
+	cls?: string;
+	alt?: string;
+}
+
+const {
+	cls = "block size-10 shrink-0",
+	alt = "AJ the CodingCat.dev mascot",
+} = Astro.props;
+---
+
+<img
+	src="/icon.svg"
+	alt={alt}
+	width="277"
+	height="277"
+	decoding="async"
+	class:list={[
+		"drop-shadow-[0_2px_4px_rgba(42,17,85,0.18)] dark:drop-shadow-[0_0_2px_rgba(245,243,255,0.92)]",
+		cls,
+	]}
+/>

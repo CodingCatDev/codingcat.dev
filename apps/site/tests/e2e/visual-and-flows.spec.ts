@@ -197,13 +197,20 @@ test.describe("Courses & Course Detail UX Contracts", () => {
 		await expect(page.locator("[data-course-number-circle]")).toHaveCount(0);
 		await expect(page.locator("[data-course-sticky-note]")).toHaveCount(0);
 
-		// Ensure track sections and course cards render
+		// Ensure archived empty tracks like odin are hidden and active track sections render
+		await expect(page.locator('[data-course-track-tab="odin"]')).toHaveCount(0);
+		await expect(
+			page.locator('[data-course-track-section="odin"]'),
+		).toHaveCount(0);
+
 		const flagshipSection = page.locator(
 			'[data-course-track-section="flagship"]',
 		);
-		const odinSection = page.locator('[data-course-track-section="odin"]');
+		const frameworksSection = page.locator(
+			'[data-course-track-section="frameworks"]',
+		);
 		await expect(flagshipSection).toBeVisible();
-		await expect(odinSection).toBeVisible();
+		await expect(frameworksSection).toBeVisible();
 
 		if (SCREENSHOT_DIR) {
 			await flagshipSection.evaluate((el) => {
@@ -218,15 +225,15 @@ test.describe("Courses & Course Detail UX Contracts", () => {
 			});
 		}
 
-		// Filter to "The Odin Project" track tab
-		await page.locator('[data-course-track-tab="odin"]').click();
+		// Filter to "Frameworks & UI" track tab
+		await page.locator('[data-course-track-tab="frameworks"]').click();
 		await expect(flagshipSection).toBeHidden();
-		await expect(odinSection).toBeVisible();
+		await expect(frameworksSection).toBeVisible();
 
 		// Reset back to All Tracks
 		await page.locator("[data-courses-clear-filters]").click();
 		await expect(flagshipSection).toBeVisible();
-		await expect(odinSection).toBeVisible();
+		await expect(frameworksSection).toBeVisible();
 	});
 
 	test("/course/[slug] renders Course Lessons above Course Overview on all viewports", async ({
@@ -294,5 +301,63 @@ test.describe("Courses & Course Detail UX Contracts", () => {
 			await mobileOutline.locator("summary").click();
 			await expect(mobileOutline).toHaveJSProperty("open", true);
 		}
+	});
+});
+
+test.describe("Podcast Transcript, Chapters & YouTube UX Contracts", () => {
+	test("/podcast/[slug] renders SSR transcript, clickable YouTube &t= chapters, and Watch & Subscribe strip without errors", async ({
+		page,
+	}) => {
+		const consoleErrors: string[] = [];
+		const pageErrors: string[] = [];
+		page.on("console", (msg) => {
+			if (msg.type() === "error") {
+				consoleErrors.push(msg.text());
+			}
+		});
+		page.on("pageerror", (err) => {
+			pageErrors.push(String(err));
+		});
+
+		await page.goto(
+			"/podcast/genai-for-engineers-what-s-real-what-s-not-and-what-s-coming",
+			{ waitUntil: "domcontentloaded" },
+		);
+		await assertNoHorizontalOverflow(
+			page,
+			"/podcast/genai-for-engineers-what-s-real-what-s-not-and-what-s-coming",
+		);
+
+		const transcriptSection = page.locator("#episode-transcript");
+		await expect(transcriptSection).toBeVisible();
+		expect(await transcriptSection.locator("p").count()).toBeGreaterThan(0);
+
+		const chaptersSection = page.locator("#youtube-chapters");
+		await expect(chaptersSection).toBeVisible();
+		const externalChapterLinks = chaptersSection.locator(
+			'a[data-track="youtube_outbound"][href*="&t="]',
+		);
+		expect(await externalChapterLinks.count()).toBeGreaterThan(0);
+
+		const watchSubscribeLink = page.locator(
+			'a[data-track="youtube_outbound"][data-track-label="watch_subscribe"]',
+		);
+		await expect(watchSubscribeLink).toBeVisible();
+		await expect(watchSubscribeLink).toContainText(
+			"Watch & Subscribe on YouTube",
+		);
+		await expect(watchSubscribeLink).toHaveAttribute(
+			"href",
+			/sub_confirmation=1/,
+		);
+
+		await expect(
+			page.locator(
+				'#site-header a[href="/tier-list"], footer a[href="/tier-list"]',
+			),
+		).toHaveCount(0);
+
+		expect(pageErrors).toEqual([]);
+		expect(consoleErrors).toEqual([]);
 	});
 });

@@ -40,12 +40,11 @@ const personImage = sanity.resolveOpenGraphImage(
 	400,
 	400,
 );
-const avatarUrl = sanity
-	.urlForImage(person.coverImage ?? undefined)
-	?.width(256)
-	.height(256)
-	.fit("crop")
-	.url();
+const personOgImage = sanity.resolveOpenGraphImage(
+	person.coverImage ?? undefined,
+	1200,
+	630,
+);
 const rawExcerpt = person.excerpt?.trim();
 const description =
 	rawExcerpt && rawExcerpt.toLowerCase() !== "fix me"
@@ -66,12 +65,7 @@ const guestIndexable = isProfileIndexable({
 	title={`${person.title}: Podcast Guest | CodingCat.dev`}
 	ogTitle={`${person.title}: CodingCat.dev Podcast Guest`}
 	description={description}
-	ogFallback={{
-		title: person.title,
-		subtitle: description,
-		type: "Guest",
-		avatar: avatarUrl,
-	}}
+	image={personOgImage}
 	canonical={path}
 	robots={!guestIndexable ? "noindex, follow" : undefined}
 	schema={[
@@ -101,8 +95,8 @@ const guestIndexable = isProfileIndexable({
 			isDraftPreview && (
 				<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-amber-500/40 bg-amber-500/10 px-5 py-3.5 text-xs">
 					<div class="flex items-center gap-2.5">
-						<span class="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-							👁️ Sanity Draft Preview
+						<span class="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+							Sanity Draft Preview
 						</span>
 						<span class="font-medium text-[#2A1155] dark:text-amber-100">
 							You are viewing the live draft state of this speaker profile (`drafts.guest-{slug}`) before publication.
@@ -110,7 +104,7 @@ const guestIndexable = isProfileIndexable({
 					</div>
 					<a
 						href={`/guest/${slug}`}
-						class="font-mono text-[11px] font-bold text-[#7C3AED] underline hover:no-underline dark:text-purple-300"
+						class="font-sans text-[11px] font-bold text-[#7C3AED] underline hover:no-underline dark:text-purple-300"
 					>
 						Switch to Published View &rarr;
 					</a>
@@ -128,8 +122,8 @@ const guestIndexable = isProfileIndexable({
 				/>
 			</div>
 			<div class="flex flex-col gap-2">
-				<span class="w-fit rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-0.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/80 dark:text-purple-200">
-					🎙️ Podcast Guest
+				<span class="w-fit rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-0.5 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/80 dark:text-purple-200">
+					Podcast Guest
 				</span>
 				<h1 class="font-display text-3xl font-black tracking-tight text-[#2A1155] dark:text-white md:text-5xl">
 					{person.title}

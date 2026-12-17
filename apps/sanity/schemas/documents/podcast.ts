@@ -62,28 +62,37 @@ export default defineType({
 			readOnly: true,
 		}),
 		defineField({
-			name: "season",
-			title: "Season",
+			name: "episodeNumber",
+			title: "Episode Number",
 			type: "number",
 			group: "podcast",
-			validation: (rule) => [
-				rule.required(),
-				rule.min(0),
-				rule.max(10),
-				rule.integer(),
-			],
+			description:
+				"Continuous episode number across all CodingCat.dev Podcast Episodes (replaces deprecated Season + Episode).",
+			validation: (rule) => [rule.min(1).integer()],
+		}),
+		defineField({
+			name: "season",
+			title: "Season (Deprecated)",
+			type: "number",
+			group: "podcast",
+			readOnly: true,
+			deprecated: {
+				reason:
+					"Seasons are retired to align with our single YouTube playlist and continuous episode feed. Use Episode Number instead.",
+			},
+			validation: (rule) => [rule.min(0), rule.max(10), rule.integer()],
 		}),
 		defineField({
 			name: "episode",
-			title: "Episode",
+			title: "Legacy Season Episode (Deprecated)",
 			type: "number",
 			group: "podcast",
-			validation: (rule) => [
-				rule.required(),
-				rule.min(0),
-				rule.max(100),
-				rule.integer(),
-			],
+			readOnly: true,
+			deprecated: {
+				reason:
+					"Legacy per-season episode number. Use continuous Episode Number instead.",
+			},
+			validation: (rule) => [rule.min(0), rule.max(1000), rule.integer()],
 		}),
 		defineField({
 			name: "recordingDate",
@@ -208,7 +217,17 @@ export default defineType({
 	],
 	orderings: [
 		{
-			title: "Season Episode New",
+			title: "Episode Number New",
+			name: "episodeNumberDesc",
+			by: [{ field: "episodeNumber", direction: "desc" }],
+		},
+		{
+			title: "Episode Number Old",
+			name: "episodeNumberAsc",
+			by: [{ field: "episodeNumber", direction: "asc" }],
+		},
+		{
+			title: "Legacy Season Episode New",
 			name: "seasonDesc",
 			by: [
 				{ field: "season", direction: "desc" },
@@ -216,7 +235,7 @@ export default defineType({
 			],
 		},
 		{
-			title: "Season Episode Old",
+			title: "Legacy Season Episode Old",
 			name: "seasonAsc",
 			by: [
 				{ field: "season", direction: "asc" },
@@ -228,17 +247,25 @@ export default defineType({
 		...contentType.preview,
 		select: {
 			...contentType.preview?.select,
+			episodeNumber: "episodeNumber",
 			episode: "episode",
 			season: "season",
 		},
-		prepare({ title, _createdAt, _updatedAt, episode, season }) {
+		prepare({ title, _createdAt, _updatedAt, episodeNumber, episode, season }) {
 			const subtitles = [
 				_createdAt && `on ${format(parseISO(_createdAt), "LLL d, yyyy")}`,
 				_updatedAt && `updated ${format(parseISO(_updatedAt), "LLL d, yyyy")}`,
 			].filter(Boolean);
 
+			const prefix =
+				episodeNumber != null
+					? `#${episodeNumber}`
+					: season != null && episode != null
+						? `S${season}E${episode}`
+						: "";
+
 			return {
-				title: `${season}.${episode} - ${title}`,
+				title: prefix ? `${prefix} - ${title}` : `${title}`,
 				subtitle: subtitles.join(" "),
 			};
 		},

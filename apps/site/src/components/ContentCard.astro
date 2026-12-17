@@ -30,7 +30,7 @@ const people = [
 >
 	{
 		href && (
-			<a href={href} class="mb-4 block overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#2A1155] dark:border-white/20 dark:bg-[#060E20]">
+			<a href={href} class="mb-4 block overflow-hidden rounded-2xl border-2 border-[#2A1155] bg-[#2A1155] dark:border-white/20 dark:bg-[#140E1C]">
 				{person ? (
 					<CoverImage
 						image={item.coverImage}
@@ -58,7 +58,7 @@ const people = [
 				!person && (
 					<div class="mb-2.5 flex flex-wrap items-center gap-1.5">
 						{item.date && (
-							<div class="inline-flex rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-0.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/80 dark:text-purple-200">
+							<div class="inline-flex rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-0.5 font-sans text-xs font-bold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/80 dark:text-purple-200">
 								<FormattedDate dateString={item.date} />
 							</div>
 						)}

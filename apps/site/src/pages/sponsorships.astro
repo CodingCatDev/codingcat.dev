@@ -1,7 +1,6 @@
 ---
-import AjAnimatedMascot from "@/components/AjAnimatedMascot.astro";
+import AjIcon from "@/components/icons/AjIcon.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
-import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getMultiCalendarAvailableSlots } from "@/lib/google-calendar";
 import { moreSponsorQuery } from "@/lib/sanity/queries";
@@ -58,26 +57,99 @@ const formatUsd = (cents: number) =>
 		<header class="flex flex-col gap-5">
 			<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 				<div class="flex flex-col gap-2">
-					<span class="w-fit rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-						🚀 B2B Developer Marketing &amp; Multi-Channel Distribution
+					<span class="w-fit rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+						B2B Developer Marketing &amp; Multi-Channel Distribution
 					</span>
-					<h1 class="mt-2 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white md:text-6xl">
-						launch your devtool across <span class="text-[#7C3AED] dark:text-[#C084FC]">codingcat.dev</span>
+					<h1 class="mt-2 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-[#F5F3FF] md:text-6xl">
+						Partner With <span class="text-[#7C3AED] dark:text-[#C084FC]">CodingCat.dev</span>
 					</h1>
-					<p class="font-hand text-2xl font-bold text-[#4C1D95] dark:text-purple-200 max-w-3xl">
-						Stop buying isolated one-off shout-outs. Partner with Alex Patterson for end-to-end technical deep-dives, 7-platform vertical Shorts syndication, canonical SEO &amp; Agent-Ready (AEO / WebMCP / <code>llms.txt</code>) articles, and instant Deal Room invoicing.
+					<p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg font-extrabold text-[#2A1155] dark:text-[#F5F3FF]">
+						<span class="cc-ink-loop-coral">{metrics.totalViews} Channel Views</span>
+						<span class="cc-double-underline">Senior Dev Audience</span>
+					</p>
+					<p class="font-sans text-lg md:text-xl font-bold text-[#4C1D95] dark:text-[#DDD6FE] max-w-3xl leading-relaxed">
+						Stop buying isolated one-off shout-outs. Partner with Alex Patterson for end-to-end technical deep-dives, 7-platform vertical Shorts syndication, canonical SEO &amp; Agent-Ready (AEO / WebMCP / <code>llms.txt</code>) articles, instant Deal Room invoicing, and live ROI telemetry.
 					</p>
 				</div>
-				<div class="hidden shrink-0 sm:block">
-					<AjAnimatedMascot
-						variant="full-body"
-						state="cool-shades"
-						angle="three-quarter-left"
-						cls="w-28 h-auto"
-						caption="Purrfect ROI!"
-					/>
-				</div>
 			</div>
+
+			{/* Concept #35 Interactive Sponsor Package Calculator + Torn-Paper Estimate Receipt */}
+			<section
+				aria-labelledby="calculator-heading"
+				class="duo-card hand-border grid grid-cols-1 gap-8 bg-[#FAF9FC] p-6 sm:p-8 dark:bg-[#281E36] lg:grid-cols-12"
+			>
+				<div class="space-y-4 lg:col-span-7">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<h2 id="calculator-heading" class="font-display text-2xl font-black text-[#2A1155] dark:text-[#F5F3FF]">
+							Custom Sponsorship Estimator
+						</h2>
+						<span class="cc-rubber-stamp-mint">LIVE ESTIMATE</span>
+					</div>
+					<p class="text-sm font-medium text-[#4C1D95] dark:text-[#DDD6FE]">
+						Toggle campaign deliverables to preview an instant package estimate and pre-fill your Deal Room inquiry.
+					</p>
+					<div class="grid gap-3" id="sponsor-calculator-toggles">
+						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
+							<div>
+								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Podcast Mid-Roll</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$1,200</div>
+							</div>
+							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Podcast Mid-Roll" data-price="1200" />
+						</label>
+						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
+							<div>
+								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Dedicated Deep-Dive</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$2,500</div>
+							</div>
+							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Dedicated Deep-Dive" data-price="2500" />
+						</label>
+						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
+							<div>
+								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Interactive Diagram Embed</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$1,500</div>
+							</div>
+							<input type="checkbox" class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Interactive Diagram Embed" data-price="1500" />
+						</label>
+						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
+							<div>
+								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Newsletter Feature</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$800</div>
+							</div>
+							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Newsletter Feature" data-price="800" />
+						</label>
+					</div>
+				</div>
+
+				{/* Right Column: Tilted Torn-Paper Receipt Summary Card */}
+				<div class="flex items-center justify-center lg:col-span-5">
+					<div class="w-full max-w-md rotate-1 rounded-2xl border-2 border-dashed border-[#2A1155] bg-white p-6 shadow-sketch-lg dark:border-[#C084FC]/60 dark:bg-[#1D1528]">
+						<div class="mb-4 flex items-center justify-between border-b-2 border-dashed border-[#2A1155]/20 pb-3 dark:border-white/15">
+							<div>
+								<span class="font-sans text-xs font-black uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+									ESTIMATE SUMMARY
+								</span>
+							</div>
+							<AjIcon cls="block size-9 shrink-0" />
+						</div>
+						<ul id="sponsor-receipt-lines" class="space-y-2 font-sans tabular-nums text-xs font-semibold text-[#2A1155] dark:text-[#DDD6FE]">
+							<li class="flex justify-between"><span>Podcast Mid-Roll</span><span>$1,200</span></li>
+							<li class="flex justify-between"><span>Dedicated Deep-Dive</span><span>$2,500</span></li>
+							<li class="flex justify-between"><span>Newsletter Feature</span><span>$800</span></li>
+						</ul>
+						<div class="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-[#2A1155]/20 pt-3 dark:border-white/20">
+							<span class="font-display text-lg font-black text-[#2A1155] dark:text-[#F5F3FF]">Total Estimate</span>
+							<span id="sponsor-receipt-total" class="font-display text-2xl font-black text-[#7C3AED] dark:text-[#86EFAC]">$4,500</span>
+						</div>
+						<button
+							type="button"
+							id="book-sponsor-estimate-btn"
+							class="tactile-btn mt-5 w-full py-3 text-sm font-black"
+						>
+							Book Sponsor Call &rarr;
+						</button>
+					</div>
+				</div>
+			</section>
 
 			<!-- Verified First-Party Telemetry Banner -->
 			<div class="duo-card hand-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-6">
@@ -106,7 +178,7 @@ const formatUsd = (cents: number) =>
 			{pastSponsors.length > 0 && (
 				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border bg-card/60 px-5 py-4">
 					<div class="flex flex-col gap-0.5 shrink-0">
-						<span class="text-[11px] font-mono font-bold uppercase tracking-wider text-primary">
+						<span class="text-[11px] font-sans font-bold uppercase tracking-wider text-primary">
 							Trusted By DevTools &amp; Cloud Teams
 						</span>
 						<a href="/sponsors/page/1" class="text-xs text-muted-foreground hover:text-primary hover:underline">
@@ -136,7 +208,7 @@ const formatUsd = (cents: number) =>
 
 			<!-- Mobile-friendly vertical flywheel summary -->
 			<div class="sm:hidden rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
-				<span class="text-xs font-mono font-bold uppercase tracking-wider text-primary">
+				<span class="text-xs font-sans font-bold uppercase tracking-wider text-primary">
 					Multi-Channel Sponsor Flywheel
 				</span>
 				<div class="grid grid-cols-1 gap-2 text-xs">
@@ -153,41 +225,6 @@ const formatUsd = (cents: number) =>
 						<p class="text-muted-foreground mt-0.5">Canonical WebMCP + llms.txt article and live ROI telemetry.</p>
 					</div>
 				</div>
-			</div>
-
-			<div class="hidden sm:block">
-				<ExcalidrawDiagram
-					title="Multi-Channel Sponsor Flywheel"
-					caption="1 Recording Session -> 7 Short-Form Video Networks + Canonical AEO Blog + Live Deal Room"
-					compact={true}
-					nodes={[
-						{
-							id: "kickoff",
-							badge: "Step 1",
-							label: "15-Min Kickoff",
-							sublabel: "Pick slot & lock campaign",
-							color: "green",
-						},
-						{
-							id: "record",
-							badge: "Step 2",
-							label: "Deep-Dive + Shorts",
-							sublabel: "YouTube + 7 Platforms",
-							color: "blue",
-						},
-						{
-							id: "dealroom",
-							badge: "Step 3",
-							label: "AEO Blog & ROI Room",
-							sublabel: "WebMCP + Live Telemetry",
-							color: "orange",
-						},
-					]}
-					edges={[
-						{ from: "kickoff", to: "record", label: "studio session" },
-						{ from: "record", to: "dealroom", label: "syndicate everywhere" },
-					]}
-				/>
 			</div>
 		</header>
 
@@ -231,7 +268,7 @@ const formatUsd = (cents: number) =>
 							}`}
 						>
 							<div class="flex flex-col gap-3">
-								<span class="text-xs font-mono font-semibold uppercase tracking-wider text-primary">
+								<span class="text-xs font-sans font-semibold uppercase tracking-wider text-primary">
 									{tier.tagline}
 								</span>
 								<h3 class="text-lg font-bold tracking-tight">
@@ -489,7 +526,7 @@ const formatUsd = (cents: number) =>
 								Optional: Lock a 15-Min Sponsor Kickoff Call Now
 							</label>
 							{calendarLiveVerified && (
-								<span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
+								<span class="text-[11px] font-sans font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
 									✓ Multi-Calendar Conflict-Free
 								</span>
 							)}
@@ -507,7 +544,7 @@ const formatUsd = (cents: number) =>
 										class="kickoff-slot-btn p-2.5 rounded-lg border border-border bg-background hover:border-primary text-left transition-all cursor-pointer flex flex-col gap-0.5"
 									>
 										<span class="font-semibold text-xs text-foreground">{slot.displayDate}</span>
-										<span class="text-[11px] text-muted-foreground font-mono">{slot.displayTime}</span>
+										<span class="text-[11px] text-muted-foreground font-sans tabular-nums">{slot.displayTime}</span>
 									</button>
 								))
 							}
@@ -548,7 +585,7 @@ const formatUsd = (cents: number) =>
 			<!-- 3-Step Approval & Billing Sidebar -->
 			<aside class="lg:col-span-5 flex flex-col gap-5">
 				<div class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col gap-4">
-					<span class="text-xs font-mono font-bold uppercase tracking-wider text-primary">
+					<span class="text-xs font-sans font-bold uppercase tracking-wider text-primary">
 						Fast-Track Procurement
 					</span>
 					<h3 class="text-xl font-bold tracking-tight text-foreground">
@@ -586,7 +623,7 @@ const formatUsd = (cents: number) =>
 				</div>
 
 				<div class="rounded-2xl border border-border bg-card/60 p-6 flex flex-col gap-2">
-					<span class="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
+					<span class="text-xs font-sans font-bold uppercase tracking-wider text-muted-foreground">
 						Direct Contact
 					</span>
 					<h4 class="text-base font-bold text-foreground">
@@ -668,6 +705,52 @@ const formatUsd = (cents: number) =>
 			clearKickoffBtn.classList.add("hidden");
 		});
 	}
+
+	const calcToggles = document.querySelectorAll<HTMLInputElement>(".sponsor-calc-toggle");
+	const receiptLinesEl = document.getElementById("sponsor-receipt-lines");
+	const receiptTotalEl = document.getElementById("sponsor-receipt-total");
+	const bookEstimateBtn = document.getElementById("book-sponsor-estimate-btn");
+	const messageEl = document.getElementById("message") as HTMLTextAreaElement | null;
+
+	const recomputeSponsorEstimate = () => {
+		let total = 0;
+		const lines: Array<{ item: string; price: number }> = [];
+		calcToggles.forEach((toggle) => {
+			if (!toggle.checked) return;
+			const item = toggle.dataset.item || "Package";
+			const price = Number(toggle.dataset.price || 0);
+			total += price;
+			lines.push({ item, price });
+		});
+		if (receiptLinesEl) {
+			receiptLinesEl.innerHTML = lines.length
+				? lines
+						.map(
+							(l) =>
+								`<li class="flex justify-between"><span>${l.item}</span><span>$${l.price.toLocaleString("en-US")}</span></li>`,
+						)
+						.join("")
+				: `<li class="text-muted-foreground">Select at least one item to estimate.</li>`;
+		}
+		if (receiptTotalEl) {
+			receiptTotalEl.textContent = `$${total.toLocaleString("en-US")}`;
+		}
+		return { lines, total };
+	};
+
+	calcToggles.forEach((toggle) => {
+		toggle.addEventListener("change", recomputeSponsorEstimate);
+	});
+
+	bookEstimateBtn?.addEventListener("click", () => {
+		const { lines, total } = recomputeSponsorEstimate();
+		if (messageEl && lines.length > 0) {
+			const summary = lines.map((l) => `${l.item} ($${l.price.toLocaleString("en-US")})`).join(", ");
+			messageEl.value = `Custom Estimate ($${total.toLocaleString("en-US")}): ${summary}`;
+		}
+		form?.scrollIntoView({ behavior: "smooth", block: "center" });
+		document.getElementById("name")?.focus();
+	});
 
 	document.querySelectorAll(".tier-select-btn").forEach((btn) => {
 		btn.addEventListener("click", () => {

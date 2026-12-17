@@ -78,11 +78,16 @@ const posthogUiHost =
 						try {
 							var parsed = new URL(rawHref, window.location.origin);
 							if (parsed.hostname !== window.location.hostname) {
+								var host = parsed.hostname.toLowerCase();
+								var isYouTube =
+									host === "youtu.be" ||
+									host === "youtube.com" ||
+									host.endsWith(".youtube.com");
 								var linkLabel =
 									anchor.getAttribute("aria-label") ||
 									(anchor.textContent || "").trim().slice(0, 80) ||
 									parsed.hostname;
-								sendBeaconEvent("outbound_click", {
+								sendBeaconEvent(isYouTube ? "youtube_outbound" : "outbound_click", {
 									target: rawHref,
 									label: linkLabel,
 								});

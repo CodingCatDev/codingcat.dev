@@ -1,7 +1,6 @@
 User-Agent: *
 Content-Signal: ai-train=yes, search=yes, ai-input=yes
 Allow: /
-Allow: /api/og/
 Allow: /api/search
 Allow: /api/mcp
 Allow: /.well-known/

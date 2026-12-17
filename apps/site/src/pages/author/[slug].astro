@@ -38,12 +38,11 @@ const personImage = sanity.resolveOpenGraphImage(
 	400,
 	400,
 );
-const avatarUrl = sanity
-	.urlForImage(person.coverImage ?? undefined)
-	?.width(256)
-	.height(256)
-	.fit("crop")
-	.url();
+const personOgImage = sanity.resolveOpenGraphImage(
+	person.coverImage ?? undefined,
+	1200,
+	630,
+);
 const rawExcerpt = person.excerpt?.trim();
 const description =
 	rawExcerpt && rawExcerpt.toLowerCase() !== "fix me"
@@ -60,12 +59,7 @@ const totalPosts = counts.posts ?? relatedPosts.length;
 	title={`${person.title}: Author | CodingCat.dev`}
 	ogTitle={`${person.title}: CodingCat.dev Author`}
 	description={description}
-	ogFallback={{
-		title: person.title,
-		subtitle: description,
-		type: "Author",
-		avatar: avatarUrl,
-	}}
+	image={personOgImage}
 	canonical={path}
 	schema={[
 		personSchema(
@@ -101,8 +95,8 @@ const totalPosts = counts.posts ?? relatedPosts.length;
 				/>
 			</div>
 			<div class="flex flex-col gap-2">
-				<span class="w-fit rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-0.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/80 dark:text-purple-200">
-					✏️ CodingCat.dev Author
+				<span class="w-fit rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-0.5 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/80 dark:text-purple-200">
+					CodingCat.dev Author
 				</span>
 				<h1 class="font-display text-3xl font-black tracking-tight text-[#2A1155] dark:text-white md:text-5xl">
 					{person.title}

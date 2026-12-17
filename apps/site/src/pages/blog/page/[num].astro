@@ -32,25 +32,13 @@ const posts = await sanity.loadQuery(morePostQuery, {
 const title = page === 1 ? "Blog" : `Blog: Page ${page}`;
 const description =
 	page === 1
-		? "Purrfect web development tutorials, articles, and guides."
+		? "Practical web development tutorials, articles, and guides."
 		: `Browse page ${page} of ${totalPages} of CodingCat.dev web development blog posts, architecture guides, and tutorials.`;
-const ogCardImageUrl = sanity
-	.urlForImage(posts[0]?.coverImage ?? undefined)
-	?.width(640)
-	.height(360)
-	.fit("crop")
-	.url();
 ---
 
 <BaseLayout
 	title={`${title} | CodingCat.dev`}
 	description={description}
-	ogFallback={{
-		title,
-		subtitle: "Purrfect web development tutorials, articles, and guides.",
-		type: "Blog",
-		image: ogCardImageUrl,
-	}}
 	canonical={page === 1 ? "/blog" : `/blog/page/${page}`}
 	robots={page === 1 ? "noindex, follow" : undefined}
 >
@@ -67,7 +55,7 @@ const ogCardImageUrl = sanity
 	/>
 
 	<div class="mb-24">
-		<SectionHeader title={page === 1 ? "all blog posts" : `blog posts (page ${page})`} showHr={false} />
+		<SectionHeader title={page === 1 ? "All Blog Posts" : `Blog Posts (Page ${page})`} showHr={false} />
 		<InfiniteContentGrid
 			type="post"
 			items={posts as ContentListItem[]}

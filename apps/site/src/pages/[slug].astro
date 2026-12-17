@@ -28,23 +28,12 @@ const ogSocialImage = page.ogImage
 	: page.coverImage
 		? sanity.resolveOpenGraphImage(page.coverImage, 1200, 630)
 		: undefined;
-const ogCardImageUrl = sanity
-	.urlForImage(page.coverImage ?? undefined)
-	?.width(640)
-	.height(360)
-	.fit("crop")
-	.url();
 ---
 
 <BaseLayout
 	title={page.title}
 	description={page.excerpt}
 	image={ogSocialImage}
-	ogFallback={{
-		title: page.title,
-		subtitle: page.excerpt,
-		image: ogCardImageUrl,
-	}}
 	canonical={path}
 	robots={isLowValuePage ? "noindex, follow" : undefined}
 	schema={[breadcrumbSchema(origin, [{ name: page.title, path }])]}

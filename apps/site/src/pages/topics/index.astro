@@ -19,14 +19,13 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 
 	<section class="py-6 md:py-10" id="topics-directory-root">
 		<div class="mx-auto max-w-4xl text-center">
-			<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1.5 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-				🏷️ Official Vendor &amp; Technology Hubs ({TOPICS.length})
+			<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1.5 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+				Official Vendor &amp; Technology Hubs ({TOPICS.length})
 			</span>
 			<h1 class="mt-4 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-6xl">
-				explore by <span class="text-[#7C3AED] dark:text-[#C084FC]">topic</span>
-				<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+				Explore by <span class="text-[#7C3AED] dark:text-[#C084FC]">Topic</span><span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 			</h1>
-			<p class="font-hand mx-auto mt-3 max-w-2xl text-2xl font-bold text-[#4C1D95] dark:text-purple-200">
+			<p class="font-sans mx-auto mt-3 max-w-2xl text-lg md:text-xl font-bold text-[#4C1D95] dark:text-purple-200">
 				Select any partner vendor, framework, language, or engineering topic to explore its courses, podcast episodes, and blog posts.
 			</p>
 		</div>
@@ -47,9 +46,9 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 						type="button"
 						data-topics-cat="featured"
 						aria-selected="false"
-						class="topics-cat-tab rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:-translate-y-0.5 hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100 cursor-pointer"
+						class="topics-cat-tab rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:-translate-y-0.5 hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100 cursor-pointer"
 					>
-						★ Featured Stack ({FEATURED_TOPICS.length})
+						Featured Stack ({FEATURED_TOPICS.length})
 					</button>
 					{
 						TOPIC_CATEGORIES.map((cat) => (
@@ -57,7 +56,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 								type="button"
 								data-topics-cat={cat.id}
 								aria-selected="false"
-								class="topics-cat-tab rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:-translate-y-0.5 hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100 cursor-pointer"
+								class="topics-cat-tab rounded-full border-2 border-[#2A1155] bg-white px-4 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:-translate-y-0.5 hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-slate-100 cursor-pointer"
 							>
 								{cat.shortLabel}
 							</button>
@@ -72,20 +71,20 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 							placeholder="Search vendors, frameworks & tags..."
 							aria-label="Search topics and vendor hubs"
 							data-topics-search
-							class="w-full rounded-full border-2 border-[#2A1155] bg-white px-4 py-2 font-sans text-xs font-bold text-[#2A1155] placeholder-[#2A1155]/45 focus:border-[#7C3AED] focus:outline-none dark:border-white/25 dark:bg-[#0B1326] dark:text-white dark:placeholder-slate-400 dark:focus:border-[#C084FC]"
+							class="w-full rounded-full border-2 border-[#2A1155] bg-white px-4 py-2 font-sans text-xs font-bold text-[#2A1155] placeholder-[#2A1155]/45 focus:border-[#7C3AED] focus:outline-none dark:border-white/25 dark:bg-[#1D1528] dark:text-white dark:placeholder-slate-400 dark:focus:border-[#C084FC]"
 						/>
 					</div>
 				</div>
 			</div>
 
-			<div class="mt-3 flex items-center justify-between border-t border-dashed border-[#2A1155]/15 pt-3 font-mono text-xs font-bold text-[#2A1155]/75 dark:border-white/15 dark:text-slate-300">
+			<div class="mt-3 flex items-center justify-between border-t border-dashed border-[#2A1155]/15 pt-3 font-sans text-xs font-bold text-[#2A1155]/75 dark:border-white/15 dark:text-slate-300">
 				<span data-topics-count>
 					Showing all {TOPICS.length} topic &amp; vendor hubs
 				</span>
 				<button
 					type="button"
 					data-topics-reset
-					class="hidden font-mono text-xs font-extrabold text-[#7C3AED] hover:underline dark:text-[#C084FC] cursor-pointer"
+					class="hidden font-sans text-xs font-extrabold text-[#7C3AED] hover:underline dark:text-[#C084FC] cursor-pointer"
 				>
 					Reset Filters ✕
 				</button>
@@ -96,15 +95,15 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 		<div class="mt-12" data-featured-showcase-section>
 			<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
 				<div>
-					<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
-						★ Tier 1 · Flagship Partner &amp; Stack Hubs
+					<span class="font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+						Tier 1 · Flagship Partner &amp; Stack Hubs
 					</span>
 					<h2 class="mt-1 font-display text-3xl font-black text-[#2A1155] dark:text-white">
-						featured vendor &amp; core stack hubs<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+						Featured Vendor &amp; Core Stack Hubs<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 					</h2>
 				</div>
-				<span class="font-mono text-xs font-bold text-[#2A1155]/65 dark:text-slate-400">
-					Architecture diagrams + full course, podcast &amp; blog feeds
+				<span class="font-sans text-xs font-bold text-[#2A1155]/65 dark:text-slate-400">
+					Curated course, podcast &amp; blog feeds
 				</span>
 			</div>
 
@@ -120,17 +119,17 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 						>
 							<div>
 								<div class="mb-4 flex items-center justify-between gap-3">
-									<span class="rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/80 dark:text-purple-200">
+									<span class="rounded-full border border-[#2A1155]/30 bg-[#EDE9FE] px-3 py-1 font-sans text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/30 dark:bg-purple-950/80 dark:text-purple-200">
 										{topic.badge}
 									</span>
-									<span class="rounded-full border border-[#2A1155] bg-[#FEF08A] px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase text-[#713F12]">
-										★ Core Hub
+									<span class="cc-rubber-stamp-mint">
+										Core Hub
 									</span>
 								</div>
 
 								{/* Official Vendor / Brand Lockup Box (only for kind === "brand") */}
 								{topic.kind === "brand" && topic.logoLight && topic.logoDark && (
-									<div class="mb-4 flex h-16 items-center justify-center rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] px-5 py-3 dark:border-white/15 dark:bg-[#0B1326]">
+									<div class="mb-4 flex h-16 items-center justify-center rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] px-5 py-3 dark:border-white/15 dark:bg-[#1D1528]">
 										<img
 											src={topic.logoLight}
 											alt={`${topic.title} logo`}
@@ -149,7 +148,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 								<h3 class="font-display text-2xl font-black text-[#2A1155] transition-colors group-hover:text-[#7C3AED] dark:text-white dark:group-hover:text-[#C084FC]">
 									{topic.title}
 								</h3>
-								<p class="font-hand mt-1 text-xl font-bold text-[#7C3AED] dark:text-[#C084FC]">
+								<p class="font-sans mt-1 text-base font-bold text-[#7C3AED] dark:text-[#C084FC]">
 									{topic.tagline}
 								</p>
 								<p class="mt-2 text-sm font-medium leading-relaxed text-[#2A1155]/75 dark:text-slate-300 line-clamp-2">
@@ -158,7 +157,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 							</div>
 
 							<div class="mt-5 flex items-center justify-between border-t-2 border-dashed border-[#2A1155]/15 pt-4 dark:border-white/15">
-								<span class="font-mono text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">
+								<span class="font-sans text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">
 									Courses · Podcasts · Blog
 								</span>
 								<span class="tactile-btn px-3.5 py-1.5 text-xs">
@@ -175,11 +174,11 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 		{/* TIER 2: Categorized Compact Technology & Topic Directory */}
 		<div class="mt-16 space-y-10" data-categorized-directory-root>
 			<div>
-				<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
-					📚 Tier 2 · Complete A-Z Categorized Index
+				<span class="font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+					Tier 2 · Complete A-Z Categorized Index
 				</span>
 				<h2 class="mt-1 font-display text-3xl font-black text-[#2A1155] dark:text-white">
-					all technology &amp; topic hubs by category<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+					All Technology &amp; Topic Hubs by Category<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 				</h2>
 			</div>
 
@@ -193,14 +192,14 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 						>
 							<div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#2A1155]/15 pb-3 dark:border-white/15">
 								<div class="flex min-w-0 items-center gap-2.5">
-									<span class="shrink-0 rounded-full border border-[#2A1155] bg-[#EDE9FE] px-3 py-1 font-mono text-xs font-extrabold text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/80 dark:text-purple-200">
+									<span class="shrink-0 rounded-full border border-[#2A1155] bg-[#EDE9FE] px-3 py-1 font-sans text-xs font-extrabold text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/80 dark:text-purple-200">
 										{cat.badge}
 									</span>
 									<h3 class="min-w-0 font-display text-xl font-black text-[#2A1155] dark:text-white">
 										{cat.label}
 									</h3>
 								</div>
-								<span class="shrink-0 font-mono text-xs font-bold text-[#2A1155]/65 dark:text-slate-400">
+								<span class="shrink-0 font-sans text-xs font-bold text-[#2A1155]/65 dark:text-slate-400">
 									{catTopics.length} hubs
 								</span>
 							</div>
@@ -213,11 +212,11 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 										data-topic-cat={topic.category}
 										data-topic-featured={topic.featured ? "true" : "false"}
 										data-topic-haystack={`${topic.title} ${topic.slug} ${(topic.aliases ?? []).join(" ")} ${topic.tagline} ${topic.description} ${topic.keywords.join(" ")}`.toLowerCase()}
-										class="group flex min-w-0 max-w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-[#2A1155]/25 bg-white px-3.5 py-2.5 transition-all hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#EDE9FE]/50 dark:border-white/20 dark:bg-[#0B1326] dark:hover:border-[#C084FC] dark:hover:bg-purple-950/40 shadow-sketch-sm"
+										class="group flex min-w-0 max-w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border-2 border-[#2A1155]/25 bg-white px-3.5 py-2.5 transition-all hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#EDE9FE]/50 dark:border-white/20 dark:bg-[#1D1528] dark:hover:border-[#C084FC] dark:hover:bg-purple-950/40 shadow-sketch-sm"
 									>
 										<div class="flex min-w-0 flex-1 items-center gap-2.5">
 											{topic.kind === "brand" && topic.symbolLight ? (
-												<div class="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#2A1155]/15 bg-[#FAF9FC] p-1.5 dark:border-white/15 dark:bg-[#131B2E]">
+												<div class="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#2A1155]/15 bg-[#FAF9FC] p-1.5 dark:border-white/15 dark:bg-[#281E36]">
 													<img
 														src={topic.symbolLight}
 														alt=""
@@ -234,7 +233,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 													/>
 												</div>
 											) : (
-												<div class="flex size-8 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#7C3AED]/40 bg-[#EDE9FE]/60 font-mono text-sm font-black text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-[#C084FC]">
+												<div class="flex size-8 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#7C3AED]/40 bg-[#EDE9FE]/60 font-sans text-sm font-black text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-[#C084FC]">
 													#
 												</div>
 											)}
@@ -245,20 +244,19 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 													</span>
 													{topic.featured && (
 														<span
-															class="shrink-0 text-[10px] text-[#CA8A04] dark:text-[#FACC15]"
+															class="size-2 shrink-0 rounded-full bg-[#7C3AED] dark:bg-[#86EFAC]"
 															title="Featured Core Hub"
-														>
-															★
-														</span>
+															aria-label="Featured Core Hub"
+														/>
 													)}
 												</div>
-												<p class="truncate font-mono text-[10px] font-medium text-[#2A1155]/60 dark:text-slate-400">
+												<p class="truncate font-sans text-[11px] font-medium text-[#2A1155]/65 dark:text-slate-400">
 													{topic.tagline}
 												</p>
 											</div>
 										</div>
 										<span
-											class="shrink-0 font-mono text-xs font-extrabold text-[#7C3AED] transition-transform group-hover:translate-x-0.5 dark:text-[#C084FC]"
+											class="shrink-0 font-sans text-xs font-extrabold text-[#7C3AED] transition-transform group-hover:translate-x-0.5 dark:text-[#C084FC]"
 											aria-hidden="true"
 										>
 											&rarr;
@@ -279,7 +277,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 			<p class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
 				No matching topic hubs found.
 			</p>
-			<p class="font-hand mt-2 text-xl font-bold text-[#4C1D95] dark:text-purple-200">
+			<p class="font-sans mt-2 text-lg font-bold text-[#4C1D95] dark:text-purple-200">
 				Try clearing the search query or selecting "All Hubs".
 			</p>
 		</div>
@@ -378,7 +376,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 							tab.classList.remove(
 								"bg-white",
 								"text-[#2A1155]",
-								"dark:bg-[#131B2E]",
+								"dark:bg-[#281E36]",
 								"dark:text-slate-100",
 							);
 						} else {
@@ -390,7 +388,7 @@ import { FEATURED_TOPICS, TOPIC_CATEGORIES, TOPICS } from "@/lib/topics";
 							tab.classList.add(
 								"bg-white",
 								"text-[#2A1155]",
-								"dark:bg-[#131B2E]",
+								"dark:bg-[#281E36]",
 								"dark:text-slate-100",
 							);
 						}

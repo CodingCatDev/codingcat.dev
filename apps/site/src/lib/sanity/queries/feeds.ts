@@ -16,6 +16,7 @@ export const rssPodcastQuery =
 	defineQuery(`*[_type == "podcast" && _id != $skip && defined(slug.current)] | order(date desc) [$offset...$limit] {
   ${baseFieldsNoContent},
   ${rssContentFields},
+  episodeNumber,
   season,
   episode,
   spotify,

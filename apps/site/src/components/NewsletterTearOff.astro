@@ -1,0 +1,165 @@
+---
+/**
+ * Concept #39: Weekly Architecture Newsletter & Printable Diagram Tear-Off Sheet
+ * Zero yellow highlighters; uses Layered Non-Yellow Kit (Royal Purple ink loop +
+ * tilted Mint rubber stamp + Soft Lavender pill + torn scissors-perforated card).
+ */
+import AjIcon from "@/components/icons/AjIcon.astro";
+
+interface Props {
+	idPrefix?: string;
+	compact?: boolean;
+}
+
+const { idPrefix = "tearoff", compact = false } = Astro.props;
+const inputId = `${idPrefix}-newsletter-email`;
+const statusId = `${idPrefix}-newsletter-status`;
+---
+
+<section
+	aria-label="Weekly Architecture Newsletter and Tear-Off Cheat Sheet"
+	class={compact ? "w-full" : "mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14"}
+>
+	<div class="relative overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] shadow-sketch-lg dark:border-white/25 dark:bg-[#281E36]">
+		<div
+			class="pointer-events-none absolute inset-0 opacity-60 dark:opacity-25"
+			style="background-image: radial-gradient(#D8B4FE 1.25px, transparent 1.25px); background-size: 20px 20px;"
+			aria-hidden="true"
+		></div>
+
+		<div class="relative z-10 grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-12">
+			{/* Left Column: Briefing Signup with Royal Purple Ink Loop & Mint Stamp */}
+			<div class="space-y-5 lg:col-span-6 lg:pr-6">
+				<span class="inline-flex items-center rounded-full border border-[#7C3AED]/35 bg-[#EDE9FE] px-3.5 py-1 font-sans text-xs font-bold uppercase tracking-wider text-[#5B21B6] dark:border-[#C084FC]/45 dark:bg-[#332645] dark:text-[#DDD6FE]">
+					Weekly Architect Briefing
+				</span>
+
+				<h2 class="font-display text-3xl font-black leading-[1.12] tracking-tight text-[#2A1155] dark:text-[#F5F3FF] sm:text-4xl">
+					One Architecture Diagram{" "}
+					<span class="cc-ink-loop text-[#7C3AED] dark:text-[#C084FC]">
+						Every Tuesday
+					</span>
+				</h2>
+
+				<p class="max-w-lg text-sm font-medium leading-relaxed text-[#2A1155]/80 dark:text-[#DDD6FE] sm:text-base">
+					Actionable Google AI, Cloudflare Workers, and full-stack patterns straight from real builds.
+				</p>
+
+				<form
+					class="flex flex-col gap-3 sm:flex-row"
+					action="https://buttondown.com/api/emails/embed-subscribe/codingcatdev"
+					method="post"
+					toolname="subscribe_newsletter"
+					tooldescription="Subscribe to the CodingCat.dev Weekly Architect Briefing newsletter"
+				>
+					<label class="sr-only" for={inputId}>Email</label>
+					<input
+						id={inputId}
+						name="email"
+						type="email"
+						autocomplete="email"
+						required
+						placeholder="you@codingcat.dev"
+						toolparamdescription="Subscriber email address"
+						class="h-11 flex-1 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2 text-sm font-semibold text-[#2A1155] placeholder:text-[#2A1155]/45 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:border-white/25 dark:bg-[#140E1C] dark:text-[#F5F3FF] dark:placeholder:text-purple-200/40"
+					/>
+					<input type="hidden" value="1" name="embed" />
+					<button
+						type="submit"
+						class="tactile-btn h-11 shrink-0 px-6 font-display text-sm font-black"
+					>
+						Subscribe Free
+					</button>
+				</form>
+
+				<div class="pt-1">
+					<span class="cc-rubber-stamp-mint">
+						Zero Spam &middot; Unsubscribe Anytime
+					</span>
+				</div>
+				<p
+					id={statusId}
+					role="status"
+					aria-live="polite"
+					class="hidden rounded-xl border border-[#166534]/40 bg-[#DCFCE7] px-3 py-2 text-xs font-bold text-[#166534] dark:bg-[#064E3B]/75 dark:text-[#86EFAC]"
+				></p>
+			</div>
+
+			{/* Vertical Perforation Seam (Desktop) */}
+			<div
+				class="hidden lg:col-span-1 lg:flex lg:h-full lg:items-center lg:justify-center"
+				aria-hidden="true"
+			>
+				<div class="h-56 border-l-2 border-dashed border-[#2A1155]/30 dark:border-purple-300/30"></div>
+			</div>
+
+			{/* Right Column: Tilted Scissors-Perforated Printable Cheat-Sheet Card */}
+			<div class="flex justify-center lg:col-span-5">
+				<div class="relative w-full max-w-md rotate-1 rounded-2xl border-2 border-dashed border-[#2A1155]/75 bg-white p-5 shadow-sketch-lg transition-transform duration-200 hover:rotate-0 dark:border-purple-300/50 dark:bg-[#1D1528]">
+					{/* Scissors badge */}
+					<div
+						class="mb-3 flex items-center justify-between border-b border-dashed border-[#2A1155]/20 pb-2.5 dark:border-purple-300/20"
+					>
+						<div class="flex items-center gap-2">
+							<span class="font-sans text-xs font-bold text-[#7C3AED] dark:text-[#C084FC]" aria-hidden="true">✂</span>
+							<span class="font-sans text-xs font-bold uppercase tracking-wider text-[#2A1155] dark:text-[#F5F3FF]">
+								Cheat Sheet #42: AI RAG Pipeline
+							</span>
+						</div>
+						<AjIcon cls="block size-8 shrink-0" />
+					</div>
+
+					{/* Mini Isometric Paper Architecture Flow */}
+					<svg
+						viewBox="0 0 360 112"
+						class="w-full overflow-visible"
+						role="img"
+						aria-label="AI RAG mini workflow: Prompt to Embed to Vectorize to Worker API"
+					>
+						<g transform="translate(8, 22)">
+							<rect x="4" y="5" width="66" height="54" rx="10" fill="#2A1155" />
+							<rect x="0" y="0" width="66" height="54" rx="10" fill="#FFFFFF" stroke="#2A1155" stroke-width="2" />
+							<circle cx="12" cy="14" r="4" fill="#86EFAC" />
+							<text x="33" y="34" text-anchor="middle" fill="#2A1155" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Prompt</text>
+						</g>
+						<path d="M 78 48 L 94 48" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#nl-arrow)" />
+
+						<g transform="translate(96, 28)">
+							<rect x="4" y="5" width="66" height="54" rx="10" fill="#2A1155" />
+							<rect x="0" y="0" width="66" height="54" rx="10" fill="#EDE9FE" stroke="#2A1155" stroke-width="2" />
+							<circle cx="12" cy="14" r="4" fill="#7C3AED" />
+							<text x="33" y="34" text-anchor="middle" fill="#2A1155" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Embed</text>
+						</g>
+						<path d="M 166 54 L 182 54" stroke="#7C3AED" stroke-width="2.5" />
+
+						<g transform="translate(184, 34)">
+							<rect x="4" y="5" width="74" height="54" rx="10" fill="#2A1155" />
+							<rect x="0" y="0" width="74" height="54" rx="10" fill="#FFFFFF" stroke="#2A1155" stroke-width="2" />
+							<circle cx="12" cy="14" r="4" fill="#86EFAC" />
+							<text x="37" y="34" text-anchor="middle" fill="#2A1155" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Vectorize</text>
+						</g>
+						<path d="M 262 60 L 278 60" stroke="#7C3AED" stroke-width="2.5" />
+
+						<g transform="translate(280, 40)">
+							<rect x="4" y="5" width="72" height="54" rx="10" fill="#2A1155" />
+							<rect x="0" y="0" width="72" height="54" rx="10" fill="#DCFCE7" stroke="#2A1155" stroke-width="2" />
+							<text x="36" y="25" text-anchor="middle" fill="#166534" font-size="10" font-weight="800" font-family="Inter, sans-serif">Worker</text>
+							<text x="36" y="39" text-anchor="middle" fill="#166534" font-size="10" font-weight="800" font-family="Inter, sans-serif">API</text>
+						</g>
+
+						<defs>
+							<marker id="nl-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+								<path d="M0,0 L6,3 L0,6 Z" fill="#7C3AED" />
+							</marker>
+						</defs>
+					</svg>
+
+					<div class="mt-2 flex items-center justify-between font-sans text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">
+						<span class="cc-washi-mint">Printable 4K SVG Included</span>
+						<span>Production Ready</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

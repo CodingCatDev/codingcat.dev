@@ -2,7 +2,9 @@
 /**
  * `/course/[slug]/lesson/[lessonSlug]` | Interactive Course Lesson Player & Tutorial Page.
  */
+import { stegaClean } from "@sanity/client/stega";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import AjIcon from "@/components/icons/AjIcon.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
 import CoverMedia from "@/components/CoverMedia.astro";
 import PortableTextContent from "@/components/portable-text/PortableTextContent.astro";
@@ -17,12 +19,18 @@ import {
 import { courseQuery, relatedCandidatesQuery } from "@/lib/sanity/queries";
 import type { CoverImage as CoverImageType } from "@/lib/sanity/types.gen";
 import { isLessonIndexable, plainTextLength } from "@/lib/seo-indexability";
+import {
+	breadcrumbSchema,
+	learningResourceSchema,
+	videoObjectSchema,
+} from "@/lib/structured-data";
 import { matchTopicsForText } from "@/lib/topics";
 
 interface CourseLesson {
 	_id?: string;
 	title?: string | null;
 	slug?: string | null;
+	date?: string | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
 	videoCloudinary?: { asset?: { _ref?: string } } | null;
@@ -46,10 +54,20 @@ interface CourseDetail {
 	title: string;
 	slug?: string | null;
 	archived?: boolean | null;
+	date?: string | null;
+	_updatedAt?: string | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
 	videoCloudinary?: { asset?: { _ref?: string } } | null;
 	youtube?: string | null;
+	author?: Array<{
+		_id: string;
+		title: string;
+		slug?: string | null;
+		coverImage?: CoverImageType | null;
+		socials?: Record<string, unknown> | null;
+		websites?: unknown[] | null;
+	}> | null;
 	tags?: Array<{ label?: string | null; value?: string | null }> | null;
 	relatedContent?: RelatedCandidate[] | null;
 	content?: Array<{
@@ -146,24 +164,52 @@ const more = resolveRelatedContentList(
 	},
 );
 
+const path = `/course/${slug}/lesson/${lessonSlug}`;
+const coursePath = `/course/${slug}`;
+const origin = Astro.locals.siteUrl.origin;
 const lessonCover = currentLesson.coverImage ?? course.coverImage;
+const coverThumbnail = sanity.resolveOpenGraphImage(lessonCover ?? undefined);
 const ogSocialImage = lessonCover
 	? sanity.resolveOpenGraphImage(lessonCover, 1200, 630)
 	: undefined;
+const lessonDate =
+	(currentLesson as { date?: string | null }).date ?? course.date;
+const cleanYoutube =
+	stegaClean(currentLesson.youtube ?? course.youtube) ?? undefined;
+const videoSchema = cleanYoutube
+	? videoObjectSchema(
+			origin,
+			{
+				title: lessonTitle,
+				description: lessonDescription,
+				uploadDate: lessonDate,
+				thumbnailUrl: coverThumbnail?.url,
+				youtubeUrl: cleanYoutube,
+			},
+			path,
+		)
+	: null;
+const isVideoFileRef = (ref?: string | null) =>
+	Boolean(stegaClean(ref)?.startsWith("file-"));
 const lessonIndexable = isLessonIndexable(
 	{
 		slug,
 		archived: course.archived,
-		hasVideo: Boolean(course.youtube || course.videoCloudinary?.asset?._ref),
+		hasVideo: Boolean(
+			stegaClean(course.youtube) ||
+				isVideoFileRef(course.videoCloudinary?.asset?._ref),
+		),
 		hasAnyLessonVideo: indexedLessons.some((entry) =>
 			Boolean(
-				entry.lesson.youtube || entry.lesson.videoCloudinary?.asset?._ref,
+				stegaClean(entry.lesson.youtube) ||
+					isVideoFileRef(entry.lesson.videoCloudinary?.asset?._ref),
 			),
 		),
 	},
 	{
 		hasVideo: Boolean(
-			currentLesson.youtube || currentLesson.videoCloudinary?.asset?._ref,
+			stegaClean(currentLesson.youtube) ||
+				isVideoFileRef(currentLesson.videoCloudinary?.asset?._ref),
 		),
 		bodyCharCount: plainTextLength(sanitizedLessonContent),
 	},
@@ -174,13 +220,31 @@ const lessonIndexable = isLessonIndexable(
 	title={`${lessonTitle} | ${course.title} | CodingCat.dev Course`}
 	description={lessonDescription}
 	image={ogSocialImage}
-	ogFallback={{
-		title: lessonTitle,
-		subtitle: `${course.title} · Lesson ${currentEntry.globalIndex} of ${indexedLessons.length}`,
-		type: "Blog",
-	}}
 	canonical={`/course/${slug}/lesson/${lessonSlug}`}
 	robots={!lessonIndexable ? "noindex, follow" : undefined}
+	schema={[
+		learningResourceSchema(
+			origin,
+			{
+				title: lessonTitle,
+				description: lessonDescription,
+				date: lessonDate,
+				imageUrl: coverThumbnail?.url,
+				courseTitle: course.title,
+				coursePath,
+				authors: course.author,
+				hasVideo: Boolean(videoSchema),
+				position: currentEntry.globalIndex,
+			},
+			path,
+		),
+		breadcrumbSchema(origin, [
+			{ name: "Courses", path: "/courses" },
+			{ name: course.title, path: coursePath },
+			{ name: lessonTitle, path },
+		]),
+		...(videoSchema ? [videoSchema] : []),
+	]}
 >
 	<Breadcrumbs
 		links={[
@@ -196,11 +260,11 @@ const lessonIndexable = isLessonIndexable(
 			<div class="flex flex-wrap items-center gap-2.5">
 				<a
 					href={`/course/${slug}`}
-					class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] transition hover:bg-[#DDD6FE] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm"
+					class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] transition hover:bg-[#DDD6FE] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm"
 				>
-					🧶 {course.title}
+					{course.title}
 				</a>
-				<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-slate-200">
+				<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-sans text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-[#DDD6FE]">
 					Section {currentEntry.sectionIndex}.{currentEntry.lessonIndex} · Lesson {currentEntry.globalIndex} of {indexedLessons.length}
 				</span>
 				<TagPills
@@ -216,7 +280,7 @@ const lessonIndexable = isLessonIndexable(
 					prevEntry?.lesson.slug && (
 						<a
 							href={`/course/${slug}/lesson/${prevEntry.lesson.slug}`}
-							class="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2 font-mono text-xs font-bold text-[#2A1155] shadow-sketch-sm transition hover:border-[#7C3AED] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-slate-100 dark:hover:border-[#C084FC]"
+							class="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-2 font-sans text-xs font-bold text-[#2A1155] shadow-sketch-sm transition hover:border-[#7C3AED] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-[#F5F3FF] dark:hover:border-[#C084FC]"
 						>
 							← Prev Lesson
 						</a>
@@ -226,7 +290,7 @@ const lessonIndexable = isLessonIndexable(
 					nextEntry?.lesson.slug && (
 						<a
 							href={`/course/${slug}/lesson/${nextEntry.lesson.slug}`}
-							class="tactile-btn inline-flex items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-[#7C3AED] px-4 py-2 font-mono text-xs font-extrabold text-white shadow-sketch-sm transition hover:bg-[#6D28D9] dark:border-white/80"
+							class="tactile-btn inline-flex items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-[#7C3AED] px-4 py-2 font-sans text-xs font-extrabold text-white shadow-sketch-sm transition hover:bg-[#6D28D9] dark:border-white/80"
 						>
 							Next Lesson →
 						</a>
@@ -241,8 +305,8 @@ const lessonIndexable = isLessonIndexable(
 
 		<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
 			<!-- Main Lesson Player & Written Tutorial -->
-			<div class="min-w-0">
-				<div class="mb-6">
+			<div class="min-w-0 pb-20 md:pb-0">
+				<div class="mb-6 rounded-3xl border-2 border-[#2A1155] bg-[#1D1528] p-1.5 shadow-sketch-lg dark:border-[#C084FC]/50">
 					<CoverMedia
 						image={currentLesson.coverImage ?? course.coverImage}
 						video={currentLesson.videoCloudinary ?? course.videoCloudinary}
@@ -257,12 +321,12 @@ const lessonIndexable = isLessonIndexable(
 				>
 					<summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-display text-sm font-black text-[#2A1155] dark:text-white">
 						<div class="flex min-w-0 items-center gap-2.5">
-							<span class="inline-flex shrink-0 items-center justify-center rounded-full border border-[#2A1155] bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/70 dark:text-[#C084FC]">
+							<span class="inline-flex shrink-0 items-center justify-center rounded-full border border-[#2A1155] bg-[#EDE9FE] px-2.5 py-0.5 font-sans text-[11px] font-extrabold text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/70 dark:text-[#C084FC]">
 								Lesson {currentEntry.globalIndex} / {indexedLessons.length}
 							</span>
 							<span class="truncate">Course Lessons Outline</span>
 						</div>
-						<span class="shrink-0 font-mono text-xs font-extrabold text-[#7C3AED] transition-transform group-open:rotate-180 dark:text-[#C084FC]">
+						<span class="shrink-0 font-sans text-xs font-extrabold text-[#7C3AED] transition-transform group-open:rotate-180 dark:text-[#C084FC]">
 							▾
 						</span>
 					</summary>
@@ -271,7 +335,7 @@ const lessonIndexable = isLessonIndexable(
 							sections.map((sec, sIdx) => (
 								<div>
 									<div class="mb-1.5 flex items-center gap-2">
-										<span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-[#2A1155] bg-[#7C3AED] font-mono text-[10px] font-black text-white dark:border-white/40">
+										<span class="inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-[#2A1155] bg-[#7C3AED] font-sans text-[10px] font-black text-white dark:border-white/40">
 											{sIdx + 1}
 										</span>
 										<span class="font-display text-xs font-black text-[#2A1155] dark:text-slate-100">
@@ -292,11 +356,11 @@ const lessonIndexable = isLessonIndexable(
 														class:list={[
 															"flex items-start gap-2 rounded-xl border-2 px-3 py-2 text-xs transition",
 															isActive
-																? "border-[#7C3AED] bg-[#EDE9FE] font-extrabold text-[#2A1155] dark:border-[#C084FC] dark:bg-purple-950/70 dark:text-white"
-																: "border-transparent bg-[#FAF9FC] font-semibold text-slate-700 hover:border-[#2A1155]/30 dark:bg-[#0B1326] dark:text-slate-300",
+																? "border-[#7C3AED] bg-[#EDE9FE] font-extrabold text-[#2A1155] dark:border-[#C084FC] dark:bg-[#332645] dark:text-white"
+																: "border-transparent bg-[#FAF9FC] font-semibold text-[#2A1155]/80 hover:border-[#2A1155]/30 dark:bg-[#1D1528] dark:text-[#DDD6FE]",
 														]}
 													>
-														<span class="mt-0.5 shrink-0 font-mono text-[11px] font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
+														<span class="mt-0.5 shrink-0 font-sans text-[11px] font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
 															{sIdx + 1}.{lIdx + 1}
 														</span>
 														<span class="line-clamp-2 flex-1">
@@ -341,7 +405,7 @@ const lessonIndexable = isLessonIndexable(
 								href={`/course/${slug}/lesson/${prevEntry.lesson.slug}`}
 								class="duo-card hand-border group flex flex-col justify-between gap-2 p-5 transition hover:-translate-y-0.5 hover:border-[#7C3AED] dark:hover:border-[#C084FC]"
 							>
-								<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+								<span class="font-sans text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
 									← Previous Lesson ({prevEntry.sectionIndex}.{prevEntry.lessonIndex})
 								</span>
 								<span class="font-display text-lg font-black text-[#2A1155] transition group-hover:text-[#7C3AED] dark:text-white dark:group-hover:text-[#C084FC]">
@@ -353,7 +417,7 @@ const lessonIndexable = isLessonIndexable(
 								href={`/course/${slug}`}
 								class="duo-card hand-border group flex flex-col justify-between gap-2 p-5 transition hover:-translate-y-0.5 hover:border-[#7C3AED] dark:hover:border-[#C084FC]"
 							>
-								<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+								<span class="font-sans text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
 									← Course Overview
 								</span>
 								<span class="font-display text-lg font-black text-[#2A1155] transition group-hover:text-[#7C3AED] dark:text-white dark:group-hover:text-[#C084FC]">
@@ -369,7 +433,7 @@ const lessonIndexable = isLessonIndexable(
 								href={`/course/${slug}/lesson/${nextEntry.lesson.slug}`}
 								class="duo-card hand-border group flex flex-col justify-between gap-2 p-5 text-right transition hover:-translate-y-0.5 hover:border-[#7C3AED] dark:hover:border-[#C084FC]"
 							>
-								<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+								<span class="font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
 									Next Lesson ({nextEntry.sectionIndex}.{nextEntry.lessonIndex}) →
 								</span>
 								<span class="font-display text-lg font-black text-[#2A1155] transition group-hover:text-[#7C3AED] dark:text-white dark:group-hover:text-[#C084FC]">
@@ -381,8 +445,8 @@ const lessonIndexable = isLessonIndexable(
 								href="/courses"
 								class="duo-card hand-border group flex flex-col justify-between gap-2 p-5 text-right transition hover:-translate-y-0.5 hover:border-[#7C3AED] dark:hover:border-[#C084FC]"
 							>
-								<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
-									Course Complete 🎉
+								<span class="font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+									Course Complete
 								</span>
 								<span class="font-display text-lg font-black text-[#2A1155] transition group-hover:text-[#7C3AED] dark:text-white dark:group-hover:text-[#C084FC]">
 									Explore More Courses →
@@ -396,7 +460,7 @@ const lessonIndexable = isLessonIndexable(
 					more.length > 0 && (
 						<div class="mt-12">
 							<hr class="my-8 border-t-2 border-dashed border-[#2A1155]/25 dark:border-white/15" />
-							<SectionHeader title="related deep dives" href="/blog" />
+							<SectionHeader title="Related Deep Dives" href="/blog" />
 							<ContentGrid items={more as unknown as ContentListItem[]} />
 						</div>
 					)
@@ -409,7 +473,7 @@ const lessonIndexable = isLessonIndexable(
 					<div>
 						<a
 							href={`/course/${slug}`}
-							class="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] hover:underline dark:text-[#C084FC]"
+							class="font-sans text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] hover:underline dark:text-[#C084FC]"
 						>
 							Course Outline
 						</a>
@@ -417,7 +481,7 @@ const lessonIndexable = isLessonIndexable(
 							{course.title}
 						</h2>
 					</div>
-					<span class="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-xs font-extrabold text-[#7C3AED] dark:bg-purple-950/60 dark:text-[#C084FC]">
+					<span class="rounded-full bg-[#EDE9FE] px-2.5 py-0.5 font-sans text-xs font-extrabold text-[#7C3AED] dark:bg-purple-950/60 dark:text-[#C084FC]">
 						{currentEntry.globalIndex}/{indexedLessons.length}
 					</span>
 				</div>
@@ -427,7 +491,7 @@ const lessonIndexable = isLessonIndexable(
 						sections.map((sec, sIdx) => (
 							<div>
 								<div class="mb-2 flex items-center gap-2">
-									<span class="inline-flex size-6 items-center justify-center rounded-full border border-[#2A1155] bg-[#7C3AED] font-mono text-[11px] font-black text-white dark:border-white/40">
+									<span class="inline-flex size-6 items-center justify-center rounded-full border border-[#2A1155] bg-[#7C3AED] font-sans text-[11px] font-black text-white dark:border-white/40">
 										{sIdx + 1}
 									</span>
 									<h3 class="font-display text-sm font-black text-[#2A1155] dark:text-slate-100">
@@ -448,18 +512,18 @@ const lessonIndexable = isLessonIndexable(
 													class:list={[
 														"flex items-start gap-2.5 rounded-xl border-2 px-3 py-2 text-xs transition",
 														isActive
-															? "border-[#7C3AED] bg-[#EDE9FE] font-extrabold text-[#2A1155] shadow-sketch-sm dark:border-[#C084FC] dark:bg-purple-950/70 dark:text-white"
-															: "border-transparent bg-[#FAF9FC] font-semibold text-slate-700 hover:border-[#2A1155]/30 hover:bg-white dark:bg-[#0B1326] dark:text-slate-300 dark:hover:border-white/25 dark:hover:bg-[#131B2E]",
+															? "border-[#7C3AED] bg-[#EDE9FE] font-extrabold text-[#2A1155] shadow-sketch-sm dark:border-[#C084FC] dark:bg-[#332645] dark:text-white"
+															: "border-transparent bg-[#FAF9FC] font-semibold text-[#2A1155]/80 hover:border-[#2A1155]/30 hover:bg-white dark:bg-[#1D1528] dark:text-[#DDD6FE] dark:hover:border-white/25 dark:hover:bg-[#281E36]",
 													]}
 												>
-													<span class="mt-0.5 shrink-0 font-mono text-[11px] font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
+													<span class="mt-0.5 shrink-0 font-sans text-[11px] font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
 														{sIdx + 1}.{lIdx + 1}
 													</span>
 													<span class="line-clamp-2 flex-1">
 														{lesson?.title || `Lesson ${lIdx + 1}`}
 													</span>
 													{isActive && (
-														<span class="shrink-0 font-mono text-[10px] font-black text-[#7C3AED] dark:text-[#C084FC]">
+														<span class="shrink-0 font-sans text-[10px] font-black text-[#7C3AED] dark:text-[#C084FC]">
 															▶
 														</span>
 													)}
@@ -472,29 +536,31 @@ const lessonIndexable = isLessonIndexable(
 						))
 					}
 				</div>
-
-				<div class="mt-5 rounded-2xl border-2 border-[#2A1155] bg-[#FAF9FC] p-3.5 shadow-sketch-sm dark:border-white/25 dark:bg-[#0B1326]">
-					<div class="flex items-center justify-between gap-2">
-						<span class="font-display text-xs font-black text-[#2A1155] dark:text-white">
-							@CodingCatDev on YouTube
-						</span>
-						<span class="font-mono text-[10px] font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
-							62.5K / 100K
-						</span>
-					</div>
-					<p class="mt-1 text-[11px] font-medium text-[#2A1155]/75 dark:text-slate-300">
-						Subscribe for new course lessons and architecture deep dives every week.
-					</p>
-					<a
-						href="https://www.youtube.com/@codingcatdev?sub_confirmation=1"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="tactile-btn mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-[#FF0000] px-3 py-2 font-display text-xs font-black text-white shadow-sketch-sm transition hover:bg-[#DC2626] dark:border-white/70"
-					>
-						<span>Subscribe for New Lessons →</span>
-					</a>
-				</div>
 			</aside>
 		</div>
 	</article>
+
+	{/* Concept #38 Sticky Mobile Course Lesson Action Bar */}
+	<div class="fixed inset-x-0 bottom-0 z-30 border-t-2 border-[#2A1155] bg-[#FAF9FC]/95 px-4 py-3 backdrop-blur-md dark:border-[#C084FC]/40 dark:bg-[#1D1528]/95 md:hidden">
+		<div class="relative mx-auto flex max-w-md items-center gap-3">
+			<AjIcon cls="pointer-events-none absolute -top-7 right-3 block size-10 shrink-0" />
+			{
+				nextEntry?.lesson.slug ? (
+					<a
+						href={`/course/${slug}/lesson/${nextEntry.lesson.slug}`}
+						class="tactile-btn w-full py-3 text-sm font-black shadow-sketch"
+					>
+						Next Lesson &rarr;
+					</a>
+				) : (
+					<a
+						href={`/course/${slug}`}
+						class="tactile-btn w-full py-3 text-sm font-black shadow-sketch"
+					>
+						Back to Course Overview &rarr;
+					</a>
+				)
+			}
+		</div>
+	</div>
 </BaseLayout>

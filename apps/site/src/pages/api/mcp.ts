@@ -676,17 +676,17 @@ function buildMcpHtml(
 		})();
 	</script>
 	<style>
-		body { background: #0B1326; color: #F8FAFC; font-family: Inter, system-ui, sans-serif; line-height: 1.6; margin: 0; padding: 2rem 1rem; }
+		body { background: #1D1528; color: #F8FAFC; font-family: Inter, system-ui, sans-serif; line-height: 1.6; margin: 0; padding: 2rem 1rem; }
 		main { max-width: 960px; margin: 0 auto; }
-		h1, h2 { font-family: Nunito, system-ui, sans-serif; color: #FFFFFF; }
+		h1, h2 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: #FFFFFF; }
 		a { color: #C084FC; }
 		code, pre { font-family: "JetBrains Mono", monospace; }
-		pre { background: #131B2E; border: 2px solid #2A1155; border-radius: 12px; padding: 1rem; overflow-x: auto; }
-		table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: #131B2E; border-radius: 12px; overflow: hidden; }
+		pre { background: #281E36; border: 2px solid #2A1155; border-radius: 12px; padding: 1rem; overflow-x: auto; }
+		table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: #281E36; border-radius: 12px; overflow: hidden; }
 		th, td { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid #1E293B; }
 		th { background: #1E293B; color: #C084FC; }
-		form { background: #131B2E; border: 2px solid #2A1155; border-radius: 12px; padding: 1rem; margin: 1rem 0; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
-		input, select, button { padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid #4B2E83; background: #0B1326; color: #F8FAFC; }
+		form { background: #281E36; border: 2px solid #2A1155; border-radius: 12px; padding: 1rem; margin: 1rem 0; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+		input, select, button { padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid #4B2E83; background: #1D1528; color: #F8FAFC; }
 		button { background: #7C3AED; border-color: #7C3AED; font-weight: 700; cursor: pointer; }
 	</style>
 </head>
@@ -708,7 +708,7 @@ function buildMcpHtml(
 			<button type="submit">Search</button>
 		</form>
 
-		<form action="https://buttondown.com/api/emails/embed-subscribe/codingcatdev" method="post" toolname="subscribe_newsletter" tooldescription="Subscribe to the CodingCat.dev web development newsletter (The Purrfect Dispatch)">
+		<form action="https://buttondown.com/api/emails/embed-subscribe/codingcatdev" method="post" toolname="subscribe_newsletter" tooldescription="Subscribe to the CodingCat.dev web development newsletter (Weekly Architect Briefing)">
 			<label for="mcp-email">Newsletter:</label>
 			<input id="mcp-email" type="email" name="email" required placeholder="you@example.com" toolparamdescription="Developer email address to subscribe to the CodingCat.dev newsletter" />
 			<input type="hidden" name="embed" value="1" />
@@ -1238,7 +1238,7 @@ async function handleSearchContent(
 
 	if (!results.length) {
 		try {
-			const directQuery = `*[_type in ["post", "podcast", "course", "lesson", "transcript", "author", "guest", "sponsor", "newsletter"] && (defined(slug.current) || _type == "transcript") && coalesce(archived, false) != true && (_type != "transcript" || !defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"]) && (${
+			const directQuery = `*[_type in ["post", "podcast", "course", "lesson", "transcript", "author", "guest", "sponsor", "newsletter"] && (defined(slug.current) || _type == "transcript") && coalesce(archived, false) != true && (_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0) && (_type != "transcript" || !defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0))) && (${
 				filterType === "youtube"
 					? `_type == "transcript" || defined(youtube) || defined(listenLinks.youtube) || defined(transcript->youtubeId)`
 					: filterType
@@ -1257,8 +1257,8 @@ async function handleSearchContent(
 				"title": coalesce(title, name, "Untitled"),
 				"slug": coalesce(slug.current, contentRef->slug.current, youtubeId),
 				"courseSlug": select(
-					_type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current,
-					contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current,
+					_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current,
+					contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current,
 					null
 				),
 				"parentType": contentRef->_type,
@@ -1359,16 +1359,20 @@ async function handleGetContentBySlug(
 	}
 
 	const query = `*[
-		(_type in ["course", "lesson", "podcast", "post", "author", "guest", "sponsor", "newsletter", "page", "podcastType"] && slug.current == $slug) ||
-		(_type == "transcript" && (youtubeId == $slug || _id == $slug || contentRef->slug.current == $slug) && (!defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"]))
+		coalesce(archived, false) != true &&
+		(_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0) &&
+		(
+			(_type in ["course", "lesson", "podcast", "post", "author", "guest", "sponsor", "newsletter", "page", "podcastType"] && slug.current == $slug) ||
+			(_type == "transcript" && (youtubeId == $slug || _id == $slug || contentRef->slug.current == $slug) && (!defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0))))
+		)
 	][0]{
 		_id,
 		_type,
 		"title": coalesce(title, name, "Untitled"),
 		"slug": coalesce(slug.current, contentRef->slug.current, youtubeId),
 		"courseSlug": select(
-			_type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current,
-			contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current,
+			_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current,
+			contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current,
 			null
 		),
 		"parentType": contentRef->_type,
@@ -1448,12 +1452,12 @@ async function handleGetRecentContent(
 	const limit = Math.min(Math.max(Number(args.limit) || 10, 1), 20);
 
 	if (rawType === "youtube" || rawType === "transcript") {
-		const ytQuery = `*[_type == "transcript" && (!defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"])] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit]{
+		const ytQuery = `*[_type == "transcript" && (!defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0)))] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit]{
 			_id,
 			_type,
 			"title": coalesce(title, "Untitled"),
 			"slug": coalesce(contentRef->slug.current, youtubeId),
-			"courseSlug": select(contentRef->_type == "lesson" => *[_type == "course" && references(^.contentRef._ref)][0].slug.current, null),
+			"courseSlug": select(contentRef->_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^.contentRef._ref)][0].slug.current, null),
 			"parentType": contentRef->_type,
 			"parentSlug": contentRef->slug.current,
 			"date": coalesce(publishedAt, _createdAt),
@@ -1530,12 +1534,12 @@ async function handleGetRecentContent(
 							? ["newsletter"]
 							: ["course", "podcast", "post", "newsletter"];
 
-	const query = `*[_type in $types && defined(slug.current) && coalesce(archived, false) != true] | order(date desc, _createdAt desc)[0...$limit]{
+	const query = `*[_type in $types && defined(slug.current) && coalesce(archived, false) != true && (_type != "lesson" || count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0)] | order(date desc, _createdAt desc)[0...$limit]{
 		_id,
 		_type,
 		"title": coalesce(title, name, "Untitled"),
 		"slug": slug.current,
-		"courseSlug": select(_type == "lesson" => *[_type == "course" && references(^._id)][0].slug.current, null),
+		"courseSlug": select(_type == "lesson" => *[_type == "course" && coalesce(archived, false) != true && references(^._id)][0].slug.current, null),
 		date,
 		"excerpt": coalesce(excerpt, transcript->summary),
 		"youtube": coalesce(youtube, listenLinks.youtube, transcript->youtubeUrl),
@@ -1763,10 +1767,10 @@ async function handleInitialContext(
 		const [counts, sanityContextInitial] = await Promise.all([
 			client.fetch(`{
 				"courses": count(*[_type == "course" && coalesce(archived, false) != true]),
-				"lessons": count(*[_type == "lesson"]),
+				"lessons": count(*[_type == "lesson" && coalesce(archived, false) != true && count(*[_type == "course" && references(^._id) && coalesce(archived, false) == true]) == 0]),
 				"podcasts": count(*[_type == "podcast"]),
 				"posts": count(*[_type == "post"]),
-				"transcripts": count(*[_type == "transcript" && (!defined(contentRef) || contentRef->_type in ["post", "podcast", "course", "lesson"])]),
+				"transcripts": count(*[_type == "transcript" && (!defined(contentRef) || (contentRef->_type in ["post", "podcast", "course", "lesson"] && coalesce(contentRef->archived, false) != true && (contentRef->_type != "lesson" || count(*[_type == "course" && references(^.contentRef._ref) && coalesce(archived, false) == true]) == 0)))]),
 				"authors": count(*[_type == "author"]),
 				"guests": count(*[_type == "guest"]),
 				"sponsors": count(*[_type == "sponsor"]),

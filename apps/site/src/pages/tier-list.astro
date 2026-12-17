@@ -1,0 +1,143 @@
+---
+/**
+ * Concept #33: Dedicated 2027 Web & AI Stack Tier List Page (`/tier-list`)
+ * Zero yellow highlighters; uses Royal Purple, Mint, Soft Lavender, Chalk Lavender,
+ * Warm Coral, Warm Coral double-underline, and tilted Mint RECOMMENDED rubber stamp.
+ */
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import TierList, { type TierItem } from "@/components/TierList.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const stackItems: TierItem[] = [
+	{
+		name: "Gemini AI (Built-in + Cloud)",
+		tier: "S",
+		category: "AI Runtime",
+		summary: "Zero-latency on-device Chrome Gemini Nano paired seamlessly with Gemini 2.5 Pro and Flash cloud tool use.",
+		url: "https://ai.google.dev/",
+		details: [
+			{ label: "Cold Start", value: "0ms on-device" },
+			{ label: "Best Pair", value: "WebMCP + Workers AI" },
+		],
+	},
+	{
+		name: "Cloudflare Workers",
+		tier: "S",
+		category: "Edge Compute",
+		badge: "RECOMMENDED",
+		summary: "V8 Isolates eliminate heavyweight container spin-up while binding directly to D1, R2, Queues, and Agents.",
+		url: "https://workers.cloudflare.com/",
+		details: [
+			{ label: "Cold Start", value: "< 5ms V8 Isolate" },
+			{ label: "Production Use", value: "Powers CodingCat.dev SSR" },
+		],
+	},
+	{
+		name: "Astro 7",
+		tier: "S",
+		category: "Web Framework",
+		summary: "Zero-JS HTML by default with streaming SSR, Server Islands, and clean integration into Cloudflare Workers.",
+		url: "https://astro.build/",
+		details: [
+			{ label: "Client Bundle", value: "0 KB default" },
+			{ label: "Islands", value: "React + Web Components" },
+		],
+	},
+	{
+		name: "Sanity Content OS",
+		tier: "A",
+		category: "Structured CMS",
+		summary: "Portable Text, GROQ, Media Library CDN, and real-time Studio collaboration with TypeGen safety.",
+		url: "https://www.sanity.io/",
+		details: [
+			{ label: "Query Engine", value: "GROQ over CDN" },
+			{ label: "Authoring", value: "Portable Text + Stega" },
+		],
+	},
+	{
+		name: "Postgres + Drizzle",
+		tier: "A",
+		category: "Relational Data",
+		summary: "Type-safe SQL queries, lightweight migrations, and edge-compatible HTTP/WebSocket drivers.",
+		url: "https://orm.drizzle.team/",
+		details: [
+			{ label: "Bundle Size", value: "~7 KB gzipped" },
+			{ label: "DX", value: "Zero codegen runtime" },
+		],
+	},
+	{
+		name: "Tailwind v4",
+		tier: "A",
+		category: "CSS Engine",
+		summary: "CSS-first design token compilation via @theme inline with sub-second HMR and zero config bloat.",
+		url: "https://tailwindcss.com/",
+		details: [
+			{ label: "Tokens", value: "Native CSS variables" },
+			{ label: "Speed", value: "Oxide Rust compiler" },
+		],
+	},
+	{
+		name: "Docker Swarm",
+		tier: "B",
+		category: "Container Ops",
+		summary: "Reliable for stateful regional workers, though slower container boot leaves edge request latency on the table.",
+		details: [
+			{ label: "Boot Time", value: "300ms to 2s+" },
+			{ label: "Best Fit", value: "Heavy media transcodes" },
+		],
+	},
+	{
+		name: "Legacy REST APIs",
+		tier: "B",
+		category: "API Pattern",
+		summary: "Dependable everywhere, but lack typed contract introspection compared to schema-first MCP and OpenAPI tools.",
+		details: [
+			{ label: "Typing", value: "Manual schemas" },
+			{ label: "Agent Ready", value: "Needs wrapper layer" },
+		],
+	},
+	{
+		name: "Throwaway Wrapper Tools",
+		tier: "D",
+		category: "Anti-Pattern",
+		summary: "Automated thin wrappers and low-craft generator scripts create maintenance debt and poor developer trust.",
+		details: [
+			{ label: "Longevity", value: "Breaks on first edge case" },
+			{ label: "Verdict", value: "Build owned primitives" },
+		],
+	},
+];
+---
+
+<BaseLayout
+	title="2027 Web & AI Stack Tier List | CodingCat.dev"
+	description="Opinionated engineering rankings for Google AI, Cloudflare Workers, Astro 7, Sanity Content OS, and modern web architecture."
+	image={{
+		url: "/images/og/codingcat-2027-default.jpg",
+		alt: "2027 Web & AI Stack Tier List by Alex Patterson on CodingCat.dev",
+		width: 1920,
+		height: 1080,
+	}}
+>
+	<Breadcrumbs links={[{ title: "Stack Tier List" }]} />
+
+	<section class="mx-auto max-w-6xl py-8 md:py-12">
+		<header class="mb-8 space-y-3">
+			<span class="cc-rubber-stamp-mint">2027 PRODUCTION VERIFIED</span>
+			<h1 class="font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-[#F5F3FF] sm:text-5xl">
+				<span class="cc-double-underline">2027</span> Web &amp; AI{" "}
+				<span class="cc-double-underline">Stack</span> Tier List
+			</h1>
+			<p class="max-w-2xl text-base font-medium text-[#4C1D95] dark:text-[#DDD6FE] sm:text-lg">
+				Battle-tested architecture picks for shipping fast web apps with real observability.
+			</p>
+		</header>
+
+		<TierList
+			title="2027 Web & AI Stack Tier List"
+			subtitle="Zero hype. Every S-Tier and A-Tier platform is deployed directly inside CodingCat.dev."
+			ajComment="Zero cold starts on S-Tier!"
+			items={stackItems}
+		/>
+	</section>
+</BaseLayout>

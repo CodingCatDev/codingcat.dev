@@ -51,12 +51,6 @@ const ogSocialImage = post.ogImage
 	: post.coverImage
 		? sanity.resolveOpenGraphImage(post.coverImage, 1200, 630)
 		: undefined;
-const ogCardImageUrl = sanity
-	.urlForImage(post.coverImage ?? undefined)
-	?.width(640)
-	.height(360)
-	.fit("crop")
-	.url();
 const authors = post.author ?? [];
 const transcriptText = post.transcript?.summary || undefined;
 const matchedTopics = matchTopicsForText(
@@ -97,13 +91,6 @@ const faqNode = faqSchema(extractFaqsFromPortableText(post.content));
 	title={post.title}
 	description={post.excerpt}
 	image={ogSocialImage}
-	ogFallback={{
-		title: post.title,
-		subtitle: post.excerpt,
-		type: "Blog",
-		author: authors[0]?.title,
-		image: ogCardImageUrl,
-	}}
 	type="article"
 	publishedAt={post.date}
 	modifiedAt={post._updatedAt}
@@ -137,11 +124,11 @@ const faqNode = faqSchema(extractFaqsFromPortableText(post.content));
 	<article class="mx-auto min-w-0 max-w-4xl py-4">
 		{/* Post Badge & Matched Official Vendor / Topic Logo Pills */}
 		<div class="mb-4 flex flex-wrap items-center gap-2">
-			<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-				✏️ Blog Post
+			<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+				Blog Post
 			</span>
 			{post.date && (
-				<span class="rounded-full border border-[#2A1155]/30 bg-white px-3.5 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-slate-200">
+				<span class="rounded-full border border-[#2A1155]/30 bg-white px-3.5 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-slate-200">
 					<FormattedDate dateString={post.date} />
 				</span>
 			)}
@@ -157,7 +144,7 @@ const faqNode = faqSchema(extractFaqsFromPortableText(post.content));
 			{post.title}
 		</h1>
 
-		<div class="mb-8 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#2A1155] shadow-sketch dark:border-white/25 dark:bg-[#060E20] md:mb-12">
+		<div class="mb-8 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#2A1155] shadow-sketch dark:border-white/25 dark:bg-[#140E1C] md:mb-12">
 			<CoverMedia
 				image={post.coverImage}
 				video={post.videoCloudinary}
@@ -218,7 +205,7 @@ const faqNode = faqSchema(extractFaqsFromPortableText(post.content));
 			post.transcript?.summary && (
 				<section class="duo-card hand-border my-8 p-6">
 					<h2 class="mb-3 font-display text-xl font-black text-[#2A1155] dark:text-white">
-						✏️ Video Summary
+						Video Summary
 					</h2>
 					<p class="leading-relaxed text-[#2A1155]/80 dark:text-slate-300">
 						{post.transcript.summary}
@@ -229,15 +216,15 @@ const faqNode = faqSchema(extractFaqsFromPortableText(post.content));
 
 		{
 			!post.youtube && resolvedRelatedVideo && (
-				<section class="my-10 rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] p-6 shadow-sketch dark:border-white/25 dark:bg-[#131B2E]">
+				<section class="my-10 rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] p-6 shadow-sketch dark:border-white/25 dark:bg-[#281E36]">
 					<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
 						<div>
 							<div class="flex flex-wrap items-center gap-2">
-								<span class="inline-flex items-center gap-1.5 rounded-full border border-[#FF0000]/40 bg-[#FF0000]/10 px-3 py-0.5 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#DC2626] dark:border-[#FF0000]/50 dark:bg-[#FF0000]/20 dark:text-red-300">
-									▶ Watch on @CodingCatDev YouTube
+								<span class="inline-flex items-center gap-1.5 rounded-full border border-[#FF0000]/40 bg-[#FF0000]/10 px-3 py-0.5 font-sans text-[11px] font-extrabold uppercase tracking-wider text-[#DC2626] dark:border-[#FF0000]/50 dark:bg-[#FF0000]/20 dark:text-red-300">
+									Watch on @CodingCatDev YouTube
 								</span>
 								{resolvedRelatedVideo.contentTypeLabel && (
-									<span class="inline-flex items-center rounded-full border border-[#7C3AED]/35 bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#4C1D95] dark:border-purple-400/35 dark:bg-purple-950/70 dark:text-purple-200">
+									<span class="inline-flex items-center rounded-full border border-[#7C3AED]/35 bg-[#EDE9FE] px-2.5 py-0.5 font-sans text-[11px] font-bold text-[#4C1D95] dark:border-purple-400/35 dark:bg-purple-950/70 dark:text-purple-200">
 										{resolvedRelatedVideo.contentTypeLabel}
 									</span>
 								)}
@@ -252,7 +239,7 @@ const faqNode = faqSchema(extractFaqsFromPortableText(post.content));
 						{resolvedRelatedVideo.href && (
 							<a
 								href={resolvedRelatedVideo.href}
-								class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#2A1155] shadow-sketch-sm transition hover:border-[#7C3AED] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B1326] dark:text-white dark:hover:border-[#C084FC]"
+								class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-1.5 font-sans text-xs font-extrabold text-[#2A1155] shadow-sketch-sm transition hover:border-[#7C3AED] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-white dark:hover:border-[#C084FC]"
 							>
 								<span>View Full Page →</span>
 							</a>
@@ -273,7 +260,7 @@ const faqNode = faqSchema(extractFaqsFromPortableText(post.content));
 		more.length > 0 && (
 			<aside class="mb-24">
 				<SectionHeader
-					title="related deep dives"
+					title="Related Deep Dives"
 					href="/blog"
 					linkText="All Blog Posts"
 				/>

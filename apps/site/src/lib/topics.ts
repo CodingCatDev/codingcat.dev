@@ -87,7 +87,7 @@ export interface TopicDefinition {
 	badge: string;
 	/** Light-mode logo path (for Chalkboard Paper `#FAF9FC`), empty for concept tags */
 	logoLight: string;
-	/** Dark-mode logo path (for Obsidian Chalkboard `#0B1326`), empty for concept tags */
+	/** Dark-mode logo path (for Obsidian Chalkboard `#1D1528`), empty for concept tags */
 	logoDark: string;
 	/** Compact symbol/icon path for filter pills, empty for concept tags */
 	symbolLight: string;
@@ -123,15 +123,6 @@ const CONCEPT_SLUGS = new Set([
 	"mental-health",
 	"infrastructure",
 	"web-technologies",
-]);
-
-const NON_DIAGRAM_SLUGS = new Set([
-	"career",
-	"mental-health",
-	"oss",
-	"webdev",
-	"video",
-	"design",
 ]);
 
 function compileKeywordRegex(keyword: string): RegExp {
@@ -1700,11 +1691,31 @@ const RAW_TOPICS: RawTopicSeed[] = [
 		badge: "🤖 AI & Agentic Web Hub",
 		keywords: [
 			"ai",
+			"artificial intelligence",
+			"llm",
+			"llms",
 			"ai agent",
 			"ai agents",
-			"llm",
-			"generative ai",
+			"coding agent",
+			"coding agents",
+			"multi-agent",
+			"agentic",
 			"genai",
+			"generative ai",
+			"prompt engineering",
+			"prompt api",
+			"openai",
+			"chatgpt",
+			"gpt",
+			"claude",
+			"anthropic",
+			"gemini",
+			"genkit",
+			"vertex ai",
+			"mcp",
+			"webmcp",
+			"rag",
+			"embeddings",
 			"machine learning",
 		],
 		diagram: {
@@ -2324,7 +2335,7 @@ export const TOPICS: TopicDefinition[] = RAW_TOPICS.map((seed) => {
 		title: seed.title,
 		category: seed.category,
 		kind: isConcept ? "concept" : "brand",
-		hasArchitectureDiagram: !NON_DIAGRAM_SLUGS.has(seed.slug),
+		hasArchitectureDiagram: false,
 		featured: Boolean(seed.featured),
 		aliases: seed.aliases ?? [],
 		tagline: seed.tagline,

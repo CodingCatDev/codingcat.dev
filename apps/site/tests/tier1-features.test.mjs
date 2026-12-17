@@ -6,6 +6,7 @@ import {
 	createMockSanityContext,
 	loadBaseline,
 	loadModule,
+	SITE_ROOT,
 	SRC_DIR,
 } from "./helpers.mjs";
 
@@ -479,8 +480,8 @@ describe("Tier 1 - Feature Coverage", () => {
 				"Duration tag must match",
 			);
 			assert.ok(
-				xml.includes("<itunes:season>2</itunes:season>"),
-				"Season tag must match",
+				!xml.includes("<itunes:season>"),
+				"Retired season tag must not be emitted",
 			);
 			assert.ok(
 				xml.includes("<itunes:episode>5</itunes:episode>"),
@@ -670,14 +671,14 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 		});
 
-		it("4.2 Production robots allows root and /api/og/ and disallows /dashboard/ and /guest-portal/", async () => {
+		it("4.2 Production robots allows root and machine endpoints, omits /api/og/, and disallows /dashboard/ and /guest-portal/", async () => {
 			const locals = { siteUrl: new URL("https://codingcat.dev") };
 			const res = await robotsModule.GET({ locals });
 			const body = await res.text();
 
 			assert.ok(body.includes("User-Agent: *"));
 			assert.ok(body.includes("Allow: /"));
-			assert.ok(body.includes("Allow: /api/og/"));
+			assert.ok(!body.includes("Allow: /api/og/"));
 			assert.ok(body.includes("Disallow: /dashboard/"));
 			assert.ok(body.includes("Disallow: /guest-portal/"));
 			assert.ok(body.includes("Host: https://codingcat.dev"));
@@ -730,80 +731,120 @@ describe("Tier 1 - Feature Coverage", () => {
 		});
 	});
 
-	// ── 5. Dynamic OG Images ──────────────────────────────────────────────
-	describe("Dynamic OG Images", () => {
-		const ogUtils = loadModule("src/lib/og-utils.ts");
+	// ── 5. Strict Social Covers & 2027 Option A2 Static Fallback ───────────
+	describe("Strict Social Covers & 2027 Static Fallback", () => {
+		const socialCover = loadModule("src/lib/social-cover.ts");
 
-		it("5.1 OG cache header matches contract (public, max-age=86400, s-maxage=604800)", () => {
+		it("5.1 Legacy /api/og/* Satori endpoints and og-utils are completely removed", () => {
+			assert.equal(fs.existsSync(path.resolve(SRC_DIR, "pages/api/og")), false);
+			assert.equal(fs.existsSync(path.resolve(SRC_DIR, "lib/og.ts")), false);
 			assert.equal(
-				ogUtils.OG_CACHE_HEADER,
-				"public, max-age=86400, s-maxage=604800",
+				fs.existsSync(path.resolve(SRC_DIR, "lib/og-utils.ts")),
+				false,
+			);
+			assert.equal(
+				fs.existsSync(path.resolve(SRC_DIR, "lib/og-mascots.ts")),
+				false,
 			);
 		});
 
-		it("5.2 Brand tokens define exact hex values for Satori compatibility", () => {
-			assert.equal(ogUtils.BRAND.bg, "#000000");
-			assert.equal(ogUtils.BRAND.primary, "#7c3aed");
-			assert.equal(ogUtils.BRAND.text, "#ffffff");
-			assert.equal(ogUtils.TYPE_COLORS.Blog, "#3b82f6");
-			assert.equal(ogUtils.TYPE_COLORS.Podcast, "#f59e0b");
-			assert.equal(ogUtils.TYPE_COLORS.Author, "#ec4899");
+		it("5.2 DEFAULT_SITE_OG_IMAGE points to the shipped 2027 Option A2 static fallback on disk", () => {
+			assert.equal(
+				socialCover.DEFAULT_SITE_OG_IMAGE.url,
+				"/images/og/codingcat-2027-default.jpg",
+			);
+			assert.equal(socialCover.DEFAULT_SITE_OG_IMAGE.width, 1920);
+			assert.equal(socialCover.DEFAULT_SITE_OG_IMAGE.height, 1080);
+
+			const publicDefault = path.resolve(
+				SITE_ROOT,
+				"public/images/og/codingcat-2027-default.jpg",
+			);
+			const publicWebAi = path.resolve(
+				SITE_ROOT,
+				"public/images/og/demos-web-ai-2027.jpg",
+			);
+			assert.ok(fs.existsSync(publicDefault));
+			assert.ok(fs.existsSync(publicWebAi));
 		});
 
-		it("5.3 titleFontSize dynamically scales for lengths: <=30 (56), 31-50 (50), 51-70 (44), >70 (38)", () => {
-			assert.equal(ogUtils.titleFontSize("Short Title"), 56);
-			assert.equal(ogUtils.titleFontSize("A".repeat(30)), 56);
-			assert.equal(ogUtils.titleFontSize("A".repeat(31)), 50);
-			assert.equal(ogUtils.titleFontSize("A".repeat(50)), 50);
-			assert.equal(ogUtils.titleFontSize("A".repeat(51)), 44);
-			assert.equal(ogUtils.titleFontSize("A".repeat(70)), 44);
-			assert.equal(ogUtils.titleFontSize("A".repeat(71)), 38);
-			assert.equal(ogUtils.titleFontSize("A".repeat(120)), 38);
+		it("5.3 inferOgImageType accurately detects JPEG, PNG, and WebP from path or Sanity fm param", () => {
+			assert.equal(
+				socialCover.inferOgImageType("/images/og/codingcat-2027-default.jpg"),
+				"image/jpeg",
+			);
+			assert.equal(
+				socialCover.inferOgImageType(
+					"https://cdn.sanity.io/images/a/b/img.png",
+				),
+				"image/png",
+			);
+			assert.equal(
+				socialCover.inferOgImageType(
+					"https://cdn.sanity.io/images/a/b/img?fm=webp",
+				),
+				"image/webp",
+			);
 		});
 
-		it("5.4 All 4 OG image endpoints exist and export GET handler with parameter parsing", () => {
-			const endpoints = [
-				{ file: "default.png.ts", expectedParams: ["title", "subtitle"] },
-				{ file: "blog.png.ts", expectedParams: ["title", "author", "type"] },
-				{
-					file: "podcast.png.ts",
-					expectedParams: ["title", "author", "episode"],
+		it("5.4 resolveSiteSocialImage prioritizes custom image -> settings.ogImage -> DEFAULT_SITE_OG_IMAGE", () => {
+			const custom = socialCover.resolveSiteSocialImage({
+				image: {
+					url: "https://cdn.sanity.io/images/hfh83o0w/production/abc.jpg",
+					alt: "Custom",
 				},
-				{ file: "person.png.ts", expectedParams: ["title", "type"] },
-			];
+				settingsOgImage: {
+					url: "https://cdn.sanity.io/images/hfh83o0w/production/site.jpg",
+				},
+			});
+			assert.equal(custom.status, "custom");
+			assert.equal(
+				custom.image.url,
+				"https://cdn.sanity.io/images/hfh83o0w/production/abc.jpg",
+			);
 
-			for (const { file, expectedParams } of endpoints) {
-				const fullPath = path.resolve(SRC_DIR, "pages/api/og", file);
-				assert.ok(fs.existsSync(fullPath), `OG endpoint ${file} must exist`);
-				const fileContent = fs.readFileSync(fullPath, "utf-8");
-				assert.ok(
-					fileContent.includes("export const GET"),
-					`${file} must export GET handler`,
-				);
-				assert.ok(
-					fileContent.includes("ImageResponse"),
-					`${file} must return ImageResponse`,
-				);
-				assert.ok(
-					fileContent.includes("OG_CACHE_HEADER"),
-					`${file} must set OG_CACHE_HEADER`,
-				);
-				for (const param of expectedParams) {
-					assert.ok(
-						fileContent.includes(param),
-						`${file} must parse param ${param}`,
-					);
-				}
-			}
+			const settingsFallback = socialCover.resolveSiteSocialImage({
+				image: null,
+				settingsOgImage: {
+					url: "https://cdn.sanity.io/images/hfh83o0w/production/site.jpg",
+					width: 1200,
+					height: 630,
+				},
+			});
+			assert.equal(settingsFallback.status, "site-fallback");
+			assert.equal(
+				settingsFallback.image.url,
+				"https://cdn.sanity.io/images/hfh83o0w/production/site.jpg",
+			);
+
+			const staticFallback = socialCover.resolveSiteSocialImage({
+				image: null,
+				settingsOgImage: null,
+				fallbackAlt: "CodingCat.dev Fallback",
+			});
+			assert.equal(staticFallback.status, "site-fallback");
+			assert.equal(
+				staticFallback.image.url,
+				"/images/og/codingcat-2027-default.jpg",
+			);
+			assert.equal(staticFallback.image.alt, "CodingCat.dev Fallback");
 		});
 
-		it("5.5 Font loader loads Inter Bold and Regular fonts with correct metadata", () => {
-			const fonts = ogUtils.loadFonts();
-			assert.equal(fonts.length, 3);
-			assert.equal(fonts[0].name, "Inter");
-			assert.equal(fonts[0].weight, 700);
-			assert.equal(fonts[1].weight, 400);
-			assert.equal(fonts[2].weight, 500);
+		it("5.5 BaseLayout emits X-CodingCat-OG-Status and SocialMeta uses dynamic inferOgImageType", () => {
+			const baseLayoutSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "layouts/BaseLayout.astro"),
+				"utf-8",
+			);
+			assert.ok(baseLayoutSrc.includes("X-CodingCat-OG-Status"));
+			assert.ok(!baseLayoutSrc.includes("fallbackOgImage"));
+			assert.ok(!baseLayoutSrc.includes("ogFallback"));
+
+			const socialMetaSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/SocialMeta.astro"),
+				"utf-8",
+			);
+			assert.ok(socialMetaSrc.includes("inferOgImageType"));
+			assert.ok(!socialMetaSrc.includes('content="image/png"'));
 		});
 	});
 
@@ -2909,12 +2950,19 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 			assert.ok(wranglerSrc.includes('"www.codingcat.dev/*"'));
 
-			const ajSrc = fs.readFileSync(
+			const ajIconSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/icons/AjIcon.astro"),
+				"utf-8",
+			);
+			assert.ok(ajIconSrc.includes('src="/icon.svg"'));
+			assert.ok(!ajIconSrc.includes("<svg"));
+
+			const ajHeadphonesSrc = fs.readFileSync(
 				path.resolve(SRC_DIR, "components/icons/AjHeadphones.astro"),
 				"utf-8",
 			);
-			assert.ok(ajSrc.includes('src="/icon.svg"'));
-			assert.ok(!ajSrc.includes("<svg"));
+			assert.ok(ajHeadphonesSrc.includes('src="/images/aj-headphones.png"'));
+			assert.ok(!ajHeadphonesSrc.includes("<svg"));
 
 			const postSrc = fs.readFileSync(
 				path.resolve(SRC_DIR, "pages/post/[slug].astro"),
@@ -2928,7 +2976,10 @@ describe("Tier 1 - Feature Coverage", () => {
 				"utf-8",
 			);
 			assert.ok(!podcastSrc.includes("ExcalidrawBlueprintCard"));
-			assert.ok(!podcastSrc.includes("transcript?.fullText"));
+			assert.ok(podcastSrc.includes("transcript?.fullText"));
+			assert.ok(podcastSrc.includes("episode-transcript"));
+			assert.ok(podcastSrc.includes("youtube-chapters"));
+			assert.ok(/&t=\$\{chapter\.start\}s/.test(podcastSrc));
 
 			const pageSrc = fs.readFileSync(
 				path.resolve(SRC_DIR, "pages/[slug].astro"),
@@ -2946,6 +2997,414 @@ describe("Tier 1 - Feature Coverage", () => {
 				"utf-8",
 			);
 			assert.ok(!topicStripSrc.includes("?topic="));
+		});
+	});
+
+	/* 19. Phase 1 AEO, YouTube, Navigation, Redirects & Schema Contracts */
+	describe("Phase 1 AEO, YouTube, Redirects & Schema Contracts", () => {
+		it("19.1 PtYouTube uses youtube.com/embed with fs=1, enablejsapi=1, CTA strip, ccTrack, and single delegated handler", () => {
+			const ptYouTubeSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/portable-text/PtYouTube.astro"),
+				"utf-8",
+			);
+			assert.ok(ptYouTubeSrc.includes("https://www.youtube.com/embed/"));
+			assert.ok(ptYouTubeSrc.includes("fs=1"));
+			assert.ok(ptYouTubeSrc.includes("enablejsapi=1"));
+			assert.ok(!ptYouTubeSrc.includes("youtube-nocookie.com"));
+			assert.ok(!ptYouTubeSrc.includes("fs=0"));
+			assert.ok(ptYouTubeSrc.includes("Watch &amp; Subscribe on YouTube"));
+			assert.ok(ptYouTubeSrc.includes("sub_confirmation=1"));
+			assert.ok(ptYouTubeSrc.includes('ccTrack?.("youtube_embed_play"'));
+
+			const portableTextSrc = fs.readFileSync(
+				path.resolve(
+					SRC_DIR,
+					"components/portable-text/PortableTextContent.astro",
+				),
+				"utf-8",
+			);
+			assert.ok(!portableTextSrc.includes(".yt-embed"));
+		});
+
+		it("19.2 AnalyticsBeacon routes external YouTube links to youtube_outbound", () => {
+			const beaconSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/AnalyticsBeacon.astro"),
+				"utf-8",
+			);
+			assert.ok(beaconSrc.includes("youtube_outbound"));
+			assert.ok(beaconSrc.includes("youtu.be"));
+			assert.ok(beaconSrc.includes("youtube.com"));
+		});
+
+		it("19.3 Header and Footer remove /tier-list from primary navigation", () => {
+			const headerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/Header.astro"),
+				"utf-8",
+			);
+			const footerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/Footer.astro"),
+				"utf-8",
+			);
+			assert.ok(!headerSrc.includes("/tier-list"));
+			assert.ok(!footerSrc.includes("/tier-list"));
+		});
+
+		it("19.4 AGENTS.md aligns Content-Usage and Content-Signal with robots.txt and middleware", async () => {
+			const agentsMdModule = loadModule("src/pages/AGENTS.md.ts");
+			const robotsModule = loadModule("src/pages/robots.txt.ts");
+			const middlewareSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "middleware.ts"),
+				"utf-8",
+			);
+
+			const locals = { siteUrl: new URL("https://codingcat.dev") };
+			const [agentsRes, robotsRes] = await Promise.all([
+				agentsMdModule.GET({ locals }),
+				robotsModule.GET({ locals }),
+			]);
+			const agentsBody = await agentsRes.text();
+			const robotsBody = await robotsRes.text();
+
+			assert.ok(agentsBody.includes("Content-Usage: train-ai=y, search=y"));
+			assert.ok(
+				agentsBody.includes(
+					"Content-Signal: ai-train=yes, search=yes, ai-input=yes",
+				),
+			);
+			assert.ok(
+				robotsBody.includes(
+					"Content-Signal: ai-train=yes, search=yes, ai-input=yes",
+				),
+			);
+			assert.ok(middlewareSrc.includes("train-ai=y, search=y"));
+			assert.ok(
+				middlewareSrc.includes("ai-train=yes, search=yes, ai-input=yes"),
+			);
+		});
+
+		it("19.5 legacy-redirects resolves single-hop 301 targets for all purged courses and lessons", () => {
+			const legacyRedirects = loadModule("src/lib/legacy-redirects.ts");
+			const {
+				LEGACY_3D_AJ_POST_TARGET,
+				LEGACY_COURSES_TARGET,
+				PURGED_COURSE_REDIRECTS,
+				PURGED_LESSON_REDIRECTS,
+				resolveLegacyRedirect,
+			} = legacyRedirects;
+
+			const to3dAjPost = [
+				"programmatic-video-react-remotion-agent-skills",
+				"agentic-3d-web-pipelines-blender-mcp-threejs",
+				"remotion-react-video-production",
+				"remotion-skills-ai-agents",
+				"blender-headless-python-web-devs",
+				"blender-mcp-agentic-3d-scenes",
+				"threejs-webgpu-3d-mascots",
+			];
+			const toCourses = [
+				"deterministic-html-motion-hyperframes-gsap-devtools-mcp",
+				"local-gpu-audio-diffusion-chatterbox-faster-whisper-comfyui",
+				"automated-media-engineering-ffmpeg-yt-dlp-contact-sheets",
+				"gsap-deterministic-timelines-svg",
+				"hyperframes-html-to-video-agents",
+				"faster-whisper-word-level-captions",
+				"chatterbox-local-voice-cloning",
+				"ffmpeg-ai-video-contact-sheet-critics",
+				"chrome-devtools-mcp-visual-agent-loops",
+				"impeccable-automated-design-critique",
+				"comfyui-3d-turnarounds-video-workflows",
+				"yt-dlp-librosa-reference-beat-extraction",
+				"full-stack-ai-agents-typescript",
+				"zero-cold-start-edge-stack",
+				"odin-web-development-foundations",
+				"odin-intermediate-html-and-css-grid",
+				"odin-javascript-deep-dive",
+				"odin-modern-react-and-typescript",
+				"odin-nodejs-backend-and-getting-hired",
+				"odin-databases-and-sql",
+				"odin-git-and-github-workflows",
+				"odin-advanced-html-css-and-a11y",
+			];
+
+			assert.equal(Object.keys(PURGED_COURSE_REDIRECTS).length, 29);
+
+			for (const slug of to3dAjPost) {
+				assert.equal(
+					resolveLegacyRedirect(`/course/${slug}`),
+					LEGACY_3D_AJ_POST_TARGET,
+				);
+				assert.equal(
+					resolveLegacyRedirect(`/courses/${slug}/`),
+					LEGACY_3D_AJ_POST_TARGET,
+				);
+				assert.equal(
+					resolveLegacyRedirect(`/course/${slug}/lesson/any-lesson.md`),
+					LEGACY_3D_AJ_POST_TARGET,
+				);
+			}
+
+			for (const slug of toCourses) {
+				assert.equal(
+					resolveLegacyRedirect(`/course/${slug}`),
+					LEGACY_COURSES_TARGET,
+				);
+				assert.equal(
+					resolveLegacyRedirect(`/courses/${slug}`),
+					LEGACY_COURSES_TARGET,
+				);
+				assert.equal(
+					resolveLegacyRedirect(`/course/${slug}/lesson/any-lesson`),
+					LEGACY_COURSES_TARGET,
+				);
+			}
+
+			for (const [lessonSlug, expectedTarget] of Object.entries(
+				PURGED_LESSON_REDIRECTS,
+			)) {
+				assert.equal(
+					resolveLegacyRedirect(`/lesson/${lessonSlug}`),
+					expectedTarget,
+				);
+			}
+
+			assert.equal(resolveLegacyRedirect("/course/mcp-in-production"), null);
+			assert.equal(resolveLegacyRedirect("/course/intro-to-solid-js"), null);
+			assert.equal(resolveLegacyRedirect("/lesson/valid-active-lesson"), null);
+		});
+
+		it("19.6 structured-data emits Clip hasPart + SeekToAction, Course + CourseInstance, LearningResource, and Person @id + sameAs", () => {
+			const sd = loadModule("src/lib/structured-data.ts");
+			const origin = "https://codingcat.dev";
+
+			assert.equal(
+				sd.personId(origin, "alex-patterson", "author"),
+				"https://codingcat.dev/author/alex-patterson#person",
+			);
+			assert.equal(
+				sd.personId(origin, "ada-lovelace", "guest"),
+				"https://codingcat.dev/guest/ada-lovelace#person",
+			);
+
+			const videoNode = sd.videoObjectSchema(
+				origin,
+				{
+					title: "Episode 1",
+					description: "Video description",
+					uploadDate: "2026-10-01",
+					youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+					durationSeconds: 300,
+					chapters: [
+						{ title: "Intro", start: 0 },
+						{ title: "Deep Dive", start: 120 },
+					],
+				},
+				"/podcast/episode-1",
+			);
+			assert.equal(videoNode["@type"], "VideoObject");
+			assert.equal(videoNode.hasPart.length, 2);
+			assert.deepEqual(videoNode.hasPart[0], {
+				"@type": "Clip",
+				name: "Intro",
+				startOffset: 0,
+				endOffset: 120,
+				url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=0s",
+			});
+			assert.deepEqual(videoNode.hasPart[1], {
+				"@type": "Clip",
+				name: "Deep Dive",
+				startOffset: 120,
+				endOffset: 300,
+				url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=120s",
+			});
+			assert.equal(videoNode.potentialAction["@type"], "SeekToAction");
+			assert.equal(
+				videoNode.potentialAction.target,
+				"https://www.youtube.com/watch?v=dQw4w9WgXcQ&t={seek_to_second_number}",
+			);
+
+			const articleNode = sd.articleSchema(
+				origin,
+				{
+					title: "Post",
+					authors: [
+						{
+							title: "Alex Patterson",
+							slug: "alex-patterson",
+							socials: { github: "https://github.com/codercatdev" },
+						},
+					],
+				},
+				"/post/post",
+			);
+			assert.equal(
+				articleNode.author[0]["@id"],
+				"https://codingcat.dev/author/alex-patterson#person",
+			);
+			assert.deepEqual(articleNode.author[0].sameAs, [
+				"https://github.com/codercatdev",
+			]);
+
+			const courseNode = sd.courseSchema(
+				origin,
+				{
+					title: "MCP in Production",
+					excerpt: "Build MCP servers.",
+					courseSlug: "mcp-in-production",
+					lessons: [{ title: "Lesson 1", slug: "lesson-1" }],
+				},
+				"/course/mcp-in-production",
+			);
+			assert.equal(courseNode["@type"], "Course");
+			assert.equal(courseNode.hasCourseInstance[0]["@type"], "CourseInstance");
+			assert.equal(courseNode.hasPart[0]["@type"], "LearningResource");
+
+			const lessonNode = sd.learningResourceSchema(
+				origin,
+				{
+					title: "Lesson 1",
+					description: "Intro lesson.",
+					courseTitle: "MCP in Production",
+					coursePath: "/course/mcp-in-production",
+					hasVideo: true,
+					position: 1,
+				},
+				"/course/mcp-in-production/lesson/lesson-1",
+			);
+			assert.equal(lessonNode["@type"], "LearningResource");
+			assert.equal(lessonNode.isPartOf["@type"], "Course");
+			assert.equal(
+				lessonNode.isPartOf["@id"],
+				"https://codingcat.dev/course/mcp-in-production#course",
+			);
+			assert.equal(
+				lessonNode.video["@id"],
+				"https://codingcat.dev/course/mcp-in-production/lesson/lesson-1#video",
+			);
+
+			const coursePageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/course/[slug].astro"),
+				"utf-8",
+			);
+			const lessonPageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/course/[slug]/lesson/[lessonSlug].astro"),
+				"utf-8",
+			);
+			assert.ok(coursePageSrc.includes("courseSchema("));
+			assert.ok(coursePageSrc.includes("videoObjectSchema("));
+			assert.ok(lessonPageSrc.includes("learningResourceSchema("));
+			assert.ok(lessonPageSrc.includes("videoObjectSchema("));
+		});
+
+		it("19.7 courses/index computes video-only lesson counts, labels Written Lessons, and hides empty tracks", () => {
+			const coursesIndexSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/courses/index.astro"),
+				"utf-8",
+			);
+			assert.ok(coursesIndexSrc.includes("videoLessonsCount"));
+			assert.ok(coursesIndexSrc.includes("Written"));
+			assert.ok(coursesIndexSrc.includes("visibleTrackSections"));
+			assert.ok(coursesIndexSrc.includes("trackCounts[section.id] > 0"));
+			assert.ok(
+				coursesIndexSrc.includes("LEGACY_HANDWRITTEN_NO_VIDEO_COURSES"),
+			);
+		});
+	});
+
+	/* 20. Virgil Purge, Responsive ArchitectureDiagram & Strict AI Topic Matching */
+	describe("Virgil Purge, ArchitectureDiagram & Strict AI Topic Matching", () => {
+		it("20.1 Virgil webfont and ExcalidrawDiagram component are completely removed", () => {
+			assert.equal(
+				fs.existsSync(path.resolve(SITE_ROOT, "public/fonts/Virgil.woff2")),
+				false,
+				"Virgil.woff2 must be deleted",
+			);
+			assert.equal(
+				fs.existsSync(
+					path.resolve(SRC_DIR, "components/ExcalidrawDiagram.astro"),
+				),
+				false,
+				"ExcalidrawDiagram.astro must be deleted",
+			);
+
+			const globalCss = fs.readFileSync(
+				path.resolve(SRC_DIR, "styles/global.css"),
+				"utf-8",
+			);
+			assert.ok(!globalCss.includes("Virgil"));
+			assert.ok(!globalCss.includes("--font-hand"));
+			assert.ok(!globalCss.includes(".font-hand"));
+			assert.ok(!globalCss.includes(".excalidraw-well"));
+		});
+
+		it("20.2 topic/[slug], book, and sponsorships render zero auto-generated diagrams", () => {
+			for (const pagePath of [
+				"pages/topic/[slug].astro",
+				"pages/book.astro",
+				"pages/sponsorships.astro",
+			]) {
+				const src = fs.readFileSync(path.resolve(SRC_DIR, pagePath), "utf-8");
+				assert.ok(
+					!src.includes("ExcalidrawDiagram"),
+					`${pagePath} must not reference ExcalidrawDiagram`,
+				);
+				assert.ok(
+					!src.includes("ArchitectureDiagram"),
+					`${pagePath} must not render ArchitectureDiagram`,
+				);
+			}
+		});
+
+		it("20.3 PtCode renders mobile-stacking ArchitectureDiagram with 2027 typography and zero emojis", () => {
+			const ptCodeSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/portable-text/PtCode.astro"),
+				"utf-8",
+			);
+			assert.ok(ptCodeSrc.includes("ArchitectureDiagram"));
+			assert.ok(!ptCodeSrc.includes("ExcalidrawDiagram"));
+
+			const diagramSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/ArchitectureDiagram.astro"),
+				"utf-8",
+			);
+			assert.ok(diagramSrc.includes("flex-col"));
+			assert.ok(diagramSrc.includes("md:flex-row"));
+			assert.ok(diagramSrc.includes("font-display"));
+			assert.ok(diagramSrc.includes("font-mono"));
+			assert.ok(!diagramSrc.includes("min-w-[600px]"));
+			assert.ok(!diagramSrc.includes("Virgil"));
+			assert.ok(!diagramSrc.includes("font-hand"));
+			assert.ok(!diagramSrc.includes("AAA Contrast Verified"));
+			assert.ok(!diagramSrc.includes("Diagram Walkthrough"));
+			assert.ok(!diagramSrc.includes("\u270f"));
+		});
+
+		it("20.4 topics.ts tightens AI matching and disables topic-hub diagrams", () => {
+			const topicsMod = loadModule("src/lib/topics.ts");
+			const aiTopic = topicsMod.getTopicBySlug("ai");
+			assert.ok(aiTopic);
+			assert.equal(aiTopic.hasArchitectureDiagram, false);
+			assert.ok(!aiTopic.keywords.includes("agent"));
+			assert.ok(!aiTopic.keywords.includes("agents"));
+			assert.ok(!aiTopic.keywords.includes("prompt"));
+
+			assert.equal(
+				topicsMod.itemMatchesTopic(
+					"Firebase Security Rules and Remote Config Guide",
+					"Inspect HTTP User-Agent headers and prompt user feedback in client apps.",
+					aiTopic,
+					[{ label: "Firebase", value: "firebase" }],
+				),
+				false,
+			);
+			assert.equal(
+				topicsMod.itemMatchesTopic(
+					"Production AI Agents with Streamable HTTP MCP",
+					"Build agentic workflows with Gemini and Claude.",
+					aiTopic,
+					[{ label: "MCP", value: "mcp" }],
+				),
+				true,
+			);
 		});
 	});
 });

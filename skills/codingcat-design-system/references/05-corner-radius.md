@@ -2,7 +2,7 @@
 
 CodingCat.dev uses organic, slightly imperfect hand-drawn borders paired with generous rounded corners:
 
-- **`.hand-border`** (Pills, Floating Navbar, Hero Whiteboard, Sticky Notes):
+- **`.hand-border`** (Pills, Floating Navbar, Hero Whiteboard, Callout Cards):
   ```css
   border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   border: 2px solid var(--cc-border-sketch);
@@ -14,6 +14,6 @@ CodingCat.dev uses organic, slightly imperfect hand-drawn borders paired with ge
   ```
 - **Standard Radii**:
   - `rounded-xl` (`12px`): Inner video/thumbnail frames and flowchart nodes
-  - `rounded-2xl` (`16px`): Sticky notes and callout boxes
-  - `rounded-3xl` (`24px`): Content cards, teardown boards, and contained footer
+  - `rounded-2xl` (`16px`): Soft Lavender callout cards and stamp badges
+  - `rounded-3xl` (`24px`): Content cards, teardown boards, and torn-paper footer wells
   - `rounded-full` (`9999px`): Floating pill navbar, tactile CTA buttons, and category pills

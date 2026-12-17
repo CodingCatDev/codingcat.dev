@@ -61,7 +61,7 @@ Every URL on \`codingcat.dev\` serves clean, token-efficient Markdown:
 
 ## Etiquette & Policies
 - Identify your agent with a descriptive User-Agent.
-- Content usage preferences: \`train-ai=n, search=y\`.
+- Content usage preferences: \`Content-Usage: train-ai=y, search=y\` and \`Content-Signal: ai-train=yes, search=yes, ai-input=yes\`.
 - All public read requests are free and do not require rate-limiting under normal usage.
 `;
 

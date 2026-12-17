@@ -24,19 +24,19 @@ const quickTopics = isEmbed
 	class:list={[
 		"flex w-full flex-col gap-5",
 		isEmbed &&
-			"not-prose my-10 rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 shadow-sketch dark:border-white/25 dark:bg-[#131B2E] sm:p-7",
+			"not-prose my-10 rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] p-5 shadow-sketch dark:border-white/25 dark:bg-[#281E36] sm:p-7",
 	]}
 >
 	{
 		isEmbed && (
 			<div class="flex flex-col gap-2 border-b-2 border-[#2A1155]/10 pb-4 dark:border-white/10">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] shadow-sketch-sm dark:border-purple-400/40 dark:bg-purple-950/70 dark:text-purple-200">
-						⚡ Live System One Playground
+					<span class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-3 py-1 font-sans text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED] shadow-sketch-sm dark:border-purple-400/40 dark:bg-purple-950/70 dark:text-purple-200">
+						Live System One Playground
 					</span>
 					<a
 						href="/search"
-						class="font-mono text-xs font-extrabold text-[#7C3AED] hover:underline dark:text-[#C084FC]"
+						class="font-sans text-xs font-extrabold text-[#7C3AED] hover:underline dark:text-[#C084FC]"
 					>
 						Open Full Search Page &rarr;
 					</a>
@@ -95,7 +95,7 @@ const quickTopics = isEmbed
 							? 'Try "latest sanity podcast" or "astro courses"...'
 							: "Search courses, podcasts, and blog posts..."
 					}
-					class="w-full rounded-2xl border-2 border-[#2A1155] bg-white py-3.5 pl-12 pr-12 font-display text-base font-bold text-[#2A1155] shadow-sketch-sm transition-all placeholder:text-[#2A1155]/45 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:border-white/25 dark:bg-[#0B1326] dark:text-white dark:placeholder:text-slate-400 md:py-4 md:text-lg"
+					class="w-full rounded-2xl border-2 border-[#2A1155] bg-white py-3.5 pl-12 pr-12 font-display text-base font-bold text-[#2A1155] shadow-sketch-sm transition-all placeholder:text-[#2A1155]/45 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-white dark:placeholder:text-slate-400 md:py-4 md:text-lg"
 					toolparamdescription="Search keyword or technical topic"
 				/>
 				<button
@@ -155,7 +155,7 @@ const quickTopics = isEmbed
 							></span>
 						</span>
 					</div>
-					<span class="shrink-0 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+					<span class="shrink-0 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
 						Open Drawer &rarr;
 					</span>
 				</button>
@@ -166,7 +166,7 @@ const quickTopics = isEmbed
 		<div
 			id={isEmbed ? undefined : "search-status-bar"}
 			data-sp-status-bar
-			class="flex flex-col gap-2.5 rounded-2xl border-2 border-[#2A1155]/15 bg-white px-4 py-3 font-mono text-xs dark:border-white/15 dark:bg-[#0B1326] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+			class="flex flex-col gap-2.5 rounded-2xl border-2 border-[#2A1155]/15 bg-white px-4 py-3 font-sans text-xs dark:border-white/15 dark:bg-[#1D1528] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
 		>
 			<div class="flex flex-wrap items-center gap-2.5">
 				<span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2A1155]/70 dark:text-slate-400">
@@ -177,11 +177,11 @@ const quickTopics = isEmbed
 					data-sp-decision-toggle
 					role="group"
 					aria-label="Decision model"
-					class="inline-flex items-center rounded-full border-2 border-[#2A1155]/25 bg-[#FAF9FC] p-0.5 dark:border-white/25 dark:bg-[#131B2E]"
+					class="inline-flex items-center rounded-full border-2 border-[#2A1155]/25 bg-[#FAF9FC] p-0.5 dark:border-white/25 dark:bg-[#281E36]"
 				>
 					<button
 						type="button"
-						class="search-decision-pill cursor-pointer rounded-full bg-[#7C3AED] px-3 py-1 font-mono text-[11px] font-extrabold text-white transition-colors"
+						class="search-decision-pill cursor-pointer rounded-full bg-[#7C3AED] px-3 py-1 font-sans text-[11px] font-extrabold text-white transition-colors"
 						data-decision-provider="clairic"
 						aria-pressed="true"
 					>
@@ -189,7 +189,7 @@ const quickTopics = isEmbed
 					</button>
 					<button
 						type="button"
-						class="search-decision-pill cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-extrabold text-[#2A1155] transition-colors dark:text-slate-300"
+						class="search-decision-pill cursor-pointer rounded-full px-3 py-1 font-sans text-[11px] font-extrabold text-[#2A1155] transition-colors dark:text-slate-300"
 						data-decision-provider="gemini-decision-2"
 						aria-pressed="false"
 					>
@@ -233,7 +233,7 @@ const quickTopics = isEmbed
 		role="toolbar"
 		aria-label="Filter results by content type"
 	>
-		<span class="mr-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#2A1155]/70 dark:text-slate-400">
+		<span class="mr-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#2A1155]/70 dark:text-slate-400">
 			Type:
 		</span>
 		<button
@@ -245,42 +245,42 @@ const quickTopics = isEmbed
 		</button>
 		<button
 			type="button"
-			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 			data-type="course"
 		>
 			Courses
 		</button>
 		<button
 			type="button"
-			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 			data-type="post"
 		>
 			Blog Posts
 		</button>
 		<button
 			type="button"
-			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 			data-type="podcast"
 		>
 			Podcasts
 		</button>
 		<button
 			type="button"
-			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 			data-type="youtube"
 		>
 			YouTube
 		</button>
 		<button
 			type="button"
-			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 			data-type="author"
 		>
 			Authors
 		</button>
 		<button
 			type="button"
-			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#131B2E] dark:text-white"
+			class="filter-pill cursor-pointer rounded-full border-2 border-[#2A1155] bg-white px-3.5 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] dark:border-white/25 dark:bg-[#281E36] dark:text-white"
 			data-type="guest"
 		>
 			Guests
@@ -294,7 +294,7 @@ const quickTopics = isEmbed
 		class:list={[
 			"flex flex-col items-center justify-center text-center",
 			isEmbed
-				? "rounded-2xl border-2 border-dashed border-[#2A1155]/25 bg-white p-6 dark:border-white/20 dark:bg-[#0B1326]"
+				? "rounded-2xl border-2 border-dashed border-[#2A1155]/25 bg-white p-6 dark:border-white/20 dark:bg-[#1D1528]"
 				: "duo-card hand-border my-2 p-8 md:p-12",
 		]}
 	>
@@ -327,14 +327,14 @@ const quickTopics = isEmbed
 			}
 		</p>
 		<div class="flex max-w-xl flex-wrap items-center justify-center gap-2">
-			<span class="font-mono text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">
+			<span class="font-sans text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">
 				Quick search:
 			</span>
 			{
 				quickTopics.map((topic) => (
 					<button
 						type="button"
-						class="topic-suggestion-btn cursor-pointer rounded-xl border-2 border-[#2A1155] bg-white px-3 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#131B2E] dark:text-white dark:hover:bg-purple-950/60"
+						class="topic-suggestion-btn cursor-pointer rounded-xl border-2 border-[#2A1155] bg-white px-3 py-1 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition-colors hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#281E36] dark:text-white dark:hover:bg-purple-950/60"
 						data-topic={topic}
 					>
 						{topic}
@@ -417,7 +417,7 @@ const quickTopics = isEmbed
 		isEmbed && (
 			<div
 				data-sp-embed-footer
-				class="hidden items-center justify-between border-t border-[#2A1155]/15 pt-3 font-mono text-xs dark:border-white/15"
+				class="hidden items-center justify-between border-t border-[#2A1155]/15 pt-3 font-sans text-xs dark:border-white/15"
 			>
 				<span data-sp-embed-note class="text-[#2A1155]/70 dark:text-slate-400"></span>
 				<a
@@ -499,48 +499,48 @@ const quickTopics = isEmbed
 		switch (type) {
 			case "course":
 				return {
-					label: "🎓 Course",
+					label: "Course",
 					badgeClass: "bg-[#DDD6FE] text-[#4C1D95] dark:bg-purple-900/80 dark:text-purple-100",
 				};
 			case "lesson":
 				return {
-					label: "📚 Lesson",
+					label: "Lesson",
 					badgeClass: "bg-[#E0E7FF] text-[#3730A3] dark:bg-indigo-950/80 dark:text-indigo-200",
 				};
 			case "post":
 				return {
-					label: "✏️ Blog Post",
+					label: "Blog Post",
 					badgeClass: "bg-[#EDE9FE] text-[#7C3AED] dark:bg-purple-950/80 dark:text-purple-200",
 				};
 			case "podcast":
 				return {
-					label: "🎧 Podcast Episode",
-					badgeClass: "bg-[#FEF08A] text-[#713F12]",
+					label: "Podcast Episode",
+					badgeClass: "bg-[#EDE9FE] text-[#4C1D95] dark:bg-[#332645] dark:text-[#DDD6FE]",
 				};
 			case "youtube":
 			case "transcript":
 				return {
-					label: "▶️ YouTube Video",
+					label: "YouTube Video",
 					badgeClass: "bg-[#FEE2E2] text-[#991B1B] dark:bg-red-950/80 dark:text-red-200",
 				};
 			case "newsletter":
 				return {
-					label: "📬 Newsletter",
+					label: "Newsletter",
 					badgeClass: "bg-[#FCE7F3] text-[#9D174D] dark:bg-pink-950/80 dark:text-pink-200",
 				};
 			case "sponsor":
 				return {
-					label: "🤝 Sponsor",
-					badgeClass: "bg-[#FEF3C7] text-[#92400E] dark:bg-amber-950/80 dark:text-amber-200",
+					label: "Sponsor",
+					badgeClass: "bg-[#DCFCE7] text-[#166534] dark:bg-[#064E3B]/70 dark:text-[#86EFAC]",
 				};
 			case "author":
 				return {
-					label: "👤 Author",
+					label: "Author",
 					badgeClass: "bg-[#BAE6FD] text-[#0369A1]",
 				};
 			case "guest":
 				return {
-					label: "🎙️ Guest",
+					label: "Guest",
 					badgeClass: "bg-[#86EFAC] text-[#166534]",
 				};
 			default:
@@ -601,8 +601,8 @@ const quickTopics = isEmbed
 			if (heroEngineLabel && !isEmbed) {
 				heroEngineLabel.textContent =
 					choice === "gemini-decision-2"
-						? "🔍 Sanity Content Lake + Gemini Decision 2"
-						: "🔍 Sanity Content Lake + Clairic Semantic Search";
+						? "Sanity Content Lake + Gemini Decision 2"
+						: "Sanity Content Lake + Clairic Semantic Search";
 			}
 		}
 
@@ -672,12 +672,12 @@ const quickTopics = isEmbed
 
 				const card = document.createElement("article");
 				card.className = isEmbed
-					? "group relative flex flex-col gap-3 rounded-2xl border-2 border-[#2A1155]/20 bg-white p-4 transition-all hover:border-[#7C3AED] dark:border-white/15 dark:bg-[#0B1326] dark:hover:border-[#C084FC] sm:flex-row"
+					? "group relative flex flex-col gap-3 rounded-2xl border-2 border-[#2A1155]/20 bg-white p-4 transition-all hover:border-[#7C3AED] dark:border-white/15 dark:bg-[#1D1528] dark:hover:border-[#C084FC] sm:flex-row"
 					: "duo-card hand-border group relative flex flex-col gap-4 p-5 transition-all hover:-translate-y-1 hover:border-[#7C3AED] dark:hover:border-[#C084FC] sm:flex-row";
 
 				const thumbHtml = hit.thumbnailUrl
 					? `
-					<a href="${hit.youtubeUrl || href}" ${hit.youtubeUrl || isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} class="group/thumb relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border-2 border-[#2A1155] bg-[#0B1326] shadow-sketch-sm ${isEmbed ? "sm:w-36" : "sm:w-44"}">
+					<a href="${hit.youtubeUrl || href}" ${hit.youtubeUrl || isExternal ? 'target="_blank" rel="noopener noreferrer"' : ""} class="group/thumb relative aspect-video w-full shrink-0 overflow-hidden rounded-xl border-2 border-[#2A1155] bg-[#1D1528] shadow-sketch-sm ${isEmbed ? "sm:w-36" : "sm:w-44"}">
 						<img src="${hit.thumbnailUrl}" alt="${title.replace(/"/g, "&quot;")}" loading="lazy" class="h-full w-full object-cover transition-transform duration-200 group-hover/thumb:scale-105" />
 						<span class="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity group-hover/thumb:opacity-100">
 							<span class="flex size-9 items-center justify-center rounded-full bg-red-600 text-white shadow-md">▶</span>
@@ -689,8 +689,8 @@ const quickTopics = isEmbed
 
 				const ytActionHtml = hit.youtubeUrl
 					? `
-					<a href="${hit.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-red-700 transition-colors hover:bg-red-500/20 dark:text-red-300">
-						▶ Watch on YouTube${typeof hit.viewCount === "number" && hit.viewCount > 0 ? ` · ${hit.viewCount.toLocaleString()} views` : ""}
+					<a href="${hit.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 font-sans text-[11px] font-bold text-red-700 transition-colors hover:bg-red-500/20 dark:text-red-300">
+						Watch on YouTube${typeof hit.viewCount === "number" && hit.viewCount > 0 ? ` · ${hit.viewCount.toLocaleString()} views` : ""}
 					</a>
 				`
 					: "";
@@ -699,7 +699,7 @@ const quickTopics = isEmbed
 					${thumbHtml}
 					<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 						<div class="flex flex-wrap items-center justify-between gap-2">
-							<span class="inline-flex items-center gap-1.5 rounded-full border border-[#2A1155]/30 px-2.5 py-0.5 font-mono text-[11px] font-extrabold uppercase tracking-wider ${badge.badgeClass}">
+							<span class="inline-flex items-center gap-1.5 rounded-full border border-[#2A1155]/30 px-2.5 py-0.5 font-sans text-[11px] font-extrabold uppercase tracking-wider ${badge.badgeClass}">
 								${badge.label}
 							</span>
 							${ytActionHtml}
@@ -854,12 +854,12 @@ const quickTopics = isEmbed
 					p.classList.add(
 						"bg-white",
 						"text-[#2A1155]",
-						"dark:bg-[#131B2E]",
+						"dark:bg-[#281E36]",
 						"dark:text-white",
 					);
 				});
 				pill.classList.add("active-pill", "bg-[#7C3AED]", "text-white");
-				pill.classList.remove("bg-white", "text-[#2A1155]", "dark:bg-[#131B2E]");
+				pill.classList.remove("bg-white", "text-[#2A1155]", "dark:bg-[#281E36]");
 
 				selectedType = pill.getAttribute("data-type") || "all";
 				performSearch(currentQuery, selectedType);

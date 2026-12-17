@@ -59,11 +59,6 @@ function portableTextToMarkdown(
 		lines.push(`*${issue.preheader}*`, "");
 	}
 
-	lines.push(
-		"> **Road to 100K on YouTube (62.5K / 100K Subscribers):** Help us cross 100,000 subscribers so we can publish even more free full-length architecture deep dives! [**Subscribe to @CodingCatDev on YouTube →**](https://www.youtube.com/@CodingCatDev?sub_confirmation=1)",
-		"",
-	);
-
 	for (const block of blocks || []) {
 		if (block._type === "block") {
 			const markDefs = new Map<string, Record<string, any>>(
@@ -119,7 +114,7 @@ function portableTextToMarkdown(
 			}
 		} else if (block._type === "code" && block.code) {
 			lines.push(
-				`<div class="codehilite" style="background:#0B1326;color:#F8FAFC;padding:16px;border-radius:12px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.55;"><pre style="margin:0;color:#F8FAFC;"><code>${escapeHtml(String(block.code))}</code></pre></div>`,
+				`<div class="codehilite" style="background:#1D1528;color:#F8FAFC;padding:16px;border-radius:12px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.55;"><pre style="margin:0;color:#F8FAFC;"><code>${escapeHtml(String(block.code))}</code></pre></div>`,
 				"",
 			);
 		}

@@ -34,7 +34,7 @@ export const GET: APIRoute = async ({ locals }) => {
 		console.warn("Failed to fetch podcasts for /podcasts/llms.txt:", err);
 	}
 
-	let content = `# CodingCat.dev Podcasts — Episodes, Interviews & Transcripts
+	let content = `# CodingCat.dev Podcasts: Episodes, Interviews & Transcripts
 
 > Scoped LLM directory of CodingCat.dev podcast episodes and engineering interviews. Each episode page includes full show notes and transcripts when requested as Markdown via \`/index.md\`, \`.md\`, or \`Accept: text/markdown\`. For the site-wide index see ${origin}/llms.txt.
 

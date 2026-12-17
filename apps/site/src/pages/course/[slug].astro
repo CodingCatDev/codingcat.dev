@@ -2,6 +2,7 @@
 /**
  * `/course/[slug]` | Individual Course Detail & Lessons Page.
  */
+import { stegaClean } from "@sanity/client/stega";
 import Avatar from "@/components/Avatar.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
@@ -18,6 +19,11 @@ import {
 import { courseQuery, relatedCandidatesQuery } from "@/lib/sanity/queries";
 import type { CoverImage as CoverImageType } from "@/lib/sanity/types.gen";
 import { isCourseIndexable } from "@/lib/seo-indexability";
+import {
+	breadcrumbSchema,
+	courseSchema,
+	videoObjectSchema,
+} from "@/lib/structured-data";
 import { matchTopicsForText } from "@/lib/topics";
 
 interface CourseLesson {
@@ -40,6 +46,8 @@ interface CourseDetail {
 	title: string;
 	slug?: string | null;
 	archived?: boolean | null;
+	date?: string | null;
+	_updatedAt?: string | null;
 	excerpt?: string | null;
 	coverImage?: CoverImageType | null;
 	ogImage?: CoverImageType | null;
@@ -50,6 +58,8 @@ interface CourseDetail {
 		title: string;
 		slug?: string | null;
 		coverImage?: CoverImageType | null;
+		socials?: Record<string, unknown> | null;
+		websites?: unknown[] | null;
 	}> | null;
 	tags?: Array<{ label?: string | null; value?: string | null }> | null;
 	relatedContent?: RelatedCandidate[] | null;
@@ -89,20 +99,46 @@ const allLessons: CourseLesson[] = sections.flatMap((sec) =>
 	(sec?.lesson ?? []).filter((l): l is CourseLesson => Boolean(l?.slug)),
 );
 const firstLesson = allLessons[0] ?? null;
+const isVideoFileRef = (ref?: string | null) =>
+	Boolean(stegaClean(ref)?.startsWith("file-"));
 const courseIndexable = isCourseIndexable({
 	slug,
 	archived: course.archived,
-	hasVideo: Boolean(course.youtube || course.videoCloudinary?.asset?._ref),
+	hasVideo: Boolean(
+		stegaClean(course.youtube) ||
+			isVideoFileRef(course.videoCloudinary?.asset?._ref),
+	),
 	hasAnyLessonVideo: allLessons.some((l) =>
-		Boolean(l.youtube || l.videoCloudinary?.asset?._ref),
+		Boolean(
+			stegaClean(l.youtube) || isVideoFileRef(l.videoCloudinary?.asset?._ref),
+		),
 	),
 });
 
+const path = `/course/${slug}`;
+const origin = Astro.locals.siteUrl.origin;
+const coverThumbnail = sanity.resolveOpenGraphImage(
+	course.coverImage ?? undefined,
+);
 const ogSocialImage = course.ogImage
 	? sanity.resolveOpenGraphImage(course.ogImage, 1200, 630)
 	: course.coverImage
 		? sanity.resolveOpenGraphImage(course.coverImage, 1200, 630)
 		: undefined;
+const cleanYoutube = stegaClean(course.youtube) ?? undefined;
+const videoSchema = cleanYoutube
+	? videoObjectSchema(
+			origin,
+			{
+				title: course.title,
+				description: course.excerpt,
+				uploadDate: course.date,
+				thumbnailUrl: coverThumbnail?.url,
+				youtubeUrl: cleanYoutube,
+			},
+			path,
+		)
+	: null;
 
 // Strip legacy blocks mentioning contacting @BrittneyPostma or @codercatdev
 const sanitizedContent = (course.content ?? []).filter((block) => {
@@ -117,13 +153,29 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 	title={`${course.title} | CodingCat.dev Course`}
 	description={course.excerpt}
 	image={ogSocialImage}
-	ogFallback={{
-		title: course.title,
-		subtitle: course.excerpt,
-		type: "Blog",
-	}}
 	canonical={`/course/${slug}`}
-	robots={courseIndexable ? undefined : "noindex, follow"}
+	robots={!courseIndexable ? "noindex, follow" : undefined}
+	schema={[
+		courseSchema(
+			origin,
+			{
+				title: course.title,
+				excerpt: course.excerpt,
+				date: course.date,
+				_updatedAt: course._updatedAt,
+				imageUrl: coverThumbnail?.url,
+				authors,
+				lessons: allLessons,
+				courseSlug: slug,
+			},
+			path,
+		),
+		breadcrumbSchema(origin, [
+			{ name: "Courses", path: "/courses" },
+			{ name: course.title, path },
+		]),
+		...(videoSchema ? [videoSchema] : []),
+	]}
 >
 	<div class="mx-auto max-w-4xl">
 		<Breadcrumbs
@@ -137,12 +189,12 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 	<article class="mx-auto min-w-0 max-w-4xl py-6">
 		<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
 			<div class="flex flex-wrap items-center gap-3">
-				<div class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-					🧶 CodingCat.dev Course
+				<div class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+					CodingCat.dev Course
 				</div>
 				{
 					allLessons.length > 0 && (
-						<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-slate-200">
+						<span class="rounded-full border-2 border-[#2A1155]/30 bg-white/80 px-3 py-1 font-sans text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-slate-200">
 							{allLessons.length} {allLessons.length === 1 ? "Lesson" : "Lessons"}
 						</span>
 					)
@@ -157,15 +209,15 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 			<div class="flex flex-wrap items-center gap-2.5">
 				<a
 					href={
-						course.youtube ||
-						firstLesson?.youtube ||
+						stegaClean(course.youtube) ||
+						stegaClean(firstLesson?.youtube) ||
 						"https://www.youtube.com/@codingcatdev/playlists?sub_confirmation=1"
 					}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="inline-flex items-center gap-2 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:border-[#FF0000] hover:bg-[#FEF2F2] hover:text-[#DC2626] dark:border-white/25 dark:bg-[#131B2E] dark:text-white dark:hover:border-red-400"
+					class="inline-flex items-center gap-2 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:border-[#FF0000] hover:bg-[#FEF2F2] hover:text-[#DC2626] dark:border-white/25 dark:bg-[#281E36] dark:text-white dark:hover:border-red-400"
 				>
-					<span>▶ Watch Course Playlist on YouTube ↗</span>
+					<span>Watch Course Playlist on YouTube ↗</span>
 				</a>
 				{
 					firstLesson?.slug && (
@@ -211,9 +263,9 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 				<section id="course-lessons-section" class="my-10">
 					<div class="mb-6 flex flex-wrap items-end justify-between gap-3">
 						<h2 class="font-display text-3xl font-black text-[#2A1155] dark:text-white">
-							course lessons<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+							Course Lessons<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 						</h2>
-						<span class="font-mono text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">
+						<span class="font-sans text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">
 							{sections.length} {sections.length === 1 ? "Section" : "Sections"} &middot; {allLessons.length} {allLessons.length === 1 ? "Lesson" : "Lessons"}
 						</span>
 					</div>
@@ -235,17 +287,18 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 												? `/course/${slug}/lesson/${lesson.slug}`
 												: null;
 											const hasVideo = Boolean(
-												lesson?.youtube || lesson?.videoCloudinary?.asset?._ref,
+												stegaClean(lesson?.youtube) ||
+													isVideoFileRef(lesson?.videoCloudinary?.asset?._ref),
 											);
 											return (
 												<li class="min-w-0">
 													{lessonHref ? (
 														<a
 															href={lessonHref}
-															class="group flex h-full min-w-0 max-w-full flex-col justify-between gap-3 overflow-hidden rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#F3E8FF]/60 dark:border-white/20 dark:bg-[#0B1326] dark:hover:border-[#C084FC] dark:hover:bg-[#131B2E]"
+															class="group flex h-full min-w-0 max-w-full flex-col justify-between gap-3 overflow-hidden rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#F3E8FF]/60 dark:border-white/20 dark:bg-[#1D1528] dark:hover:border-[#C084FC] dark:hover:bg-[#281E36]"
 														>
 															<div class="flex min-w-0 items-start gap-3">
-																<span class="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md border border-[#7C3AED]/40 bg-[#EDE9FE] px-2 py-0.5 font-mono text-xs font-extrabold text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-[#C084FC]">
+																<span class="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md border border-[#7C3AED]/40 bg-[#EDE9FE] px-2 py-0.5 font-sans text-xs font-extrabold text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-[#C084FC]">
 																	{sIdx + 1}.{lIdx + 1}
 																</span>
 																<div class="min-w-0 flex-1">
@@ -269,9 +322,9 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 																	</div>
 																</div>
 															</div>
-															<div class="flex items-center justify-between border-t border-[#2A1155]/10 pt-2.5 font-mono text-[11px] font-bold text-[#7C3AED] dark:border-white/10 dark:text-[#C084FC]">
+															<div class="flex items-center justify-between border-t border-[#2A1155]/10 pt-2.5 font-sans text-[11px] font-bold text-[#7C3AED] dark:border-white/10 dark:text-[#C084FC]">
 																<span>
-																	{hasVideo ? "▶ Video + Lesson" : "📖 Written Lesson"}
+																	{hasVideo ? "Video + Lesson" : "Written Lesson"}
 																</span>
 																<span class="transition group-hover:translate-x-0.5">
 																	Start Lesson →
@@ -279,8 +332,8 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 															</div>
 														</a>
 													) : (
-														<div class="flex min-w-0 items-start gap-3 rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm dark:border-white/20 dark:bg-[#0B1326]">
-															<span class="shrink-0 font-mono text-xs font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
+														<div class="flex min-w-0 items-start gap-3 rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] p-4 shadow-sketch-sm dark:border-white/20 dark:bg-[#1D1528]">
+															<span class="shrink-0 font-sans text-xs font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
 																{sIdx + 1}.{lIdx + 1}
 															</span>
 															<span class="min-w-0 break-words font-bold text-[#2A1155] dark:text-slate-100">
@@ -304,7 +357,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 			sanitizedContent.length > 0 && (
 				<section id="course-overview-section" class="my-12">
 					<h2 class="mb-6 font-display text-3xl font-black text-[#2A1155] dark:text-white">
-						course overview<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+						Course Overview<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
 					</h2>
 					<PortableTextContent
 						value={sanitizedContent}
@@ -319,7 +372,7 @@ const sanitizedContent = (course.content ?? []).filter((block) => {
 		more.length > 0 && (
 			<aside class="mx-auto max-w-4xl">
 				<hr class="my-12 border-t-2 border-dashed border-[#2A1155]/25 dark:border-white/15" />
-				<SectionHeader title="related deep dives" href="/blog" />
+				<SectionHeader title="Related Deep Dives" href="/blog" />
 				<ContentGrid items={more as unknown as ContentListItem[]} />
 			</aside>
 		)

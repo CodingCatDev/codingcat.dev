@@ -10,8 +10,9 @@ import Header from "@/components/Header.astro";
 import JsonLd from "@/components/JsonLd.astro";
 import SocialMeta from "@/components/SocialMeta.astro";
 import ThemeScript from "@/components/ThemeScript.astro";
-import { fallbackOgImage, type OgFallback } from "@/lib/og";
+import { settingsQuery } from "@/lib/sanity/queries";
 import { absoluteUrl } from "@/lib/site";
+import { resolveSiteSocialImage, type SocialImage } from "@/lib/social-cover";
 import {
 	buildGraph,
 	organizationSchema,
@@ -23,7 +24,7 @@ interface Props {
 	ogTitle?: string | null;
 	description?: string | null;
 	ogDescription?: string | null;
-	image?: { url: string; alt?: string; width?: number; height?: number } | null;
+	image?: SocialImage | null;
 	type?: "website" | "article";
 	twitterCard?: string | null;
 	publishedAt?: string | null;
@@ -32,12 +33,6 @@ interface Props {
 	canonical?: string | URL;
 	noindex?: boolean;
 	robots?: string;
-	/**
-	 * Used to generate an OG card when `image` is absent. When omitted, a
-	 * default branded OG card is generated automatically from `title` and
-	 * `description` so every route ships a 1200×630 social preview image.
-	 */
-	ogFallback?: OgFallback;
 	/** Extra JSON-LD nodes merged into the site-wide @graph. */
 	schema?: Array<Record<string, unknown> & { "@type": string }>;
 	/** Full-bleed pages opt out of the default container. */
@@ -58,7 +53,6 @@ const {
 	canonical,
 	noindex,
 	robots,
-	ogFallback,
 	schema = [],
 	bare = false,
 } = Astro.props;
@@ -66,15 +60,19 @@ const {
 const origin = Astro.locals.siteUrl.origin;
 const preview = Astro.locals.sanity.preview.enabled;
 
-const socialImage =
-	image ??
-	fallbackOgImage(
-		origin,
-		ogFallback ?? {
-			title: ogTitle ?? title,
-			subtitle: ogDescription ?? description,
-		},
-	);
+const settingsDoc = !image?.url
+	? await Astro.locals.sanity.loadQuery(settingsQuery)
+	: null;
+const settingsOgImage = settingsDoc?.ogImage
+	? Astro.locals.sanity.resolveOpenGraphImage(settingsDoc.ogImage, 1200, 630)
+	: undefined;
+
+const { image: socialImage, status: ogStatus } = resolveSiteSocialImage({
+	image,
+	settingsOgImage,
+	fallbackAlt: ogTitle ?? title,
+});
+Astro.response.headers.set("X-CodingCat-OG-Status", ogStatus);
 
 const graph = buildGraph([
 	organizationSchema(origin, absoluteUrl("/icon.svg", origin)),
@@ -109,16 +107,8 @@ const graph = buildGraph([
 			})();
 		</script>
 		<Font cssVariable="--font-inter" preload />
-		<Font cssVariable="--font-nunito" preload />
-		<Font cssVariable="--font-caveat" />
+		<Font cssVariable="--font-jakarta" preload />
 		<Font cssVariable="--font-mono" />
-		<link
-			rel="preload"
-			href="/fonts/Virgil.woff2"
-			as="font"
-			type="font/woff2"
-			crossorigin="anonymous"
-		/>
 		<SocialMeta
 			title={title}
 			ogTitle={ogTitle}

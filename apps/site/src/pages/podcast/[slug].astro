@@ -1,4 +1,6 @@
 ---
+import { stegaClean } from "@sanity/client/stega";
+import AjHeadphones from "@/components/icons/AjHeadphones.astro";
 import Avatar from "@/components/Avatar.astro";
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
@@ -35,6 +37,7 @@ import {
 	videoObjectSchema,
 } from "@/lib/structured-data";
 import { matchTopicsForText } from "@/lib/topics";
+import { youtubeId } from "@/lib/youtube";
 
 const { sanity } = Astro.locals;
 const { slug } = Astro.params;
@@ -79,16 +82,124 @@ const ogSocialImage = podcast.ogImage
 	: podcast.coverImage
 		? sanity.resolveOpenGraphImage(podcast.coverImage, 1200, 630)
 		: undefined;
-const ogCardImageUrl = sanity
-	.urlForImage(podcast.coverImage ?? undefined)
-	?.width(640)
-	.height(360)
-	.fit("crop")
-	.url();
 const authors = podcast.author ?? [];
 const guests = podcast.guest ?? [];
 const audioUrl = podcast.spotify?.enclosures?.at(0)?.url;
-const transcriptText = podcast.transcript?.summary || undefined;
+const cleanYoutube = stegaClean(podcast.youtube) ?? undefined;
+const ytId = youtubeId(cleanYoutube);
+
+function formatChapterTimestamp(totalSeconds: number): string {
+	const hrs = Math.floor(totalSeconds / 3600);
+	const mins = Math.floor((totalSeconds % 3600) / 60);
+	const secs = Math.floor(totalSeconds % 60);
+	if (hrs > 0) {
+		return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+	}
+	return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+function formatTranscriptParagraphs(rawText: string): string[] {
+	const text = rawText.trim();
+	if (!text) {
+		return [];
+	}
+
+	const splitOversizedChunk = (chunk: string, maxWords = 100): string[] => {
+		const words = chunk.split(/\s+/).filter(Boolean);
+		if (words.length <= maxWords) {
+			return words.length > 0 ? [words.join(" ")] : [];
+		}
+		const chunks: string[] = [];
+		for (let i = 0; i < words.length; i += maxWords) {
+			chunks.push(words.slice(i, i + maxWords).join(" "));
+		}
+		return chunks;
+	};
+
+	if (text.includes(">>")) {
+		const turns = text
+			.split(/\s*>>\s*/g)
+			.map((part) => part.replace(/\s+/g, " ").trim())
+			.filter(Boolean)
+			.flatMap((part) => splitOversizedChunk(part, 140));
+		if (turns.length > 0) {
+			return turns;
+		}
+	}
+
+	const doubleNewlineParts = text
+		.split(/\n{2,}/)
+		.map((part) => part.replace(/\s+/g, " ").trim())
+		.filter(Boolean);
+	if (doubleNewlineParts.length > 1) {
+		return doubleNewlineParts.flatMap((part) => splitOversizedChunk(part, 140));
+	}
+
+	const sentences = text.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) ?? [text];
+	const paragraphs: string[] = [];
+	let buffer = "";
+	let sentenceCount = 0;
+
+	for (let idx = 0; idx < sentences.length; idx++) {
+		const cleaned = sentences[idx].replace(/\s+/g, " ").trim();
+		if (!cleaned) {
+			continue;
+		}
+		const cleanedWords = cleaned.split(/\s+/).length;
+		if (cleanedWords > 100) {
+			if (buffer) {
+				paragraphs.push(...splitOversizedChunk(buffer, 100));
+				buffer = "";
+				sentenceCount = 0;
+			}
+			paragraphs.push(...splitOversizedChunk(cleaned, 100));
+			continue;
+		}
+		buffer += (buffer ? " " : "") + cleaned;
+		sentenceCount += 1;
+		const bufferWords = buffer.split(/\s+/).length;
+		if (
+			sentenceCount >= 4 ||
+			bufferWords >= 100 ||
+			idx === sentences.length - 1
+		) {
+			paragraphs.push(buffer);
+			buffer = "";
+			sentenceCount = 0;
+		}
+	}
+	if (buffer) {
+		paragraphs.push(...splitOversizedChunk(buffer, 100));
+	}
+	return paragraphs;
+}
+
+const rawChapters = stegaClean(podcast.transcript?.chapters) ?? [];
+const chapters = Array.isArray(rawChapters)
+	? rawChapters
+			.flatMap((ch) => {
+				if (
+					!ch ||
+					typeof ch.start !== "number" ||
+					!Number.isFinite(ch.start) ||
+					!ch.title?.trim()
+				) {
+					return [];
+				}
+				const start = Math.max(0, Math.floor(ch.start));
+				return [
+					{
+						title: ch.title.trim(),
+						start,
+						timestamp: ch.timestamp?.trim() || formatChapterTimestamp(start),
+					},
+				];
+			})
+			.sort((a, b) => a.start - b.start)
+	: [];
+const cleanFullText = stegaClean(podcast.transcript?.fullText) ?? "";
+const transcriptParagraphs = formatTranscriptParagraphs(cleanFullText);
+const transcriptText = stegaClean(podcast.transcript?.summary) || undefined;
 const matchedTopics = matchTopicsForText(
 	`${podcast.title ?? ""} ${podcast.excerpt ?? ""}`,
 );
@@ -97,7 +208,7 @@ const podcastWithRelated = podcast as typeof podcast & {
 	relatedVideo?: ExplicitRelatedVideo | null;
 	relatedContent?: RelatedCandidate[] | null;
 };
-const resolvedRelatedVideo = !podcast.youtube
+const resolvedRelatedVideo = !cleanYoutube
 	? resolveRelatedVideo(podcastWithRelated, candidates, matchedTopics)
 	: null;
 const more = resolveRelatedContentList(podcastWithRelated, candidates, {
@@ -105,7 +216,7 @@ const more = resolveRelatedContentList(podcastWithRelated, candidates, {
 	preferSameType: true,
 	currentTopics: matchedTopics,
 });
-const videoSchema = podcast.youtube
+const videoSchema = cleanYoutube
 	? videoObjectSchema(
 			origin,
 			{
@@ -113,9 +224,10 @@ const videoSchema = podcast.youtube
 				description: podcast.excerpt,
 				uploadDate: podcast.date,
 				thumbnailUrl: coverThumbnail?.url,
-				youtubeUrl: podcast.youtube,
+				youtubeUrl: cleanYoutube,
 				durationSeconds: podcast.transcript?.durationSeconds,
 				transcript: transcriptText,
+				chapters,
 			},
 			path,
 		)
@@ -127,14 +239,6 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 	title={podcast.title}
 	description={podcast.excerpt}
 	image={ogSocialImage}
-	ogFallback={{
-		title: podcast.title,
-		subtitle: podcast.excerpt,
-		type: "Podcast",
-		author: authors[0]?.title,
-		episode: podcast.episode,
-		image: ogCardImageUrl,
-	}}
 	type="article"
 	publishedAt={podcast.date}
 	modifiedAt={podcast._updatedAt}
@@ -148,10 +252,13 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 				excerpt: podcast.excerpt,
 				date: podcast.date,
 				imageUrl: coverThumbnail?.url,
+				episodeNumber: (podcast as any).episodeNumber,
 				season: podcast.season,
-				episode: podcast.episode,
+				episode: (podcast as any).episodeNumber ?? podcast.episode,
 				audioUrl,
 				transcript: transcriptText,
+				authors,
+				guests,
 			},
 			path,
 		),
@@ -185,35 +292,37 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 		{isDraftPreview && (
 			<div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-amber-500/40 bg-amber-500/10 px-5 py-3.5 text-xs">
 				<div class="flex flex-wrap items-center gap-2.5">
-					<span class="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-						👁️ Draft Episode Preview
+					<span class="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+						Draft Episode Preview
 					</span>
 					<span class="font-semibold text-foreground">
 						Viewing unpublished Sanity draft ({(podcast as any).workflowStage || "in post-production"}). Review show notes, unlisted rough cut, and speaker links before release.
 					</span>
 				</div>
-				{podcast.youtube && (
+				{cleanYoutube && (
 					<a
-						href={podcast.youtube}
+						href={cleanYoutube}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-card px-3 py-1.5 font-mono text-[11px] font-bold text-foreground hover:bg-muted transition-colors"
+						class="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-card px-3 py-1.5 font-sans text-[11px] font-bold text-foreground hover:bg-muted transition-colors"
 					>
-						▶ Open Unlisted YouTube Video &nearr;
+						Open Unlisted YouTube Video &nearr;
 					</a>
 				)}
 			</div>
 		)}
 		{/* Episode Badge & Matched Vendor / Topic Pills */}
 		<div class="mb-4 flex flex-wrap items-center gap-2">
-			<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
-				🎧 Podcast Episode
-				{podcast.season && podcast.episode
-					? ` · S${podcast.season}E${podcast.episode}`
-					: ""}
+			<span class="inline-flex items-center gap-2 rounded-full border-2 border-[#2A1155] bg-[#EDE9FE] px-4 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#7C3AED] dark:border-purple-400/40 dark:bg-purple-950/60 dark:text-purple-200 hand-border shadow-sketch-sm">
+				Podcast Episode
+				{(podcast as any).episodeNumber
+					? ` · #${(podcast as any).episodeNumber}`
+					: podcast.season && podcast.episode
+						? ` · S${podcast.season}E${podcast.episode}`
+						: ""}
 			</span>
 			{podcast.date && (
-				<span class="rounded-full border border-[#2A1155]/30 bg-white px-3.5 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#2A1155] dark:border-white/20 dark:bg-[#131B2E] dark:text-slate-200">
+				<span class="rounded-full border border-[#2A1155]/30 bg-white px-3.5 py-1 font-sans text-xs font-extrabold uppercase tracking-wider text-[#2A1155] dark:border-white/20 dark:bg-[#281E36] dark:text-slate-200">
 					<FormattedDate dateString={podcast.date} />
 				</span>
 			)}
@@ -229,11 +338,11 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 			{podcast.title}
 		</h1>
 
-		<div class="mb-8 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#2A1155] shadow-sketch dark:border-white/25 dark:bg-[#060E20] md:mb-12">
+		<div class="mb-8 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#2A1155] shadow-sketch dark:border-white/25 dark:bg-[#140E1C] md:mb-12">
 			<CoverMedia
 				image={podcast.coverImage}
 				video={podcast.videoCloudinary}
-				youtube={podcast.youtube}
+				youtube={cleanYoutube}
 			/>
 		</div>
 
@@ -261,13 +370,13 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 				</div>
 
 				{
-					(podcast.transcript || podcast.youtube) && (
+					(podcast.transcript || cleanYoutube) && (
 						<div class="flex flex-wrap items-center gap-3">
 							<TranscriptModal
 								title={podcast.title}
 								slug={podcast.slug}
 								transcriptId={podcast.transcript?._id}
-								youtube={podcast.youtube}
+								youtube={cleanYoutube}
 							/>
 						</div>
 					)
@@ -277,10 +386,86 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 			<PodcastListen
 				title={podcast.title}
 				audioUrl={audioUrl}
-				youtube={podcast.youtube}
+				youtube={cleanYoutube}
 				spotifyLink={podcast.spotify?.link}
 				listenLinks={podcast.listenLinks}
 			/>
+
+			{
+				ytId && chapters.length > 0 && (
+					<section
+						id="youtube-chapters"
+						aria-label="YouTube Chapters"
+						class="duo-card hand-border my-8 p-6 sm:p-8"
+					>
+						<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+							<div class="flex items-center gap-3">
+								<AjHeadphones cls="block size-9 shrink-0" />
+								<div>
+									<h2 class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
+										YouTube Chapters<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+									</h2>
+									<p class="font-sans text-xs font-semibold text-[#2A1155]/70 dark:text-slate-300">
+										Jump directly to any topic in the episode player or open at that timestamp on YouTube.
+									</p>
+								</div>
+							</div>
+							<span class="rounded-full border border-[#2A1155]/25 bg-[#EDE9FE] px-3 py-1 font-sans text-xs font-extrabold text-[#7C3AED] dark:border-purple-400/35 dark:bg-purple-950/60 dark:text-[#C084FC]">
+								{chapters.length} {chapters.length === 1 ? "Chapter" : "Chapters"}
+							</span>
+						</div>
+
+						<ol class="divide-y divide-[#2A1155]/15 dark:divide-white/15">
+							{chapters.map((chapter) => {
+								const externalChapterUrl = `https://www.youtube.com/watch?v=${ytId}&t=${chapter.start}s`;
+								return (
+									<li class="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+										<div class="flex min-w-0 items-center gap-3">
+											<span class="shrink-0 rounded-lg border border-[#2A1155]/30 bg-[#FAF9FC] px-2.5 py-1 font-mono text-xs font-bold text-[#7C3AED] dark:border-purple-400/35 dark:bg-[#1D1528] dark:text-[#C084FC]">
+												{chapter.timestamp}
+											</span>
+											<span class="min-w-0 break-words font-sans text-sm font-bold text-[#2A1155] dark:text-slate-100">
+												{chapter.title}
+											</span>
+										</div>
+
+										<div class="flex shrink-0 flex-wrap items-center gap-2">
+											<button
+												type="button"
+												data-yt-seek-id={ytId}
+												data-yt-seek-start={chapter.start}
+												class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-[#FAF9FC] px-3 py-1.5 font-display text-xs font-black text-[#2A1155] shadow-sketch-sm transition hover:-translate-y-0.5 hover:border-[#7C3AED] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-white dark:hover:border-[#C084FC] dark:hover:bg-purple-950/60"
+											>
+												<svg
+													class="size-3.5 text-[#7C3AED] dark:text-[#C084FC]"
+													viewBox="0 0 24 24"
+													fill="currentColor"
+													aria-hidden="true"
+												>
+													<path d="M8 5v14l11-7z" />
+												</svg>
+												<span>Play from timestamp</span>
+											</button>
+											<a
+												href={externalChapterUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												data-track="youtube_outbound"
+												data-track-label="chapter_external"
+												data-track-target={externalChapterUrl}
+												class="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#2A1155]/30 bg-white px-3 py-1.5 font-sans text-xs font-bold text-[#2A1155] transition hover:border-[#FF0000] hover:bg-[#FEF2F2] hover:text-[#DC2626] dark:border-white/20 dark:bg-[#281E36] dark:text-slate-200 dark:hover:border-red-400 dark:hover:text-red-300"
+												aria-label={`Watch ${chapter.title} at ${chapter.timestamp} on YouTube`}
+											>
+												<span>YouTube &amp;t={chapter.start}s &nearr;</span>
+											</a>
+										</div>
+									</li>
+								);
+							})}
+						</ol>
+					</section>
+				)
+			}
 		</div>
 
 		{
@@ -302,29 +487,58 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 		</div>
 
 		{
-			podcast.transcript?.summary && (
+			transcriptText && (
 				<section class="duo-card hand-border my-8 p-6">
 					<h2 class="mb-3 font-display text-xl font-black text-[#2A1155] dark:text-white">
-						✏️ Episode Summary
+						Episode Summary
 					</h2>
 					<p class="leading-relaxed text-[#2A1155]/80 dark:text-slate-300">
-						{podcast.transcript.summary}
+						{transcriptText}
 					</p>
 				</section>
 			)
 		}
 
 		{
-			!podcast.youtube && resolvedRelatedVideo && (
-				<section class="my-10 rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] p-6 shadow-sketch dark:border-white/25 dark:bg-[#131B2E]">
+			transcriptParagraphs.length > 0 && (
+				<section
+					id="episode-transcript"
+					aria-label="Full Episode Transcript"
+					class="duo-card hand-border my-10 p-6 sm:p-8"
+				>
+					<div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#2A1155]/15 pb-4 dark:border-white/15">
+						<div class="flex items-center gap-3">
+							<AjHeadphones cls="block size-10 shrink-0" />
+							<div>
+								<h2 class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
+									Full Episode Transcript<span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+								</h2>
+								<p class="font-sans text-xs font-semibold text-[#2A1155]/70 dark:text-slate-300">
+									Complete spoken conversation from this podcast episode.
+								</p>
+							</div>
+						</div>
+					</div>
+					<div class="space-y-4 font-sans text-base leading-relaxed text-[#2A1155]/90 dark:text-slate-200">
+						{transcriptParagraphs.map((paragraph) => (
+							<p>{paragraph}</p>
+						))}
+					</div>
+				</section>
+			)
+		}
+
+		{
+			!cleanYoutube && resolvedRelatedVideo && (
+				<section class="my-10 rounded-3xl border-2 border-[#2A1155] bg-[#FAF9FC] p-6 shadow-sketch dark:border-white/25 dark:bg-[#281E36]">
 					<div class="mb-4 flex flex-wrap items-start justify-between gap-3">
 						<div>
 							<div class="flex flex-wrap items-center gap-2">
-								<span class="inline-flex items-center gap-1.5 rounded-full border border-[#FF0000]/40 bg-[#FF0000]/10 px-3 py-0.5 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#DC2626] dark:border-[#FF0000]/50 dark:bg-[#FF0000]/20 dark:text-red-300">
-									▶ Watch on @CodingCatDev YouTube
+								<span class="inline-flex items-center gap-1.5 rounded-full border border-[#FF0000]/40 bg-[#FF0000]/10 px-3 py-0.5 font-sans text-[11px] font-extrabold uppercase tracking-wider text-[#DC2626] dark:border-[#FF0000]/50 dark:bg-[#FF0000]/20 dark:text-red-300">
+									Watch on @CodingCatDev YouTube
 								</span>
 								{resolvedRelatedVideo.contentTypeLabel && (
-									<span class="inline-flex items-center rounded-full border border-[#7C3AED]/35 bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#4C1D95] dark:border-purple-400/35 dark:bg-purple-950/70 dark:text-purple-200">
+									<span class="inline-flex items-center rounded-full border border-[#7C3AED]/35 bg-[#EDE9FE] px-2.5 py-0.5 font-sans text-[11px] font-bold text-[#4C1D95] dark:border-purple-400/35 dark:bg-purple-950/70 dark:text-purple-200">
 										{resolvedRelatedVideo.contentTypeLabel}
 									</span>
 								)}
@@ -339,7 +553,7 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 						{resolvedRelatedVideo.href && (
 							<a
 								href={resolvedRelatedVideo.href}
-								class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#2A1155] shadow-sketch-sm transition hover:border-[#7C3AED] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#0B1326] dark:text-white dark:hover:border-[#C084FC]"
+								class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-[#2A1155] bg-white px-3.5 py-1.5 font-sans text-xs font-extrabold text-[#2A1155] shadow-sketch-sm transition hover:border-[#7C3AED] hover:bg-[#EDE9FE] hover:text-[#7C3AED] dark:border-white/25 dark:bg-[#1D1528] dark:text-white dark:hover:border-[#C084FC]"
 							>
 								<span>View Full Page →</span>
 							</a>
@@ -364,7 +578,7 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 		more.length > 0 && (
 			<aside class="mb-24">
 				<SectionHeader
-					title="related episodes"
+					title="Related Episodes"
 					href="/podcasts"
 					linkText="All Episodes"
 				/>
@@ -373,3 +587,69 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 		)
 	}
 </BaseLayout>
+
+<script>
+	if (!(window as unknown as { __ccChapterSeekInit?: boolean }).__ccChapterSeekInit) {
+		(window as unknown as { __ccChapterSeekInit?: boolean }).__ccChapterSeekInit = true;
+		document.addEventListener("click", (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) {
+				return;
+			}
+			const btn = target.closest<HTMLButtonElement>("button[data-yt-seek-id]");
+			if (!btn) {
+				return;
+			}
+			const ytId = btn.dataset.ytSeekId;
+			if (!ytId) {
+				return;
+			}
+			const startSec = Math.max(0, Number.parseInt(btn.dataset.ytSeekStart ?? "0", 10) || 0);
+
+			(window as unknown as { ccTrack?: (type: string, detail?: Record<string, unknown>) => void }).ccTrack?.(
+				"youtube_embed_play",
+				{
+					target: ytId,
+					label: `chapter_${startSec}`,
+				},
+			);
+
+			const embed = document.querySelector<HTMLElement>(`.yt-embed[data-yt="${ytId}"]`);
+			if (!embed) {
+				window.open(
+					`https://www.youtube.com/watch?v=${ytId}&t=${startSec}s`,
+					"_blank",
+					"noopener,noreferrer",
+				);
+				return;
+			}
+
+			embed.dataset.ytStart = String(startSec);
+			const nextSrc = `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&enablejsapi=1&fs=1&start=${startSec}`;
+			const existingIframe = embed.querySelector("iframe");
+			if (!existingIframe) {
+				const iframe = document.createElement("iframe");
+				iframe.src = nextSrc;
+				iframe.allow =
+					"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+				iframe.allowFullscreen = true;
+				iframe.title = embed.dataset.ytTitle || "YouTube video player";
+				iframe.className = "absolute inset-0 size-full border-0";
+				embed.replaceChildren(iframe);
+			} else if (existingIframe.src === nextSrc) {
+				existingIframe.contentWindow?.postMessage(
+					JSON.stringify({ event: "command", func: "seekTo", args: [startSec, true] }),
+					"*",
+				);
+				existingIframe.contentWindow?.postMessage(
+					JSON.stringify({ event: "command", func: "playVideo", args: [] }),
+					"*",
+				);
+			} else {
+				existingIframe.src = nextSrc;
+			}
+
+			embed.scrollIntoView({ behavior: "smooth", block: "center" });
+		});
+	}
+</script>

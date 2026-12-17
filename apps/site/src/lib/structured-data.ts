@@ -1,22 +1,31 @@
+import { stegaClean } from "@sanity/client/stega";
 import { absoluteUrl, SITE_NAME } from "./site";
 import { youtubeId } from "./youtube";
+
+function cleanText(val?: string | null): string | undefined {
+	if (val == null) {
+		return undefined;
+	}
+	const trimmed = stegaClean(val).trim();
+	return trimmed ? trimmed : undefined;
+}
 
 function cleanDescription(
 	desc?: string | null,
 	fallback?: string | null,
 ): string | undefined {
-	const trimmed = desc?.trim();
+	const trimmed = cleanText(desc);
 	if (trimmed && trimmed.toLowerCase() !== "fix me") {
 		return trimmed;
 	}
-	const fb = fallback?.trim();
+	const fb = cleanText(fallback);
 	return fb && fb.toLowerCase() !== "fix me" ? fb : undefined;
 }
 
 /**
  * JSON-LD builders, ported from the Next app's lib/structured-data.ts.
  *
- * The `schema-dts` types are deliberately not carried over — they cost a
+ * The `schema-dts` types are deliberately not carried over: they cost a
  * dependency and a great deal of type gymnastics (the Next version needed a
  * triple cast to build a @graph) to describe objects that are serialized to
  * a string immediately. The shapes below are the ones actually emitted.
@@ -37,14 +46,22 @@ export function buildGraph(nodes: Node[]) {
 
 export const orgId = (origin: string) => `${origin}/#organization`;
 export const websiteId = (origin: string) => `${origin}/#website`;
+export const personId = (
+	origin: string,
+	slug: string,
+	kind: "author" | "guest" = "author",
+) => `${origin}/${kind}/${cleanText(slug) ?? slug}#person`;
 
 export function organizationSchema(origin: string, logoUrl?: string): Node {
+	const cleanLogoUrl = cleanText(logoUrl);
 	return {
 		"@type": "Organization",
 		"@id": orgId(origin),
 		name: SITE_NAME,
 		url: origin,
-		...(logoUrl ? { logo: { "@type": "ImageObject", url: logoUrl } } : {}),
+		...(cleanLogoUrl
+			? { logo: { "@type": "ImageObject", url: cleanLogoUrl } }
+			: {}),
 		sameAs: [
 			"https://www.youtube.com/@CodingCatDev",
 			"https://twitter.com/CodingCatDev",
@@ -82,10 +99,51 @@ export function breadcrumbSchema(
 		itemListElement: crumbs.map((crumb, index) => ({
 			"@type": "ListItem",
 			position: index + 1,
-			name: crumb.name,
-			item: absoluteUrl(crumb.path, origin),
+			name: cleanText(crumb.name) ?? crumb.name,
+			item: absoluteUrl(cleanText(crumb.path) ?? crumb.path, origin),
 		})),
 	};
+}
+
+export interface PersonRefInput {
+	title?: string | null;
+	slug?: string | null;
+	socials?: Record<string, unknown> | null;
+	websites?: unknown[] | null;
+}
+
+function buildPersonNode(
+	origin: string,
+	person: PersonRefInput,
+	kind: "author" | "guest" = "author",
+): Node | null {
+	const name = cleanText(person.title);
+	if (!name) {
+		return null;
+	}
+	const cleanSlug = cleanText(person.slug);
+	const sameAs = collectProfileUrls(person.socials, person.websites);
+	return {
+		"@type": "Person",
+		...(cleanSlug
+			? {
+					"@id": personId(origin, cleanSlug, kind),
+					url: absoluteUrl(`/${kind}/${cleanSlug}`, origin),
+				}
+			: {}),
+		name,
+		...(sameAs.length ? { sameAs } : {}),
+	};
+}
+
+function buildPersonNodes(
+	origin: string,
+	people: Array<PersonRefInput> | null | undefined,
+	kind: "author" | "guest" = "author",
+): Node[] {
+	return (people ?? [])
+		.map((person) => buildPersonNode(origin, person, kind))
+		.filter((node): node is Node => Boolean(node));
 }
 
 interface ArticleInput {
@@ -94,7 +152,7 @@ interface ArticleInput {
 	date?: string | null;
 	_updatedAt?: string | null;
 	imageUrl?: string;
-	authors?: Array<{ title?: string | null; slug?: string | null }> | null;
+	authors?: Array<PersonRefInput> | null;
 	articleType?: "TechArticle" | "Article";
 }
 
@@ -103,25 +161,22 @@ export function articleSchema(
 	content: ArticleInput,
 	path: string,
 ): Node {
-	const url = absoluteUrl(path, origin);
-	const authors = (content.authors ?? [])
-		.filter((a): a is { title: string; slug?: string | null } =>
-			Boolean(a?.title),
-		)
-		.map((a) => ({
-			"@type": "Person",
-			name: a.title,
-			...(a.slug ? { url: absoluteUrl(`/author/${a.slug}`, origin) } : {}),
-		}));
+	const cleanPath = cleanText(path) ?? path;
+	const url = absoluteUrl(cleanPath, origin);
+	const title = cleanText(content.title);
+	const datePublished = cleanText(content.date);
+	const dateModified = cleanText(content._updatedAt);
+	const imageUrl = cleanText(content.imageUrl);
+	const authors = buildPersonNodes(origin, content.authors, "author");
 
 	return {
 		"@type": content.articleType ?? "TechArticle",
 		"@id": `${url}#article`,
-		headline: content.title ?? undefined,
-		description: cleanDescription(content.excerpt, content.title),
-		...(content.imageUrl ? { image: content.imageUrl } : {}),
-		...(content.date ? { datePublished: content.date } : {}),
-		...(content._updatedAt ? { dateModified: content._updatedAt } : {}),
+		headline: title,
+		description: cleanDescription(content.excerpt, title),
+		...(imageUrl ? { image: imageUrl } : {}),
+		...(datePublished ? { datePublished } : {}),
+		...(dateModified ? { dateModified } : {}),
 		...(authors.length ? { author: authors } : {}),
 		publisher: { "@id": orgId(origin) },
 		mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -148,8 +203,11 @@ function collectProfileUrls(
 ): string[] {
 	const urls: string[] = [];
 	const pushIfUrl = (value: unknown) => {
-		if (typeof value === "string" && value.startsWith("http")) {
-			urls.push(value);
+		if (typeof value === "string") {
+			const cleaned = stegaClean(value).trim();
+			if (cleaned.startsWith("http")) {
+				urls.push(cleaned);
+			}
 		}
 	};
 	if (socials) {
@@ -174,18 +232,28 @@ export function personSchema(
 	content: PersonInput,
 	path: string,
 ): Node {
-	const url = absoluteUrl(path, origin);
+	const cleanPath = cleanText(path) ?? path;
+	const url = absoluteUrl(cleanPath, origin);
 	const sameAs = collectProfileUrls(content.socials, content.websites);
+	const name = cleanText(content.title);
+	const description = cleanText(content.excerpt);
+	const imageUrl = cleanText(content.imageUrl);
 
 	return {
 		"@type": "Person",
 		"@id": `${url}#person`,
-		name: content.title ?? undefined,
-		description: content.excerpt ?? undefined,
-		...(content.imageUrl ? { image: content.imageUrl } : {}),
+		name,
+		description,
+		...(imageUrl ? { image: imageUrl } : {}),
 		...(sameAs.length ? { sameAs } : {}),
 		url,
 	};
+}
+
+export interface VideoChapterInput {
+	title?: string | null;
+	start?: number | null;
+	timestamp?: string | null;
 }
 
 export function videoObjectSchema(
@@ -198,14 +266,22 @@ export function videoObjectSchema(
 		youtubeUrl?: string | null;
 		durationSeconds?: number | null;
 		transcript?: string | null;
+		chapters?: Array<VideoChapterInput> | null;
 	},
 	path: string,
 ): Node | null {
-	if (!video.youtubeUrl) {
+	const rawYoutubeUrl = cleanText(video.youtubeUrl);
+	if (!rawYoutubeUrl) {
 		return null;
 	}
 
-	const url = absoluteUrl(path, origin);
+	const cleanPath = cleanText(path) ?? path;
+	const url = absoluteUrl(cleanPath, origin);
+	const title = cleanText(video.title);
+	const uploadDate = cleanText(video.uploadDate);
+	const thumbnailUrl = cleanText(video.thumbnailUrl);
+	const transcript = cleanText(video.transcript);
+
 	// Format ISO 8601 duration: PT#M#S or PT#S
 	let durationIso: string | undefined;
 	if (video.durationSeconds && video.durationSeconds > 0) {
@@ -225,27 +301,83 @@ export function videoObjectSchema(
 		durationIso = d;
 	}
 
-	const ytId = youtubeId(video.youtubeUrl);
+	const ytId = youtubeId(rawYoutubeUrl);
 	const resolvedThumb =
-		video.thumbnailUrl ||
+		thumbnailUrl ||
 		(ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : undefined);
+	const watchUrl = ytId
+		? `https://www.youtube.com/watch?v=${ytId}`
+		: rawYoutubeUrl;
 	const embedUrl = ytId
 		? `https://www.youtube.com/embed/${ytId}?rel=0`
-		: video.youtubeUrl
+		: rawYoutubeUrl
 				.replace("watch?v=", "embed/")
 				.replace("youtu.be/", "www.youtube.com/embed/");
+
+	const totalDuration =
+		typeof video.durationSeconds === "number" &&
+		Number.isFinite(video.durationSeconds) &&
+		video.durationSeconds > 0
+			? Math.floor(video.durationSeconds)
+			: undefined;
+
+	const validChapters = (video.chapters ?? [])
+		.flatMap((ch) => {
+			if (!ch || typeof ch.start !== "number" || !Number.isFinite(ch.start)) {
+				return [];
+			}
+			const cleanTitle = cleanText(ch.title);
+			if (!cleanTitle) {
+				return [];
+			}
+			return [
+				{
+					title: cleanTitle,
+					startOffset: Math.max(0, Math.floor(ch.start)),
+				},
+			];
+		})
+		.sort((a, b) => a.startOffset - b.startOffset);
+
+	const clips = validChapters.map((ch, idx) => {
+		const nextStart = validChapters[idx + 1]?.startOffset;
+		const candidateEnd =
+			typeof nextStart === "number" ? nextStart : totalDuration;
+		const endOffset =
+			typeof candidateEnd === "number" && candidateEnd > ch.startOffset
+				? candidateEnd
+				: undefined;
+		const sep = watchUrl.includes("?") ? "&" : "?";
+		return {
+			"@type": "Clip",
+			name: ch.title,
+			startOffset: ch.startOffset,
+			...(typeof endOffset === "number" ? { endOffset } : {}),
+			url: `${watchUrl}${sep}t=${ch.startOffset}s`,
+		};
+	});
 
 	return {
 		"@type": "VideoObject",
 		"@id": `${url}#video`,
-		name: video.title ?? undefined,
-		description: cleanDescription(video.description, video.title),
+		name: title,
+		description: cleanDescription(video.description, title),
 		...(resolvedThumb ? { thumbnailUrl: [resolvedThumb] } : {}),
-		...(video.uploadDate ? { uploadDate: video.uploadDate } : {}),
+		...(uploadDate ? { uploadDate } : {}),
 		...(durationIso ? { duration: durationIso } : {}),
-		...(video.transcript ? { transcript: video.transcript } : {}),
-		contentUrl: video.youtubeUrl,
+		...(transcript ? { transcript } : {}),
+		contentUrl: watchUrl,
 		embedUrl,
+		...(clips.length ? { hasPart: clips } : {}),
+		...(ytId
+			? {
+					potentialAction: {
+						"@type": "SeekToAction",
+						target: `${watchUrl}&t={seek_to_second_number}`,
+						"startOffset-input": "required name=seek_to_second_number",
+					},
+				}
+			: {}),
 	};
 }
 
@@ -260,10 +392,10 @@ export function faqSchema(
 		"@type": "FAQPage",
 		mainEntity: faqs.map((faq) => ({
 			"@type": "Question",
-			name: faq.question,
+			name: cleanText(faq.question) ?? faq.question,
 			acceptedAnswer: {
 				"@type": "Answer",
-				text: faq.answer,
+				text: cleanText(faq.answer) ?? faq.answer,
 			},
 		})),
 	};
@@ -338,10 +470,13 @@ interface PodcastEpisodeInput {
 	excerpt?: string | null;
 	date?: string | null;
 	imageUrl?: string;
+	episodeNumber?: number | null;
 	season?: number | null;
 	episode?: number | null;
 	audioUrl?: string | null;
 	transcript?: string | null;
+	authors?: Array<PersonRefInput> | null;
+	guests?: Array<PersonRefInput> | null;
 }
 
 export function podcastEpisodeSchema(
@@ -349,30 +484,177 @@ export function podcastEpisodeSchema(
 	content: PodcastEpisodeInput,
 	path: string,
 ): Node {
-	const url = absoluteUrl(path, origin);
+	const cleanPath = cleanText(path) ?? path;
+	const url = absoluteUrl(cleanPath, origin);
+	const title = cleanText(content.title);
+	const datePublished = cleanText(content.date);
+	const imageUrl = cleanText(content.imageUrl);
+	const audioUrl = cleanText(content.audioUrl);
+	const transcript = cleanText(content.transcript);
+	const authors = buildPersonNodes(origin, content.authors, "author");
+	const contributors = buildPersonNodes(origin, content.guests, "guest");
+
 	return {
 		"@type": "PodcastEpisode",
 		"@id": `${url}#episode`,
 		url,
-		name: content.title ?? undefined,
-		description: cleanDescription(content.excerpt, content.title),
-		...(content.date ? { datePublished: content.date } : {}),
-		...(content.imageUrl ? { image: content.imageUrl } : {}),
-		...(content.season ? { seasonNumber: content.season } : {}),
-		...(content.episode ? { episodeNumber: content.episode } : {}),
-		...(content.audioUrl
+		name: title,
+		description: cleanDescription(content.excerpt, title),
+		...(datePublished ? { datePublished } : {}),
+		...(imageUrl ? { image: imageUrl } : {}),
+		...(authors.length ? { author: authors } : {}),
+		...(contributors.length ? { contributor: contributors } : {}),
+		...(content.episodeNumber
+			? { episodeNumber: content.episodeNumber }
+			: {
+					...(content.season ? { seasonNumber: content.season } : {}),
+					...(content.episode ? { episodeNumber: content.episode } : {}),
+				}),
+		...(audioUrl
 			? {
 					associatedMedia: {
 						"@type": "AudioObject",
-						contentUrl: content.audioUrl,
+						contentUrl: audioUrl,
 					},
 				}
 			: {}),
-		...(content.transcript ? { transcript: content.transcript } : {}),
+		...(transcript ? { transcript } : {}),
 		partOfSeries: {
 			"@type": "PodcastSeries",
 			name: "CodingCat.dev Podcast",
 			url: `${origin}/podcasts`,
 		},
+	};
+}
+
+export interface CourseSchemaInput {
+	title?: string | null;
+	excerpt?: string | null;
+	date?: string | null;
+	_updatedAt?: string | null;
+	imageUrl?: string;
+	authors?: Array<PersonRefInput> | null;
+	lessons?: Array<{ title?: string | null; slug?: string | null }> | null;
+	courseSlug?: string | null;
+}
+
+export function courseSchema(
+	origin: string,
+	course: CourseSchemaInput,
+	path: string,
+): Node {
+	const cleanPath = cleanText(path) ?? path;
+	const url = absoluteUrl(cleanPath, origin);
+	const title = cleanText(course.title);
+	const datePublished = cleanText(course.date);
+	const dateModified = cleanText(course._updatedAt);
+	const imageUrl = cleanText(course.imageUrl);
+	const cleanCourseSlug = cleanText(course.courseSlug);
+	const instructors = buildPersonNodes(origin, course.authors, "author");
+
+	const lessonParts = (course.lessons ?? []).flatMap((l, idx) => {
+		const lessonSlug = cleanText(l?.slug);
+		if (!lessonSlug) {
+			return [];
+		}
+		const lessonPath = cleanCourseSlug
+			? `/course/${cleanCourseSlug}/lesson/${lessonSlug}`
+			: `${cleanPath.replace(/\/+$/, "")}/lesson/${lessonSlug}`;
+		const lessonUrl = absoluteUrl(lessonPath, origin);
+		return [
+			{
+				"@type": "LearningResource",
+				"@id": `${lessonUrl}#learning-resource`,
+				name: cleanText(l?.title) || `Lesson ${idx + 1}`,
+				url: lessonUrl,
+			},
+		];
+	});
+
+	return {
+		"@type": "Course",
+		"@id": `${url}#course`,
+		name: title,
+		description: cleanDescription(course.excerpt, title),
+		url,
+		provider: { "@id": orgId(origin) },
+		inLanguage: "en",
+		isAccessibleForFree: true,
+		offers: {
+			"@type": "Offer",
+			price: 0,
+			priceCurrency: "USD",
+			category: "Free",
+		},
+		hasCourseInstance: [
+			{
+				"@type": "CourseInstance",
+				courseMode: "online",
+				...(instructors.length ? { instructor: instructors } : {}),
+			},
+		],
+		...(instructors.length
+			? { author: instructors, instructor: instructors }
+			: {}),
+		...(imageUrl ? { image: imageUrl } : {}),
+		...(datePublished ? { datePublished } : {}),
+		...(dateModified ? { dateModified } : {}),
+		...(lessonParts.length ? { hasPart: lessonParts } : {}),
+	};
+}
+
+export interface LearningResourceInput {
+	title?: string | null;
+	description?: string | null;
+	date?: string | null;
+	_updatedAt?: string | null;
+	imageUrl?: string;
+	courseTitle?: string | null;
+	coursePath: string;
+	authors?: Array<PersonRefInput> | null;
+	hasVideo?: boolean;
+	position?: number;
+}
+
+export function learningResourceSchema(
+	origin: string,
+	lesson: LearningResourceInput,
+	path: string,
+): Node {
+	const cleanPath = cleanText(path) ?? path;
+	const cleanCoursePath = cleanText(lesson.coursePath) ?? lesson.coursePath;
+	const url = absoluteUrl(cleanPath, origin);
+	const courseUrl = absoluteUrl(cleanCoursePath, origin);
+	const title = cleanText(lesson.title);
+	const courseTitle = cleanText(lesson.courseTitle);
+	const datePublished = cleanText(lesson.date);
+	const dateModified = cleanText(lesson._updatedAt);
+	const imageUrl = cleanText(lesson.imageUrl);
+	const authors = buildPersonNodes(origin, lesson.authors, "author");
+
+	return {
+		"@type": "LearningResource",
+		"@id": `${url}#learning-resource`,
+		name: title,
+		description: cleanDescription(lesson.description, title),
+		url,
+		learningResourceType: "Lesson",
+		inLanguage: "en",
+		isAccessibleForFree: true,
+		isPartOf: {
+			"@type": "Course",
+			"@id": `${courseUrl}#course`,
+			...(courseTitle ? { name: courseTitle } : {}),
+			url: courseUrl,
+		},
+		provider: { "@id": orgId(origin) },
+		...(authors.length ? { author: authors } : {}),
+		...(imageUrl ? { image: imageUrl } : {}),
+		...(datePublished ? { datePublished } : {}),
+		...(dateModified ? { dateModified } : {}),
+		...(typeof lesson.position === "number"
+			? { position: lesson.position }
+			: {}),
+		...(lesson.hasVideo ? { video: { "@id": `${url}#video` } } : {}),
 	};
 }

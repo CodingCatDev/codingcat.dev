@@ -1,0 +1,25 @@
+{
+  "name": "@codingcatdev/video-studio",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CodingCat.dev 2027 2D Motion Graphics & Remotion Studio (Real Voice Only, Warm Chalkboard + Torn-Paper Layered Kit)",
+  "scripts": {
+    "studio": "remotion studio src/brand-2027/index.ts",
+    "render:short": "remotion render src/brand-2027/index.ts CleoShortIsometricStack out/brand-2027/CleoShortIsometricStack.mp4",
+    "render:timeline": "remotion render src/brand-2027/index.ts PaperEvolutionTimeline out/brand-2027/PaperEvolutionTimeline.mp4",
+    "render:codediff": "remotion render src/brand-2027/index.ts MagicMoveCodeDiff out/brand-2027/MagicMoveCodeDiff.mp4",
+    "render:benchmark": "remotion render src/brand-2027/index.ts BenchmarkBarRace out/brand-2027/BenchmarkBarRace.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/captions": "^4.0.540",
+    "@remotion/cli": "^4.0.540",
+    "@remotion/renderer": "^4.0.540",
+    "chrome-devtools-mcp": "^1.12.0",
+    "gsap": "^3.15.1",
+    "playwright": "^1.64.1",
+    "remotion": "^4.0.540",
+    "three": "^0.174.0"
+  }
+}

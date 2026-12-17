@@ -1,17 +1,23 @@
 ---
 interface Props {
 	cls?: string;
+	alt?: string;
 }
 
-const { cls = "block w-12 h-12" } = Astro.props;
+const {
+	cls = "block size-12 shrink-0",
+	alt = "AJ the CodingCat.dev mascot wearing purple podcast headphones",
+} = Astro.props;
 ---
 
 <img
-	src="/icon.svg"
-	alt="AJ the CodingCat.dev mascot wearing purple podcast headphones"
-	width="276"
-	height="275"
-	class={cls}
+	src="/images/aj-headphones.png"
+	alt={alt}
+	width="512"
+	height="512"
 	decoding="async"
-	style="filter: drop-shadow(0 0 2px rgba(248, 250, 252, 0.92)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));"
+	class:list={[
+		"drop-shadow-[0_2px_5px_rgba(42,17,85,0.2)] dark:drop-shadow-[0_0_2px_rgba(245,243,255,0.92)]",
+		cls,
+	]}
 />

@@ -21,11 +21,11 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 
 <section
 	id={uid}
-	class="kiro-playground not-prose my-10 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#0B1326] text-[#F8FAFC] shadow-sketch dark:border-[#7C3AED]/70"
+	class="kiro-playground not-prose my-10 overflow-hidden rounded-3xl border-2 border-[#2A1155] bg-[#1D1528] text-[#F8FAFC] shadow-sketch dark:border-[#7C3AED]/70"
 	aria-label={title}
 >
 	{/* Top Studio Bar */}
-	<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#7C3AED]/35 bg-[#131B2E] px-5 py-3.5">
+	<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#7C3AED]/35 bg-[#281E36] px-5 py-3.5">
 		<div class="flex items-center gap-3">
 			<span class="inline-flex items-center gap-1.5 rounded-full border border-[#C5E86C]/60 bg-[#C5E86C]/15 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#C5E86C]">
 				<span class="inline-block size-2 rounded-full bg-[#C5E86C] animate-pulse"></span>
@@ -47,7 +47,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 			role="tab"
 			aria-selected="true"
 			data-tab="specs"
-			class="kiro-tab cursor-pointer rounded-xl border border-[#C5E86C] bg-[#C5E86C] px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#0B1326] transition-all"
+			class="kiro-tab cursor-pointer rounded-xl border border-[#C5E86C] bg-[#C5E86C] px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#1D1528] transition-all"
 		>
 			1. Spec-Driven Engine (.kiro/specs)
 		</button>
@@ -95,7 +95,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 		</div>
 
 		<div class="grid gap-4 lg:grid-cols-5">
-			<div class="lg:col-span-3 rounded-2xl border border-white/10 bg-[#060E20] p-4">
+			<div class="lg:col-span-3 rounded-2xl border border-white/10 bg-[#140E1C] p-4">
 				<div class="mb-2 flex items-center justify-between border-b border-white/10 pb-2 font-mono text-[11px] text-[#B4A7D6]">
 					<span class="spec-filepath">.kiro/specs/progressive-presentation-overlay/requirements.md</span>
 					<span class="rounded bg-[#7C3AED]/30 px-2 py-0.5 text-[#E9D5FF]">Darko's Live Demo</span>
@@ -103,7 +103,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 				<pre class="spec-code m-0 max-h-72 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#E2E8F0]"></pre>
 			</div>
 
-			<div class="lg:col-span-2 flex flex-col justify-between gap-3 rounded-2xl border border-[#7C3AED]/35 bg-[#131B2E] p-4">
+			<div class="lg:col-span-2 flex flex-col justify-between gap-3 rounded-2xl border border-[#7C3AED]/35 bg-[#281E36] p-4">
 				<div>
 					<div class="mb-2 font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
 						Verification & Traceability
@@ -120,13 +120,13 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 							<span>[PASS]</span>
 							<span>REQ-2.1: Global shortcut advances stage exactly once</span>
 						</li>
-						<li class="flex items-start gap-2 text-[#FACC15]">
+						<li class="flex items-start gap-2 text-[#FCA5A5]">
 							<span>[PENDING]</span>
 							<span>PROP-3: Visibility round-trip preserves active stage index</span>
 						</li>
 					</ul>
 				</div>
-				<div class="spec-status rounded-xl border border-white/10 bg-[#0B1326] px-3 py-2 font-mono text-[11px] text-[#B4A7D6]">
+				<div class="spec-status rounded-xl border border-white/10 bg-[#1D1528] px-3 py-2 font-mono text-[11px] text-[#B4A7D6]">
 					Status: Click "Run Neurosymbolic + Property Check" to verify invariants.
 				</div>
 			</div>
@@ -137,7 +137,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 	<div data-panel="memory" class="kiro-panel hidden p-5 sm:p-6">
 		<div class="grid gap-5 lg:grid-cols-2">
 			{/* Local Semantic Memory Search */}
-			<div class="rounded-2xl border border-white/10 bg-[#060E20] p-4">
+			<div class="rounded-2xl border border-white/10 bg-[#140E1C] p-4">
 				<div class="mb-2 flex items-center justify-between">
 					<span class="font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
 						Local Semantic Memory (In-Process Embeddings)
@@ -149,7 +149,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 				<div class="mb-3 flex gap-2">
 					<input
 						type="text"
-						class="memory-query w-full rounded-xl border border-white/15 bg-[#131B2E] px-3 py-2 font-mono text-xs text-white placeholder-slate-400 focus:border-[#C5E86C] focus:outline-none"
+						class="memory-query w-full rounded-xl border border-white/15 bg-[#281E36] px-3 py-2 font-mono text-xs text-white placeholder-slate-400 focus:border-[#C5E86C] focus:outline-none"
 						placeholder="Search memory (e.g. headless node, obsidian, wifi, pacman)..."
 						value="headless node"
 					/>
@@ -164,7 +164,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 			</div>
 
 			{/* Auto-Suggested SKILL.md Gate */}
-			<div class="rounded-2xl border border-[#C5E86C]/35 bg-[#131B2E] p-4">
+			<div class="rounded-2xl border border-[#C5E86C]/35 bg-[#281E36] p-4">
 				<div class="mb-2 flex items-center justify-between">
 					<span class="font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
 						Auto-Suggested Skill Awaiting Review
@@ -173,7 +173,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 						Approval Required
 					</span>
 				</div>
-				<div class="mb-3 rounded-xl border border-white/10 bg-[#060E20] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
+				<div class="mb-3 rounded-xl border border-white/10 bg-[#140E1C] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
 					<div class="text-[#C084FC]">---</div>
 					<div>name: auto/diagnose-headless-native-node-module-failure</div>
 					<div>trigger: systemd service exits silently after Node ABI upgrade</div>
@@ -187,7 +187,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 				<div class="flex flex-wrap items-center gap-2.5">
 					<button
 						type="button"
-						class="approve-skill-btn cursor-pointer rounded-xl bg-[#C5E86C] px-4 py-2 font-mono text-xs font-extrabold text-[#0B1326] transition-transform hover:scale-[1.02] active:scale-95"
+						class="approve-skill-btn cursor-pointer rounded-xl bg-[#C5E86C] px-4 py-2 font-mono text-xs font-extrabold text-[#1D1528] transition-transform hover:scale-[1.02] active:scale-95"
 					>
 						Approve & Save to Team Skills
 					</button>
@@ -208,25 +208,25 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 	{/* PANEL 3: STEERING, HOOKS & REMOTE SSM */}
 	<div data-panel="remote" class="kiro-panel hidden p-5 sm:p-6">
 		<div class="grid gap-5 lg:grid-cols-2">
-			<div class="space-y-3 rounded-2xl border border-white/10 bg-[#060E20] p-4">
+			<div class="space-y-3 rounded-2xl border border-white/10 bg-[#140E1C] p-4">
 				<div class="font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
 					Steering & Agent Hooks Controls
 				</div>
-				<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#131B2E] p-3">
+				<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#281E36] p-3">
 					<input type="checkbox" checked class="hook-toggle mt-0.5 accent-[#C5E86C]" data-hook="steering" />
 					<span class="text-xs">
 						<strong class="block font-mono text-white">.kiro/steering/tech.md (always)</strong>
 						<span class="text-slate-300">Enforce Astro 7, TypeScript strict mode, and zero em-dashes automatically.</span>
 					</span>
 				</label>
-				<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#131B2E] p-3">
+				<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#281E36] p-3">
 					<input type="checkbox" checked class="hook-toggle mt-0.5 accent-[#C5E86C]" data-hook="postsave" />
 					<span class="text-xs">
 						<strong class="block font-mono text-white">.kiro/hooks/post-save-test.json (PostFileSave)</strong>
 						<span class="text-slate-300">Deterministically runs `pnpm test` after every agent file write.</span>
 					</span>
 				</label>
-				<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#131B2E] p-3">
+				<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-[#281E36] p-3">
 					<input type="checkbox" checked class="hook-toggle mt-0.5 accent-[#C5E86C]" data-hook="ssm" />
 					<span class="text-xs">
 						<strong class="block font-mono text-white">Remote Crew Tunnel (AWS SSM, 0 Open Ports)</strong>
@@ -235,7 +235,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 				</label>
 			</div>
 
-			<div class="flex flex-col justify-between rounded-2xl border border-[#7C3AED]/40 bg-[#131B2E] p-4">
+			<div class="flex flex-col justify-between rounded-2xl border border-[#7C3AED]/40 bg-[#281E36] p-4">
 				<div>
 					<div class="mb-2 flex items-center justify-between">
 						<span class="font-mono text-xs font-bold uppercase tracking-wider text-[#C5E86C]">
@@ -243,10 +243,10 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 						</span>
 						<span class="font-mono text-[11px] text-[#86EFAC]">SSM Connected</span>
 					</div>
-					<div class="ssm-log max-h-48 overflow-auto rounded-xl border border-white/10 bg-[#060E20] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
+					<div class="ssm-log max-h-48 overflow-auto rounded-xl border border-white/10 bg-[#140E1C] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
 						<div><span class="text-[#C084FC]">[Telegram -&gt; SSM]</span> @racky check pacman hook on obsidianhost</div>
 						<div><span class="text-[#86EFAC]">[kirocrew :5476]</span> Matched skill: obsidian-headless-rebuild</div>
-						<div><span class="text-[#FACC15]">[Hook: PreToolUse]</span> Read-only dry run verified (--print-only)</div>
+						<div><span class="text-[#C084FC]">[Hook: PreToolUse]</span> Read-only dry run verified (--print-only)</div>
 						<div><span class="text-[#86EFAC]">[Racky]</span> Hook missing in /etc/pacman.d/hooks/. Ready to stage fix.</div>
 					</div>
 				</div>
@@ -276,7 +276,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 					const active = t === btn;
 					t.setAttribute("aria-selected", String(active));
 					t.className = active
-						? "kiro-tab cursor-pointer rounded-xl border border-[#C5E86C] bg-[#C5E86C] px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#0B1326] transition-all"
+						? "kiro-tab cursor-pointer rounded-xl border border-[#C5E86C] bg-[#C5E86C] px-3.5 py-1.5 font-mono text-xs font-extrabold text-[#1D1528] transition-all"
 						: "kiro-tab cursor-pointer rounded-xl border border-white/15 bg-[#1E293B] px-3.5 py-1.5 font-mono text-xs font-bold text-[#E2E8F0] transition-all hover:border-[#C084FC]";
 				});
 				panels.forEach((p) => {
@@ -391,7 +391,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 				.slice(0, 3)
 				.map(
 					(m) => `
-					<div class="rounded-xl border border-white/10 bg-[#131B2E] p-3">
+					<div class="rounded-xl border border-white/10 bg-[#281E36] p-3">
 						<div class="mb-1 flex items-center justify-between font-mono text-[11px]">
 							<span class="font-bold text-[#C084FC]">${m.key}</span>
 							<span class="rounded bg-[#C5E86C]/15 px-2 py-0.5 font-bold text-[#C5E86C]">sim ${m.sim.toFixed(2)}</span>
@@ -444,7 +444,7 @@ const uid = `kiro-lab-${Math.random().toString(36).slice(2, 9)}`;
 			const lines = [
 				`<div><span class="text-[#C084FC]">[Dispatch]</span> ${useSsm ? "Routing via AWS SSM (0 open ports)" : "Warning: Direct local call only (SSM disabled)"}</div>`,
 				`<div><span class="text-[#86EFAC]">[Steering]</span> ${useSteering ? "Loaded .kiro/steering/tech.md (strict TypeScript + Astro 7)" : "Skipped steering rules"}</div>`,
-				`<div><span class="text-[#FACC15]">[PostFileSave]</span> ${usePostSave ? "Hook triggered: pnpm test -> 18/18 passed" : "Post-save test hook disabled"}</div>`,
+				`<div><span class="text-[#86EFAC]">[PostFileSave]</span> ${usePostSave ? "Hook triggered: pnpm test -> 18/18 passed" : "Post-save test hook disabled"}</div>`,
 			];
 			ssmLog.insertAdjacentHTML("beforeend", lines.join(""));
 			ssmLog.scrollTop = ssmLog.scrollHeight;

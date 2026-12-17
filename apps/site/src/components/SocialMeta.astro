@@ -1,6 +1,7 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
 import { SITE_NAME } from "@/lib/site";
+import { inferOgImageType } from "@/lib/social-cover";
 
 /**
  * Every value here lands in a `content` attribute, so all of it is
@@ -64,6 +65,7 @@ const cleanOgTitle = cleanMetaText(ogTitle) ?? cleanTitle;
 const cleanDescription = cleanMetaText(description);
 const cleanOgDescription = cleanMetaText(ogDescription) ?? cleanDescription;
 const imageUrl = image?.url ? new URL(stegaClean(image.url), site).href : undefined;
+const imageType = imageUrl ? inferOgImageType(imageUrl) : undefined;
 const imageAlt = cleanMetaText(image?.alt) ?? cleanOgTitle;
 const cardType =
 	cleanMetaText(twitterCard) === "summary"
@@ -97,7 +99,7 @@ const primaryAuthor = cleanAuthors[0] ?? "Alex Patterson";
 		<>
 			<meta property="og:image" content={imageUrl} />
 			<meta property="og:image:secure_url" content={imageUrl} />
-			<meta property="og:image:type" content="image/png" />
+			{imageType && <meta property="og:image:type" content={imageType} />}
 			{image?.width && <meta property="og:image:width" content={String(image.width)} />}
 			{image?.height && <meta property="og:image:height" content={String(image.height)} />}
 			{imageAlt && <meta property="og:image:alt" content={imageAlt} />}

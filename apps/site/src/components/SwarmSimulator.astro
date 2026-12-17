@@ -17,27 +17,27 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
 <section
-	class="swarm-sim-root not-prose my-10 rounded-3xl border-2 border-[#2A1155] dark:border-white/15 bg-[#FAF9FC] dark:bg-[#0B1326] shadow-[4px_5px_0_#2A1155] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden relative"
+	class="swarm-sim-root not-prose my-10 rounded-3xl border-2 border-[#2A1155] dark:border-white/15 bg-[#FAF9FC] dark:bg-[#1D1528] shadow-[4px_5px_0_#2A1155] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden relative"
 	data-swarm-sim={instanceId}
 	aria-label={title}
 >
-	{/* Gemini 4 Neon Ambient Prism Top Bar */}
+	{/* Ambient Prism Top Bar */}
 	<div
-		class="h-1.5 w-full bg-gradient-to-r from-[#38BDF8] via-[#7C3AED] via-55% to-[#FACC15]"
+		class="h-1.5 w-full bg-gradient-to-r from-[#86EFAC] via-[#7C3AED] via-55% to-[#FCA5A5]"
 		aria-hidden="true"
 	></div>
 
 	{/* Header */}
-	<div class="p-4 sm:p-6 border-b border-[#2A1155]/15 dark:border-white/10 bg-white/85 dark:bg-[#131B2E]/90">
+	<div class="p-4 sm:p-6 border-b border-[#2A1155]/15 dark:border-white/10 bg-white/85 dark:bg-[#281E36]/90">
 		<div class="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
 			<div class="space-y-1 max-w-2xl">
 				<div class="inline-flex items-center gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-mono font-bold tracking-wide uppercase bg-[#2A1155] text-white dark:bg-white/10 dark:text-[#38BDF8] border border-[#38BDF8]/30">
 					<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 						<defs>
 							<linearGradient id={`${instanceId}-spark`} x1="0" y1="0" x2="24" y2="24">
-								<stop offset="0%" stop-color="#38BDF8" />
+								<stop offset="0%" stop-color="#86EFAC" />
 								<stop offset="45%" stop-color="#C084FC" />
-								<stop offset="100%" stop-color="#FACC15" />
+								<stop offset="100%" stop-color="#FCA5A5" />
 							</linearGradient>
 						</defs>
 						<path
@@ -56,7 +56,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 			</div>
 
 			{/* Desktop Telemetry Pill */}
-			<div class="hidden sm:flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-xs">
+			<div class="hidden sm:flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-[#FAF9FC] dark:bg-[#140E1C] font-mono text-xs">
 				<div>
 					<div class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
 						Step
@@ -87,7 +87,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 		</div>
 
 		{/* Command Bar */}
-		<div class="mt-3 sm:mt-4 flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-[#0B1326] text-slate-100 font-mono text-[11px] sm:text-sm border border-[#38BDF8]/30 overflow-x-auto">
+		<div class="mt-3 sm:mt-4 flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-[#1D1528] text-slate-100 font-mono text-[11px] sm:text-sm border border-[#38BDF8]/30 overflow-x-auto">
 			<span class="text-[#38BDF8] font-bold shrink-0">agy&gt;</span>
 			<code class="whitespace-nowrap text-slate-100">{command}</code>
 		</div>
@@ -106,7 +106,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 				<button
 					type="button"
 					data-sim-prev
-					class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-mono text-xs font-bold border border-[#2A1155]/25 dark:border-white/15 bg-white dark:bg-[#171F33] text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] dark:hover:border-[#C084FC] transition cursor-pointer"
+					class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-mono text-xs font-bold border border-[#2A1155]/25 dark:border-white/15 bg-white dark:bg-[#332645] text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] dark:hover:border-[#C084FC] transition cursor-pointer"
 					aria-label="Previous step"
 				>
 					←<span class="hidden sm:inline"> Prev</span>
@@ -114,7 +114,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 				<button
 					type="button"
 					data-sim-next
-					class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-mono text-xs font-bold border border-[#2A1155]/25 dark:border-white/15 bg-white dark:bg-[#171F33] text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] dark:hover:border-[#C084FC] transition cursor-pointer"
+					class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-mono text-xs font-bold border border-[#2A1155]/25 dark:border-white/15 bg-white dark:bg-[#332645] text-[#2A1155] dark:text-slate-200 hover:border-[#7C3AED] dark:hover:border-[#C084FC] transition cursor-pointer"
 					aria-label="Next step"
 				>
 					<span class="hidden sm:inline">Next </span>→
@@ -129,7 +129,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 			</div>
 
 			{/* Mobile Compact Step + Cost Badge */}
-			<div class="flex sm:hidden items-center gap-2 px-2.5 py-1.5 rounded-xl border border-[#2A1155]/15 dark:border-white/15 bg-[#FAF9FC] dark:bg-[#060E20] font-mono text-[11px] whitespace-nowrap">
+			<div class="flex sm:hidden items-center gap-2 px-2.5 py-1.5 rounded-xl border border-[#2A1155]/15 dark:border-white/15 bg-[#FAF9FC] dark:bg-[#140E1C] font-mono text-[11px] whitespace-nowrap">
 				<span class="font-bold text-[#2A1155] dark:text-white" data-sim-step-counter-mobile>1/8</span>
 				<span class="text-slate-400">·</span>
 				<span class="font-bold text-emerald-600 dark:text-[#86EFAC]" data-sim-total-cost-mobile>$0.042</span>
@@ -173,7 +173,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 						"sim-step-pill px-2 py-1.5 rounded-lg font-mono text-[11px] font-semibold text-center border transition cursor-pointer truncate",
 						idx === 0
 							? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#0369A1] dark:text-[#38BDF8]"
-							: "border-[#2A1155]/15 dark:border-white/10 bg-white/70 dark:bg-[#060E20]/70 text-slate-600 dark:text-slate-400 hover:border-[#7C3AED]",
+							: "border-[#2A1155]/15 dark:border-white/10 bg-white/70 dark:bg-[#140E1C]/70 text-slate-600 dark:text-slate-400 hover:border-[#7C3AED]",
 					]}
 				>
 					{label}
@@ -191,7 +191,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 
 	{/* Mobile Segmented Tabs (Topology | Board | Inspector) */}
 	<div class="lg:hidden px-4 py-2.5 bg-white/70 dark:bg-[#0E172C] border-b border-[#2A1155]/15 dark:border-white/10">
-		<div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#2A1155]/8 dark:bg-[#060E20] border border-[#2A1155]/10 dark:border-white/10" role="tablist" aria-label="Swarm views">
+		<div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#2A1155]/8 dark:bg-[#140E1C] border border-[#2A1155]/10 dark:border-white/10" role="tablist" aria-label="Swarm views">
 			<button
 				type="button"
 				role="tab"
@@ -234,8 +234,8 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 					<span class="inline-flex items-center gap-1 whitespace-nowrap text-emerald-600 dark:text-[#86EFAC]">
 						<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>Active
 					</span>
-					<span class="inline-flex items-center gap-1 whitespace-nowrap text-amber-600 dark:text-[#FACC15]">
-						<span class="w-2 h-2 rounded-full bg-amber-400"></span>Waiting (0 tok)
+					<span class="inline-flex items-center gap-1 whitespace-nowrap text-[#991B1B] dark:text-[#FCA5A5]">
+						<span class="w-2 h-2 rounded-full bg-[#FCA5A5]"></span>Waiting (0 tok)
 					</span>
 					<span class="inline-flex items-center gap-1 whitespace-nowrap text-rose-500 dark:text-[#FCA5A5]">
 						<span class="w-2 h-2 rounded-full bg-rose-500"></span>Reject
@@ -247,7 +247,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 			<button
 				type="button"
 				data-sim-agent="coordinator"
-				class="sim-agent-card w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-[#38BDF8] bg-white dark:bg-[#131B2E] transition shadow-sm hover:shadow-md cursor-pointer"
+				class="sim-agent-card w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-[#38BDF8] bg-white dark:bg-[#281E36] transition shadow-sm hover:shadow-md cursor-pointer"
 			>
 				<div class="flex items-center justify-between gap-2">
 					<div class="flex items-center gap-2 min-w-0">
@@ -314,7 +314,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 					<button
 						type="button"
 						data-sim-agent={w.id}
-						class="sim-agent-card text-left p-2.5 sm:p-3.5 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white/95 dark:bg-[#131B2E]/85 hover:border-[#7C3AED] dark:hover:border-[#C084FC] transition cursor-pointer flex flex-col justify-between gap-1.5 sm:gap-2 min-w-0"
+						class="sim-agent-card text-left p-2.5 sm:p-3.5 rounded-2xl border border-[#2A1155]/20 dark:border-white/15 bg-white/95 dark:bg-[#281E36]/85 hover:border-[#7C3AED] dark:hover:border-[#C084FC] transition cursor-pointer flex flex-col justify-between gap-1.5 sm:gap-2 min-w-0"
 					>
 						<div class="min-w-0">
 							<div class="flex items-center justify-between gap-1">
@@ -328,7 +328,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 									<span class="sm:hidden">{w.shortModel}</span>
 									<span class="hidden sm:inline">{w.model}</span>
 								</span>
-								<span class="font-mono text-[9px] sm:text-[10px] font-bold text-amber-600 dark:text-[#FACC15] whitespace-nowrap" data-agent-state={w.id}>
+								<span class="font-mono text-[9px] sm:text-[10px] font-bold text-[#991B1B] dark:text-[#FCA5A5] whitespace-nowrap" data-agent-state={w.id}>
 									WAIT
 								</span>
 							</div>
@@ -365,7 +365,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 			<button
 				type="button"
 				data-sim-agent="verifier"
-				class="sim-agent-card w-full text-left p-3 sm:p-3.5 rounded-2xl border border-[#2A1155]/25 dark:border-white/15 bg-white/95 dark:bg-[#131B2E]/90 hover:border-[#86EFAC] transition cursor-pointer"
+				class="sim-agent-card w-full text-left p-3 sm:p-3.5 rounded-2xl border border-[#2A1155]/25 dark:border-white/15 bg-white/95 dark:bg-[#281E36]/90 hover:border-[#86EFAC] transition cursor-pointer"
 			>
 				<div class="flex items-center justify-between gap-2">
 					<div class="flex items-center gap-2 min-w-0">
@@ -375,7 +375,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 							Carbon · high
 						</span>
 					</div>
-					<span class="font-mono text-[10px] sm:text-[11px] font-bold text-amber-600 dark:text-[#FACC15] whitespace-nowrap" data-agent-state="verifier">
+					<span class="font-mono text-[10px] sm:text-[11px] font-bold text-[#991B1B] dark:text-[#FCA5A5] whitespace-nowrap" data-agent-state="verifier">
 						WAITING
 					</span>
 				</div>
@@ -388,7 +388,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 			<button
 				type="button"
 				data-sim-agent="monitor"
-				class="sim-agent-card mt-2.5 w-full text-left px-3.5 py-2 rounded-xl border border-dashed border-[#2A1155]/20 dark:border-white/15 bg-[#F3F0FA]/60 dark:bg-[#060E20]/70 hover:border-[#7C3AED] transition cursor-pointer flex items-center justify-between gap-2"
+				class="sim-agent-card mt-2.5 w-full text-left px-3.5 py-2 rounded-xl border border-dashed border-[#2A1155]/20 dark:border-white/15 bg-[#F3F0FA]/60 dark:bg-[#140E1C]/70 hover:border-[#7C3AED] transition cursor-pointer flex items-center justify-between gap-2"
 			>
 				<div class="flex items-center gap-2 min-w-0">
 					<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" data-agent-dot="monitor"></span>
@@ -397,7 +397,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 						Silent watchdog unless swarm stalls
 					</span>
 				</div>
-				<span class="font-mono text-[10px] font-bold text-amber-600 dark:text-[#FACC15] whitespace-nowrap shrink-0" data-agent-state="monitor">
+				<span class="font-mono text-[10px] font-bold text-[#991B1B] dark:text-[#FCA5A5] whitespace-nowrap shrink-0" data-agent-state="monitor">
 					IDLE (0 TOK)
 				</span>
 			</button>
@@ -426,7 +426,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 		</div>
 
 		{/* PANEL 2: Append-Only Shared Message Board (Right 5 Cols on Desktop, Tabbed on Mobile) */}
-		<div class="hidden lg:flex lg:col-span-5 p-4 sm:p-6 bg-[#F3F0FA]/60 dark:bg-[#060E20]/70 flex-col" data-sim-panel="board">
+		<div class="hidden lg:flex lg:col-span-5 p-4 sm:p-6 bg-[#F3F0FA]/60 dark:bg-[#140E1C]/70 flex-col" data-sim-panel="board">
 			<div class="flex items-center justify-between mb-3">
 				<h4 class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
 					Shared Message Board (Append-Only)
@@ -443,7 +443,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 	</div>
 
 	{/* PANEL 3: Live Inspector Drawer (Always visible on Desktop, Tabbed on Mobile) */}
-	<div class="hidden lg:block p-4 sm:p-6 border-t border-[#2A1155]/15 dark:border-white/10 bg-white dark:bg-[#131B2E]" data-sim-panel="inspector">
+	<div class="hidden lg:block p-4 sm:p-6 border-t border-[#2A1155]/15 dark:border-white/10 bg-white dark:bg-[#281E36]" data-sim-panel="inspector">
 		<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
 			<div class="flex items-center gap-2 min-w-0">
 				<span class="text-xs font-mono font-bold uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC] shrink-0">
@@ -457,7 +457,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 				Worktree: main (read-only) · Cost: $0.042
 			</span>
 		</div>
-		<pre class="p-3.5 rounded-xl bg-[#0B1326] text-slate-200 font-mono text-xs leading-relaxed overflow-x-auto border border-white/10" data-inspector-code><code>// Coordinator Plan Output (Structured JSON)
+		<pre class="p-3.5 rounded-xl bg-[#1D1528] text-slate-200 font-mono text-xs leading-relaxed overflow-x-auto border border-white/10" data-inspector-code><code>// Coordinator Plan Output (Structured JSON)
 &#123;
   "lanes": [
     &#123; "worker": "@parser",    "owns": "src/lib/bookmarks-parser.ts",  "worktree": "wt/parser" &#125;,
@@ -1228,7 +1228,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 				case "rejected":
 					return "font-mono text-[9px] sm:text-[10px] font-bold text-rose-600 dark:text-[#FCA5A5] whitespace-nowrap";
 				default:
-					return "font-mono text-[9px] sm:text-[10px] font-bold text-amber-600 dark:text-[#FACC15] whitespace-nowrap";
+					return "font-mono text-[9px] sm:text-[10px] font-bold text-[#C084FC] dark:text-[#DDD6FE] whitespace-nowrap";
 			}
 		}
 
@@ -1243,7 +1243,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 				case "pass":
 					return "bg-emerald-500/15 text-emerald-700 dark:text-[#86EFAC]";
 				case "summary":
-					return "bg-amber-400/20 text-amber-800 dark:text-[#FACC15]";
+					return "bg-[#FEE2E2] text-[#991B1B] dark:bg-red-950/60 dark:text-[#FCA5A5]";
 			}
 		}
 
@@ -1308,7 +1308,7 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 						? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#0369A1] dark:text-[#38BDF8] shadow-sm"
 						: past
 							? "border-[#7C3AED]/40 bg-[#7C3AED]/10 text-[#2A1155] dark:text-slate-200"
-							: "border-[#2A1155]/15 dark:border-white/10 bg-white/70 dark:bg-[#060E20]/70 text-slate-500 dark:text-slate-400 hover:border-[#7C3AED]",
+							: "border-[#2A1155]/15 dark:border-white/10 bg-white/70 dark:bg-[#140E1C]/70 text-slate-500 dark:text-slate-400 hover:border-[#7C3AED]",
 				].join(" ");
 			});
 
@@ -1337,8 +1337,8 @@ const instanceId = `swarm-sim-${Math.random().toString(36).slice(2, 9)}`;
 						data-board-agent="${m.agentId}"
 						class="w-full text-left p-2.5 rounded-xl border ${
 							m.step === currentStep
-								? "border-[#38BDF8] bg-white dark:bg-[#131B2E] shadow-sm"
-								: "border-[#2A1155]/10 dark:border-white/10 bg-white/70 dark:bg-[#131B2E]/50"
+								? "border-[#38BDF8] bg-white dark:bg-[#281E36] shadow-sm"
+								: "border-[#2A1155]/10 dark:border-white/10 bg-white/70 dark:bg-[#281E36]/50"
 						} hover:border-[#7C3AED] transition cursor-pointer"
 					>
 						<div class="flex items-center justify-between gap-2 font-mono text-[11px]">
