@@ -15,7 +15,7 @@ export default defineType({
 			name: "archived",
 			title: "Archived / Outdated Course",
 			description:
-				"When enabled, this course is marked as archived/outdated and excluded from The Purrfect Dispatch newsletter spotlights and primary course tracks.",
+				"When enabled, this course is marked as archived/outdated and excluded from CodingCat.dev newsletter spotlights and primary course tracks.",
 			type: "boolean",
 			initialValue: false,
 		}),
@@ -69,6 +69,30 @@ export default defineType({
 			],
 		}),
 	],
+	validation: (rule) =>
+		rule.custom((doc) => {
+			if (!doc || doc.archived === true) {
+				return true;
+			}
+			const title = typeof doc.title === "string" ? doc.title : "";
+			if (/\b(?:purrfect|boss node|skill tree)\b/i.test(title)) {
+				return 'Active courses must not use legacy boilerplate terms ("Purrfect", "Boss Node", "Skill Tree").';
+			}
+			const hasYouTube =
+				typeof doc.youtube === "string" && doc.youtube.trim().length > 0;
+			const sections = Array.isArray(doc.sections) ? doc.sections : [];
+			const hasLessonRef = sections.some(
+				(s) =>
+					s &&
+					typeof s === "object" &&
+					Array.isArray((s as { lesson?: unknown[] }).lesson) &&
+					((s as { lesson?: unknown[] }).lesson?.length ?? 0) > 0,
+			);
+			if (!hasYouTube && !hasLessonRef) {
+				return "Active courses require either a course YouTube video or at least one linked lesson.";
+			}
+			return true;
+		}),
 	preview: {
 		select: {
 			title: "title",

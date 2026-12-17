@@ -3407,4 +3407,72 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 		});
 	});
+
+	/* 21. Wave 1: Sanity Governance, Quick Answer, Tested On & Promo Redirects */
+	describe("Wave 1 Sanity Governance, Quick Answer, Tested On & Promo Redirects", () => {
+		it("21.1 Sanity schemas define quickAnswer, testedOn, explicit faqs, and active-course publication validation", () => {
+			const contentSchemaSrc = fs.readFileSync(
+				path.resolve(SITE_ROOT, "../sanity/schemas/partials/content.ts"),
+				"utf-8",
+			);
+			assert.ok(contentSchemaSrc.includes('name: "quickAnswer"'));
+			assert.ok(contentSchemaSrc.includes('name: "testedOn"'));
+			assert.ok(contentSchemaSrc.includes('name: "faqs"'));
+
+			const courseSchemaSrc = fs.readFileSync(
+				path.resolve(SITE_ROOT, "../sanity/schemas/documents/course.ts"),
+				"utf-8",
+			);
+			assert.ok(!courseSchemaSrc.includes("The Purrfect Dispatch"));
+			assert.ok(courseSchemaSrc.includes("rule.custom((doc)"));
+			assert.ok(
+				courseSchemaSrc.includes(
+					"Active courses must not use legacy boilerplate",
+				),
+			);
+			assert.ok(
+				courseSchemaSrc.includes(
+					"Active courses require either a course YouTube video",
+				),
+			);
+		});
+
+		it("21.2 post/[slug].astro and shared.ts render Quick Answer, Tested On strip, and explicit FAQs in visible DOM and schema", () => {
+			const sharedSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "lib/sanity/queries/shared.ts"),
+				"utf-8",
+			);
+			assert.ok(sharedSrc.includes("quickAnswer,"));
+			assert.ok(sharedSrc.includes("testedOn{"));
+			assert.ok(sharedSrc.includes("faqs[]{"));
+
+			const postPageSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/post/[slug].astro"),
+				"utf-8",
+			);
+			assert.ok(postPageSrc.includes('aria-label="Quick Answer"'));
+			assert.ok(
+				postPageSrc.includes('aria-label="Tested Stack and Verification"'),
+			);
+			assert.ok(
+				postPageSrc.includes('aria-label="Frequently Asked Questions"'),
+			);
+			assert.ok(postPageSrc.includes("explicitFaqs.length > 0"));
+		});
+
+		it("21.3 legacy-redirects routes demoted giveaway/CFP promos to /blog while leaving partner content intact", () => {
+			const redirMod = loadModule("src/lib/legacy-redirects.ts");
+			assert.equal(
+				redirMod.resolveLegacyRedirect("/post/hacktober-2022-contest"),
+				"/blog",
+			);
+			assert.equal(redirMod.resolveLegacyRedirect("/post/cfp-2024"), "/blog");
+			assert.equal(
+				redirMod.resolveLegacyRedirect(
+					"/post/why-we-are-absolutely-obsessed-with-sticker-mule-s-holographic-stickers",
+				),
+				null,
+			);
+		});
+	});
 });
