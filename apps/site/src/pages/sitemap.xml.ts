@@ -209,6 +209,11 @@ export const GET: APIRoute = async ({ locals }) => {
 			priority: "0.7",
 		},
 		{
+			loc: `${origin}/merch`,
+			changefreq: "monthly",
+			priority: "0.6",
+		},
+		{
 			loc: `${origin}/book`,
 			changefreq: "weekly",
 			priority: "0.6",

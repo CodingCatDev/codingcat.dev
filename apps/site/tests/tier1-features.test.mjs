@@ -3630,4 +3630,114 @@ describe("Tier 1 - Feature Coverage", () => {
 			assert.ok(llmsSrc.includes("Developer Hub & Utilities"));
 		});
 	});
+
+	/* 24. Wave 4: Guest Promo Pack, Potluck Q&A & /merch Showcase */
+	describe("Wave 4 Guest Promo Pack, Potluck Q&A & Merch", () => {
+		it("24.1 /api/potluck validates question length, handles honeypot silently, and accepts valid questions", async () => {
+			const potluckMod = loadModule("src/pages/api/potluck.ts");
+			const badRes = await potluckMod.POST({
+				request: new Request("https://codingcat.dev/api/potluck", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ topic: "Google Web AI", question: "Short?" }),
+				}),
+			});
+			assert.equal(badRes.status, 400);
+
+			const botRes = await potluckMod.POST({
+				request: new Request("https://codingcat.dev/api/potluck", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						topic: "Google Web AI",
+						question:
+							"Automated spam prompt payload that should be dropped silently.",
+						website: "https://spam.example.com",
+					}),
+				}),
+			});
+			assert.equal(botRes.status, 200);
+			const botJson = await botRes.json();
+			assert.equal(botJson.honeypot || botJson.accepted, true);
+
+			const okRes = await potluckMod.POST({
+				request: new Request("https://codingcat.dev/api/potluck", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						name: "Taylor",
+						topic: "Cloudflare Workers",
+						question:
+							"How do Durable Objects SQLite migrations handle schema rollouts in production?",
+						sourcePath: "/podcasts",
+					}),
+				}),
+			});
+			assert.equal(okRes.status, 200);
+			const okJson = await okRes.json();
+			assert.equal(okJson.ok, true);
+			assert.ok(String(okJson.id).startsWith("pq_"));
+		});
+
+		it("24.2 PotluckQuestionBox is mounted on /podcasts and /podcast/[slug]", () => {
+			assert.ok(
+				fs.existsSync(
+					path.resolve(SRC_DIR, "components/PotluckQuestionBox.astro"),
+				),
+			);
+			const listSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/podcasts/index.astro"),
+				"utf-8",
+			);
+			const detailSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/podcast/[slug].astro"),
+				"utf-8",
+			);
+			assert.ok(listSrc.includes("PotluckQuestionBox"));
+			assert.ok(detailSrc.includes("PotluckQuestionBox"));
+		});
+
+		it("24.3 guest-portal/[token].astro includes Launch Day Promo Pack templates and 16:9 thumbnail download", () => {
+			const portalSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/guest-portal/[token].astro"),
+				"utf-8",
+			);
+			assert.ok(portalSrc.includes("Launch Day Promo Pack"));
+			assert.ok(portalSrc.includes("data-copy-promo"));
+			assert.ok(portalSrc.includes("Copy LinkedIn Post"));
+			assert.ok(portalSrc.includes("Copy X Post"));
+			assert.ok(portalSrc.includes("Copy Bluesky Post"));
+			assert.ok(portalSrc.includes("maxresdefault.jpg"));
+		});
+
+		it("24.4 /merch showcases RushOrderTees / Printfly and celebrates long-time partner Sticker Mule without fabricated pricing", () => {
+			const merchPath = path.resolve(SRC_DIR, "pages/merch.astro");
+			assert.ok(fs.existsSync(merchPath));
+			const merchSrc = fs.readFileSync(merchPath, "utf-8");
+			assert.ok(merchSrc.includes("RushOrderTees"));
+			assert.ok(merchSrc.includes("Printfly"));
+			assert.ok(merchSrc.includes("Sticker Mule"));
+			assert.ok(
+				merchSrc.includes(
+					"/post/why-we-are-absolutely-obsessed-with-sticker-mule-s-holographic-stickers",
+				),
+			);
+			assert.ok(merchSrc.includes("/sponsor/stickermule"));
+			assert.ok(
+				!/\$\d+/.test(merchSrc),
+				"Must not fabricate USD prices on /merch",
+			);
+
+			const footerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/Footer.astro"),
+				"utf-8",
+			);
+			assert.ok(footerSrc.includes("/merch"));
+			const sitemapSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/sitemap.xml.ts"),
+				"utf-8",
+			);
+			assert.ok(sitemapSrc.includes("/merch"));
+		});
+	});
 });
