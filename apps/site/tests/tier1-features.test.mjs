@@ -480,8 +480,8 @@ describe("Tier 1 - Feature Coverage", () => {
 				"Duration tag must match",
 			);
 			assert.ok(
-				xml.includes("<itunes:season>2</itunes:season>"),
-				"Season tag must match",
+				!xml.includes("<itunes:season>"),
+				"Retired season tag must not be emitted",
 			);
 			assert.ok(
 				xml.includes("<itunes:episode>5</itunes:episode>"),
