@@ -1,0 +1,196 @@
+---
+import ArchitectureDiagram from "@/components/ArchitectureDiagram.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { diagramsGalleryQuery } from "@/lib/sanity/queries";
+
+interface SanityMermaidBlock {
+	_key?: string;
+	filename?: string | null;
+	language?: string | null;
+	code?: string | null;
+}
+
+interface SanityDiagramDoc {
+	_id: string;
+	_type: string;
+	title?: string | null;
+	slug?: string | null;
+	courseSlug?: string | null;
+	blocks?: SanityMermaidBlock[] | null;
+}
+
+interface CuratedDiagramItem {
+	title: string;
+	caption: string;
+	rawCode: string;
+	articleTitle: string;
+	articleHref: string;
+	visualPreviewSrc?: string;
+	visualPreviewAlt?: string;
+}
+
+let sanityDocs: SanityDiagramDoc[] = [];
+try {
+	const loaded = await Astro.locals.sanity.fetchPublished(diagramsGalleryQuery);
+	if (Array.isArray(loaded)) {
+		sanityDocs = loaded as unknown as SanityDiagramDoc[];
+	}
+} catch {
+	sanityDocs = [];
+}
+
+const sanityDiagrams: CuratedDiagramItem[] = [];
+for (const doc of sanityDocs) {
+	if (!doc?.slug || !Array.isArray(doc.blocks)) continue;
+	const href =
+		doc._type === "lesson" && doc.courseSlug
+			? `/course/${doc.courseSlug}/lesson/${doc.slug}`
+			: `/${doc._type}/${doc.slug}`;
+	for (const block of doc.blocks) {
+		const raw = block?.code?.trim();
+		if (!raw) continue;
+		const isMermaid =
+			block?.language === "mermaid" ||
+			/^(?:\s*%%.*\n)?\s*(?:flowchart|graph|sequenceDiagram|stateDiagram|classDiagram|erDiagram)\b/m.test(
+				raw,
+			);
+		if (!isMermaid) continue;
+		sanityDiagrams.push({
+			title: block?.filename?.trim() || doc.title || "Architecture Diagram",
+			caption: `Live Mermaid specification embedded in ${doc.title}`,
+			rawCode: raw,
+			articleTitle: doc.title || "Read Guide",
+			articleHref: href,
+		});
+	}
+}
+
+const referenceArchitectures: CuratedDiagramItem[] = [
+	{
+		title: "Hybrid Browser + Edge Web AI Routing (2027 Pattern)",
+		caption:
+			"Execute private zero-latency tasks in Chrome Built-in AI (Gemini Nano), escalate calibrated classification to System One decision models, and reserve Workers/Flash for long-context synthesis.",
+		rawCode: `flowchart LR
+    U["Developer Prompt"] --> B{"window.LanguageModel Available?"}
+    B -->|Yes, Local NPU| N["Gemini Nano On-Device (0ms RTT)"]
+    B -->|No or Low Confidence| D["Gemini Decision 2 / Clairic (100ms-250ms)"]
+    D --> C["Sanity Semantic Search + Cloudflare Workers"]`,
+		articleTitle: "Read Hybrid Web AI Routing Guide",
+		articleHref: "/post/hybrid-web-ai-routing-gemini-nano-firebase-ai-logic-workers",
+		visualPreviewSrc: "/images/posts/web-ai-gde/post-4-hybrid-web-ai-routing-diagram.jpg",
+		visualPreviewAlt: "Hybrid Web AI routing diagram across Chrome Gemini Nano and Edge",
+	},
+	{
+		title: "Agent-Ready WebMCP + Content Negotiation Stack",
+		caption:
+			"Expose structured browser actions through document.modelContext alongside RFC 9727 discovery manifests, Streamable HTTP MCP, and live Sanity GROQ citations.",
+		rawCode: `flowchart LR
+    A["AI Coding Agent"] --> M["/.well-known/mcp/server-card.json"]
+    M --> E["/api/mcp Streamable HTTP"]
+    E --> S["Sanity Content OS (AEO quickAnswer + FAQs)"]
+    U["Browser Session"] --> W["WebMCP registerTool()"]`,
+		articleTitle: "Read WebMCP Browser Protocol Guide",
+		articleHref: "/post/webmcp-browser-native-model-context-protocol-guide",
+		visualPreviewSrc: "/images/posts/web-ai-gde/post-2-webmcp-protocol-diagram.jpg",
+		visualPreviewAlt: "WebMCP protocol architecture diagram",
+	},
+	{
+		title: "Persistent Multi-Agent AWS Kiro Crew Projection Loop",
+		caption:
+			"Run isolated persistent workers over AWS SSM with per-role Bedrock IAM scoping and deterministic context projection.",
+		rawCode: `flowchart LR
+    S["Systemd Worker + PATH"] --> B["Per-Role Bedrock IAM"]
+    B --> P["Deterministic Context Projection"]
+    P --> G["AWS SSM Zero-Port Deploy"]`,
+		articleTitle: "Read 11 Persistent AI Agents on AWS",
+		articleHref: "/post/running-11-persistent-ai-agents-with-kiro-crew-on-aws",
+		visualPreviewSrc: "/images/posts/kiro-crew-aws-2026/02-diagram-kiro-crew-layered-stack.jpg",
+		visualPreviewAlt: "Kiro Crew AWS multi-agent layered architecture diagram",
+	},
+	{
+		title: "Code-Driven 3D Video Pipeline (Remotion + Blender MCP)",
+		caption:
+			"Combine Blender MCP glTF rigging, React composition, and deterministic FFmpeg contact sheets for verifiable 4K renders.",
+		rawCode: `flowchart LR
+    B["Blender MCP Rig"] --> G["glTF / GLB Nodes"]
+    G --> R["React / Remotion Frame Lock"]
+    R --> F["FFmpeg Contact-Sheet QA -> 16:9 & 9:16"]`,
+		articleTitle: "Read 14 Open-Source Repos for Code-Driven Video",
+		articleHref: "/post/14-open-source-repos-code-driven-video-how-we-built-3d-aj",
+		visualPreviewSrc: "/images/posts/code-driven-video-3d-aj-2026/03-diagram-3d-aj-blender-threejs-pipeline.png",
+		visualPreviewAlt: "3D AJ Blender MCP and Three.js video pipeline diagram",
+	},
+];
+
+const allDiagrams = [...sanityDiagrams, ...referenceArchitectures];
+
+const title = "Interactive System & Architecture Diagrams | CodingCat.dev";
+const description =
+	"Explore CodingCat.dev system architecture diagrams covering WebMCP, Chrome Built-in AI, System One Decision Models, Sanity Content OS, and multi-agent pipelines.";
+---
+
+<BaseLayout title={title} description={description} canonical="/diagrams">
+	<Breadcrumbs links={[{ title: "Architecture Diagrams" }]} />
+
+	<section class="mx-auto max-w-6xl py-6 md:py-10 space-y-8">
+		<header class="duo-card hand-border p-6 sm:p-10 space-y-4">
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="cc-rubber-stamp-mint">Warm Chalkboard Systems Library</span>
+				<span class="rounded-full border-2 border-[#2A1155]/25 bg-[#FAF9FC] px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#1D1528] dark:text-[#DDD6FE]">
+					{allDiagrams.length} Architecture Views
+				</span>
+			</div>
+			<h1 class="font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-5xl">
+				System <span class="text-[#7C3AED] dark:text-[#C084FC]">Architecture Diagrams</span><span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+			</h1>
+			<p class="max-w-3xl text-base font-medium leading-relaxed text-[#2A1155]/85 dark:text-slate-200 sm:text-lg">
+				Interactive native diagrams rendered from real CodingCat.dev Mermaid blocks and production 2027 reference stacks, built for mobile and desktop clarity without zooming or horizontal scroll.
+			</p>
+		</header>
+
+		<div class="space-y-8">
+			{allDiagrams.map((item) => (
+				<article class="duo-card hand-border p-5 sm:p-8 space-y-5">
+					<div class="flex flex-wrap items-start justify-between gap-3">
+						<div class="space-y-1 max-w-3xl">
+							<h2 class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
+								{item.title}
+							</h2>
+							<p class="text-sm font-medium text-[#2A1155]/80 dark:text-slate-300">
+								{item.caption}
+							</p>
+						</div>
+						<a href={item.articleHref} class="tactile-btn shrink-0 px-4 py-2 text-xs">
+							<span>{item.articleTitle}</span>
+							<span class="text-[#86EFAC]">&rarr;</span>
+						</a>
+					</div>
+
+					<ArchitectureDiagram
+						title={item.title}
+						caption={item.caption}
+						rawCode={item.rawCode}
+					/>
+
+					{item.visualPreviewSrc && (
+						<details class="rounded-2xl border border-[#2A1155]/20 bg-[#FAF9FC] p-4 dark:border-white/15 dark:bg-[#1D1528]">
+							<summary class="cursor-pointer font-display text-xs font-black uppercase tracking-wider text-[#7C3AED] dark:text-[#C084FC]">
+								View Illustrated 2027 Brand Plate
+							</summary>
+							<div class="mt-3 overflow-hidden rounded-xl border-2 border-[#2A1155] dark:border-white/20">
+								<img
+									src={item.visualPreviewSrc}
+									alt={item.visualPreviewAlt || item.title}
+									loading="lazy"
+									decoding="async"
+									class="h-auto w-full object-cover"
+								/>
+							</div>
+						</details>
+					)}
+				</article>
+			))}
+		</div>
+	</section>
+</BaseLayout>

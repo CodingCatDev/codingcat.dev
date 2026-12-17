@@ -1,0 +1,346 @@
+---
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import FormattedDate from "@/components/FormattedDate.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { picksIndexQuery } from "@/lib/sanity/queries";
+import { youtubeId } from "@/lib/youtube";
+
+interface RawPickUser {
+	_id?: string;
+	_type?: string;
+	title?: string;
+	slug?: string;
+}
+
+interface RawPickItem {
+	_key?: string;
+	name?: string | null;
+	site?: string | null;
+	user?: RawPickUser | null;
+}
+
+interface RawPickEpisode {
+	_id: string;
+	title?: string | null;
+	slug?: string | null;
+	date?: string | null;
+	youtube?: string | null;
+	pick?: RawPickItem[] | null;
+}
+
+interface FlattenedPick {
+	id: string;
+	name: string;
+	site: string;
+	category: string;
+	pickerName: string;
+	pickerHref?: string;
+	episodeTitle: string;
+	episodeSlug: string;
+	date?: string;
+	youtubeUrl?: string;
+}
+
+function classifyPickCategory(name: string, site: string): string {
+	const haystack = `${name} ${site}`.toLowerCase();
+	if (
+		/(ai|llm|gemini|claude|openai|cursor|copilot|mcp|agent|ollama|prompt|anthropic|mistral)/.test(
+			haystack,
+		)
+	) {
+		return "AI & LLMs";
+	}
+	if (
+		/(cloud|cloudflare|aws|vercel|netlify|docker|kubernetes|supabase|firebase|postgres|turso|neon|worker)/.test(
+			haystack,
+		)
+	) {
+		return "Cloud & DevOps";
+	}
+	if (
+		/(astro|svelte|react|next|vue|nuxt|tailwind|css|typescript|vite|biome|vitest|playwright|sanity|remix)/.test(
+			haystack,
+		)
+	) {
+		return "Frameworks & Web";
+	}
+	if (
+		/(mic|camera|rode|shure|elgato|obsidian|raycast|vscode|terminal|warp|ghostty|zed|book|podcast|shirt|desk|keyboard|coffee)/.test(
+			haystack,
+		)
+	) {
+		return "Creator & Gear";
+	}
+	return "Tools & Utilities";
+}
+
+function normalizeUrl(raw?: string | null): string {
+	const trimmed = raw?.trim() || "";
+	if (!trimmed) return "";
+	if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+		return trimmed;
+	}
+	if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(trimmed)) {
+		return `https://${trimmed}`;
+	}
+	return "";
+}
+
+let rawEpisodes: RawPickEpisode[] = [];
+try {
+	const loaded = await Astro.locals.sanity.fetchPublished(picksIndexQuery);
+	if (Array.isArray(loaded)) {
+		rawEpisodes = loaded as unknown as RawPickEpisode[];
+	}
+} catch {
+	rawEpisodes = [];
+}
+
+const picks: FlattenedPick[] = [];
+for (const ep of rawEpisodes) {
+	if (!ep?.slug || !Array.isArray(ep.pick)) continue;
+	const ytId = youtubeId(ep.youtube);
+	const youtubeUrl = ytId
+		? `https://www.youtube.com/watch?v=${ytId}&sub_confirmation=1`
+		: undefined;
+	for (let i = 0; i < ep.pick.length; i++) {
+		const entry = ep.pick[i];
+		const cleanName = entry?.name?.trim();
+		if (!cleanName) continue;
+		const cleanSite = normalizeUrl(entry?.site);
+		const pickerType = entry?.user?._type;
+		const pickerSlug = entry?.user?.slug;
+		const pickerHref =
+			pickerSlug && (pickerType === "guest" || pickerType === "author")
+				? `/${pickerType}/${pickerSlug}`
+				: undefined;
+		picks.push({
+			id: `${ep._id}-${entry?._key || i}`,
+			name: cleanName,
+			site: cleanSite,
+			category: classifyPickCategory(cleanName, cleanSite),
+			pickerName: entry?.user?.title || "Guest & Host",
+			pickerHref,
+			episodeTitle: ep.title || "Podcast Episode",
+			episodeSlug: ep.slug,
+			date: ep.date || undefined,
+			youtubeUrl,
+		});
+	}
+}
+
+const categories = [
+	"All",
+	"AI & LLMs",
+	"Frameworks & Web",
+	"Cloud & DevOps",
+	"Tools & Utilities",
+	"Creator & Gear",
+];
+
+const title = "Podcast Picks & Developer Tooling Vault | CodingCat.dev";
+const description =
+	"Every developer tool, CLI, AI framework, SaaS product, and piece of studio gear recommended by guests and hosts on the CodingCat.dev podcast.";
+---
+
+<BaseLayout title={title} description={description} canonical="/picks">
+	<Breadcrumbs
+		links={[
+			{ title: "Podcasts", href: "/podcasts" },
+			{ title: "Developer Picks" },
+		]}
+	/>
+
+	<section class="mx-auto max-w-6xl py-6 md:py-10 space-y-8">
+		<header class="duo-card hand-border p-6 sm:p-10">
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="cc-rubber-stamp-mint">Guest &amp; Host Picks</span>
+				<span class="rounded-full border-2 border-[#2A1155]/25 bg-[#FAF9FC] px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#1D1528] dark:text-[#DDD6FE]">
+					{picks.length} Picks Across {rawEpisodes.length} Episodes
+				</span>
+			</div>
+			<h1 class="mt-4 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-5xl">
+				Developer Picks <span class="text-[#7C3AED] dark:text-[#C084FC]">Vault</span><span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+			</h1>
+			<p class="mt-3 max-w-3xl text-base font-medium leading-relaxed text-[#2A1155]/85 dark:text-slate-200 sm:text-lg">
+				At the end of every CodingCat.dev interview, guests and hosts share the libraries, workflows, hardware, and AI tools they actually use in production. Filter the full directory below or jump straight to the episode on YouTube.
+			</p>
+
+			<div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+				<div class="relative flex-1 max-w-md">
+					<label for="picks-search-input" class="sr-only">Filter picks</label>
+					<input
+						id="picks-search-input"
+						type="search"
+						placeholder="Search picks, tools, guests, or episodes..."
+						class="w-full rounded-xl border-2 border-[#2A1155] bg-white px-4 py-2.5 text-sm font-medium text-[#2A1155] placeholder:text-[#2A1155]/50 focus:border-[#7C3AED] focus:outline-none dark:border-[#C084FC]/40 dark:bg-[#1D1528] dark:text-white dark:placeholder:text-slate-400"
+					/>
+				</div>
+				<p id="picks-visible-count" class="font-mono text-xs font-bold text-[#4C1D95] dark:text-[#86EFAC]">
+					Showing {picks.length} of {picks.length} picks
+				</p>
+			</div>
+
+			<div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter picks by category">
+				{categories.map((cat, idx) => (
+					<button
+						type="button"
+						data-pick-cat={cat}
+						aria-pressed={idx === 0 ? "true" : "false"}
+						class:list={[
+							"pick-cat-btn cursor-pointer rounded-full border-2 px-3.5 py-1.5 font-sans text-xs font-bold transition-colors",
+							idx === 0
+								? "border-[#2A1155] bg-[#7C3AED] text-white dark:border-[#C084FC]"
+								: "border-[#2A1155]/25 bg-[#FAF9FC] text-[#2A1155] hover:border-[#7C3AED] dark:border-white/20 dark:bg-[#1D1528] dark:text-[#F5F3FF]",
+						]}
+					>
+						{cat}
+					</button>
+				))}
+			</div>
+		</header>
+
+		<div id="picks-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+			{picks.map((pick) => (
+				<article
+					data-pick-card
+					data-category={pick.category}
+					data-search={`${pick.name} ${pick.pickerName} ${pick.episodeTitle} ${pick.category} ${pick.site}`.toLowerCase()}
+					class="duo-card hand-border flex min-w-0 flex-col justify-between gap-4 p-5"
+				>
+					<div class="space-y-2.5">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<span class="rounded-full border border-[#2A1155]/25 bg-[#EDE9FE] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#4C1D95] dark:border-[#C084FC]/35 dark:bg-[#332645] dark:text-[#DDD6FE]">
+								{pick.category}
+							</span>
+							{pick.date && (
+								<span class="font-mono text-[11px] font-semibold text-[#2A1155]/65 dark:text-slate-400">
+									<FormattedDate dateString={pick.date} />
+								</span>
+							)}
+						</div>
+
+						<h2 class="font-display text-lg font-black leading-snug text-[#2A1155] dark:text-white">
+							{pick.site ? (
+								<a
+									href={pick.site}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="hover:text-[#7C3AED] hover:underline dark:hover:text-[#C084FC]"
+								>
+									{pick.name} &nearr;
+								</a>
+							) : (
+								pick.name
+							)}
+						</h2>
+
+						<p class="text-xs font-semibold text-[#2A1155]/80 dark:text-slate-300">
+							Picked by{" "}
+							{pick.pickerHref ? (
+								<a href={pick.pickerHref} class="font-bold text-[#7C3AED] hover:underline dark:text-[#C084FC]">
+									{pick.pickerName}
+								</a>
+							) : (
+								<span class="font-bold">{pick.pickerName}</span>
+							)}
+						</p>
+					</div>
+
+					<div class="space-y-2.5 border-t border-dashed border-[#2A1155]/20 pt-3 dark:border-white/15">
+						<a
+							href={`/podcast/${pick.episodeSlug}`}
+							class="block truncate font-sans text-xs font-bold text-[#2A1155] hover:text-[#7C3AED] hover:underline dark:text-[#F5F3FF] dark:hover:text-[#C084FC]"
+						>
+							Episode: {pick.episodeTitle}
+						</a>
+
+						<div class="flex flex-wrap items-center gap-2">
+							{pick.youtubeUrl && (
+								<a
+									href={pick.youtubeUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									data-track="youtube_outbound"
+									data-track-label="picks_watch_episode"
+									data-track-target={pick.youtubeUrl}
+									class="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 font-sans text-[11px] font-bold text-red-700 transition-colors hover:bg-red-500/20 dark:text-red-300"
+								>
+									Watch Episode &rarr;
+								</a>
+							)}
+							{pick.site && (
+								<a
+									href={pick.site}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="inline-flex items-center gap-1 rounded-lg border border-[#2A1155]/25 px-2.5 py-1 font-sans text-[11px] font-bold text-[#2A1155] hover:border-[#7C3AED] hover:text-[#7C3AED] dark:border-white/20 dark:text-slate-200 dark:hover:border-[#C084FC]"
+								>
+									Visit Tool &nearr;
+								</a>
+							)}
+						</div>
+					</div>
+				</article>
+			))}
+		</div>
+
+		<p id="picks-empty-state" class="hidden rounded-2xl border-2 border-dashed border-[#2A1155]/25 bg-[#FAF9FC] p-8 text-center text-sm font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#1D1528] dark:text-slate-200">
+			No podcast picks matched your current filter. Clear the search box or switch back to All categories.
+		</p>
+	</section>
+
+	<script is:inline>
+		(function () {
+			function initPicksFilter() {
+				const searchInput = document.getElementById("picks-search-input");
+				const countEl = document.getElementById("picks-visible-count");
+				const emptyEl = document.getElementById("picks-empty-state");
+				const cards = Array.from(document.querySelectorAll("[data-pick-card]"));
+				const catButtons = Array.from(document.querySelectorAll("[data-pick-cat]"));
+				if (!searchInput || cards.length === 0) return;
+
+				let activeCategory = "All";
+
+				function applyFilters() {
+					const term = (searchInput.value || "").trim().toLowerCase();
+					let visible = 0;
+					for (const card of cards) {
+						const cat = card.getAttribute("data-category") || "";
+						const haystack = card.getAttribute("data-search") || "";
+						const matchesCat = activeCategory === "All" || cat === activeCategory;
+						const matchesTerm = !term || haystack.includes(term);
+						const show = matchesCat && matchesTerm;
+						card.classList.toggle("hidden", !show);
+						if (show) visible += 1;
+					}
+					if (countEl) {
+						countEl.textContent = "Showing " + visible + " of " + cards.length + " picks";
+					}
+					if (emptyEl) {
+						emptyEl.classList.toggle("hidden", visible > 0);
+					}
+				}
+
+				for (const btn of catButtons) {
+					btn.addEventListener("click", () => {
+						activeCategory = btn.getAttribute("data-pick-cat") || "All";
+						for (const other of catButtons) {
+							const isSelected = other === btn;
+							other.setAttribute("aria-pressed", isSelected ? "true" : "false");
+							other.classList.toggle("bg-[#7C3AED]", isSelected);
+							other.classList.toggle("text-white", isSelected);
+							other.classList.toggle("bg-[#FAF9FC]", !isSelected);
+						}
+						applyFilters();
+					});
+				}
+
+				searchInput.addEventListener("input", applyFilters);
+			}
+
+			initPicksFilter();
+			window.addEventListener("cc:page-load", initPicksFilter);
+		})();
+	</script>
+</BaseLayout>

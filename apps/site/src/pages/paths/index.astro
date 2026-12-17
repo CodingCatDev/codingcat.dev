@@ -1,0 +1,361 @@
+---
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { resolveHref } from "@/lib/sanity/resolve-href";
+import { learningPathsContentQuery } from "@/lib/sanity/queries";
+import { formatDuration, youtubeId } from "@/lib/youtube";
+
+interface RawTrackDoc {
+	_id: string;
+	_type: string;
+	title?: string | null;
+	slug?: string | null;
+	excerpt?: string | null;
+	quickAnswer?: string | null;
+	date?: string | null;
+	youtube?: string | null;
+	duration?: string | null;
+}
+
+interface TrackStep {
+	id: string;
+	type: string;
+	title: string;
+	href: string;
+	summary: string;
+	youtubeUrl?: string;
+	duration?: string;
+}
+
+interface LearningTrack {
+	id: string;
+	badge: string;
+	title: string;
+	subtitle: string;
+	outcome: string;
+	steps: TrackStep[];
+}
+
+let docs: RawTrackDoc[] = [];
+try {
+	const loaded = await Astro.locals.sanity.fetchPublished(learningPathsContentQuery);
+	if (Array.isArray(loaded)) {
+		docs = loaded as unknown as RawTrackDoc[];
+	}
+} catch {
+	docs = [];
+}
+
+function toStep(doc: RawTrackDoc): TrackStep | null {
+	if (!doc?.slug) return null;
+	const href = resolveHref(doc._type, doc.slug);
+	if (!href) return null;
+	const ytId = youtubeId(doc.youtube);
+	const summary =
+		(doc.quickAnswer || doc.excerpt || "").replace(/\s+/g, " ").trim() ||
+		"Hands-on walkthrough and production engineering breakdown.";
+	return {
+		id: doc._id,
+		type: doc._type,
+		title: doc.title || "Untitled",
+		href,
+		summary,
+		youtubeUrl: ytId
+			? `https://www.youtube.com/watch?v=${ytId}&sub_confirmation=1`
+			: undefined,
+		duration: formatDuration(doc.duration),
+	};
+}
+
+function matchSteps(
+	preferredSlugs: string[],
+	keywordPattern: RegExp,
+	limit = 6,
+): TrackStep[] {
+	const selected: TrackStep[] = [];
+	const seen = new Set<string>();
+
+	for (const slug of preferredSlugs) {
+		const found = docs.find((d) => d.slug === slug);
+		if (found && !seen.has(found._id)) {
+			const step = toStep(found);
+			if (step) {
+				seen.add(found._id);
+				selected.push(step);
+			}
+		}
+	}
+
+	const typeRank: Record<string, number> = { course: 0, post: 1, podcast: 2 };
+	const keywordMatches = docs
+		.filter((d) => !seen.has(d._id) && keywordPattern.test(`${d.title || ""} ${d.slug || ""} ${d.excerpt || ""}`))
+		.sort((a, b) => (typeRank[a._type] ?? 3) - (typeRank[b._type] ?? 3));
+
+	for (const doc of keywordMatches) {
+		if (selected.length >= limit) break;
+		const step = toStep(doc);
+		if (step) {
+			seen.add(doc._id);
+			selected.push(step);
+		}
+	}
+
+	return selected;
+}
+
+const tracks: LearningTrack[] = [
+	{
+		id: "google-web-ai",
+		badge: "Track 01 · Google & Browser AI",
+		title: "Google Web AI & Chrome Built-in AI",
+		subtitle:
+			"Move inference closer to the user with Gemini Nano, WebMCP browser tool registration, Decision Models, and hybrid fallback routing.",
+		outcome:
+			"Ship browser-native AI features with zero-RTT local execution and verifiable edge fallbacks.",
+		steps: matchSteps(
+			[
+				"chrome-built-in-ai-gemini-nano-prompt-api-guide",
+				"webmcp-browser-native-model-context-protocol-guide",
+				"hybrid-web-ai-routing-gemini-nano-firebase-ai-logic-workers",
+				"gemini-decision-2-eap-to-ga-codingcat-dev",
+				"gemini-decisions-api-vs-jev-vs-clef",
+				"nano-banana-3-layers-svg-8k-interactions-api",
+			],
+			/(gemini|webmcp|chrome|nano banana|web ai|firebase|decision)/i,
+		),
+	},
+	{
+		id: "cloudflare-workers-agents",
+		badge: "Track 02 · Edge & Stateful Agents",
+		title: "Cloudflare Workers & Stateful Agents",
+		subtitle:
+			"Build durable, sub-50ms edge systems using Workers, Durable Objects SQLite, MCP servers, and multi-agent orchestration.",
+		outcome:
+			"Deploy stateful agent backends and high-throughput APIs without cold-start bottlenecks.",
+		steps: matchSteps(
+			[
+				"cloudflare-agents-durable-workflows-typescript",
+				"mcp-in-production",
+				"local-first-web-apps-pglite-electric-sql",
+				"running-11-persistent-ai-agents-with-kiro-crew-on-aws",
+			],
+			/(cloudflare|durable|worker|mcp|agent|kiro|tanstack)/i,
+		),
+	},
+	{
+		id: "sanity-content-astro",
+		badge: "Track 03 · Content OS & Full-Stack Web",
+		title: "Sanity Content OS & Astro Architecture",
+		subtitle:
+			"Structure portable schemas, real-time GROQ projections, AEO citation blocks, and blazing-fast SSR web hubs with Astro.",
+		outcome:
+			"Turn CMS content into a multi-channel developer hub optimized for humans, YouTube discovery, and AI agents.",
+		steps: matchSteps(
+			[
+				"sanity-content-operating-system",
+				"tanstack-start-type-safe-full-stack-react",
+				"svelte",
+				"css-animations",
+			],
+			/(sanity|astro|groq|tanstack|svelte|portable)/i,
+		),
+	},
+];
+
+const totalSteps = tracks.reduce((acc, t) => acc + t.steps.length, 0);
+
+const title = "Guided Engineering Learning Paths | CodingCat.dev";
+const description =
+	"Step-by-step developer tracks covering Google Web AI, Cloudflare Workers and MCP Agents, and Sanity Content OS with Astro.";
+---
+
+<BaseLayout title={title} description={description} canonical="/paths">
+	<Breadcrumbs links={[{ title: "Learning Paths" }]} />
+
+	<section class="mx-auto max-w-6xl py-6 md:py-10 space-y-8">
+		<header class="duo-card hand-border p-6 sm:p-10">
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="cc-rubber-stamp-mint">Local Progress Saved Automatically</span>
+				<span class="rounded-full border-2 border-[#2A1155]/25 bg-[#FAF9FC] px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#1D1528] dark:text-[#DDD6FE]">
+					3 Tracks · {totalSteps} Curated Steps
+				</span>
+			</div>
+			<h1 class="mt-4 font-display text-4xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-5xl">
+				Structured Learning <span class="text-[#7C3AED] dark:text-[#C084FC]">Paths</span><span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+			</h1>
+			<p class="mt-3 max-w-3xl text-base font-medium leading-relaxed text-[#2A1155]/85 dark:text-slate-200 sm:text-lg">
+				Follow focused engineering sequences built from verified CodingCat.dev courses, architectural deep-dives, and podcast episodes. Check off completed modules below; your progress saves right in your browser with no account required.
+			</p>
+		</header>
+
+		<div class="space-y-8">
+			{tracks.map((track) => (
+				<section
+					data-path-track={track.id}
+					class="duo-card hand-border p-6 sm:p-8 space-y-6"
+					aria-labelledby={`heading-${track.id}`}
+				>
+					<div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+						<div class="space-y-2 max-w-3xl">
+							<span class="inline-flex rounded-full border border-[#2A1155]/25 bg-[#EDE9FE] px-3 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[#4C1D95] dark:border-[#C084FC]/35 dark:bg-[#332645] dark:text-[#DDD6FE]">
+								{track.badge}
+							</span>
+							<h2 id={`heading-${track.id}`} class="font-display text-2xl font-black text-[#2A1155] dark:text-white sm:text-3xl">
+								{track.title}
+							</h2>
+							<p class="text-sm font-medium text-[#2A1155]/80 dark:text-slate-300">
+								{track.subtitle}
+							</p>
+							<p class="text-xs font-bold text-[#14532D] dark:text-[#86EFAC]">
+								Outcome: {track.outcome}
+							</p>
+						</div>
+
+						<div class="w-full max-w-xs space-y-2 rounded-2xl border-2 border-[#2A1155]/20 bg-[#FAF9FC] p-4 dark:border-white/15 dark:bg-[#1D1528]">
+							<div class="flex items-center justify-between font-mono text-xs font-bold text-[#2A1155] dark:text-[#F5F3FF]">
+								<span>Track Progress</span>
+								<span data-track-counter={track.id}>0 / {track.steps.length} done</span>
+							</div>
+							<div class="h-2.5 w-full overflow-hidden rounded-full border border-[#2A1155]/25 bg-white dark:border-white/15 dark:bg-[#140E1C]">
+								<div
+									data-track-bar={track.id}
+									class="h-full w-0 bg-[#7C3AED] transition-all duration-300 dark:bg-[#86EFAC]"
+								></div>
+							</div>
+						</div>
+					</div>
+
+					<ol class="space-y-3">
+						{track.steps.map((step, index) => (
+							<li class="flex flex-col gap-3 rounded-2xl border-2 border-[#2A1155]/20 bg-white p-4 transition-colors hover:border-[#7C3AED] sm:flex-row sm:items-center sm:justify-between dark:border-white/15 dark:bg-[#1D1528] dark:hover:border-[#C084FC]">
+								<div class="flex items-start gap-3.5 min-w-0 flex-1">
+									<input
+										type="checkbox"
+										id={`step-${track.id}-${step.id}`}
+										data-path-checkbox={track.id}
+										data-step-key={`${track.id}:${step.id}`}
+										aria-label={`Mark ${step.title} complete`}
+										class="mt-1 size-5 shrink-0 cursor-pointer accent-[#7C3AED]"
+									/>
+									<div class="min-w-0 flex-1">
+										<div class="flex flex-wrap items-center gap-2">
+											<span class="font-mono text-xs font-extrabold text-[#7C3AED] dark:text-[#C084FC]">
+												STEP {String(index + 1).padStart(2, "0")}
+											</span>
+											<span class="rounded-full border border-[#2A1155]/20 bg-[#FAF9FC] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#2A1155] dark:border-white/15 dark:bg-[#281E36] dark:text-[#DDD6FE]">
+												{step.type}
+											</span>
+											{step.duration && (
+												<span class="font-mono text-[10px] font-bold text-[#14532D] dark:text-[#86EFAC]">
+													{step.duration}
+												</span>
+											)}
+										</div>
+										<h3 class="mt-1 font-display text-lg font-black text-[#2A1155] dark:text-white">
+											<a href={step.href} class="hover:text-[#7C3AED] hover:underline dark:hover:text-[#C084FC]">
+												{step.title}
+											</a>
+										</h3>
+										<p class="mt-1 line-clamp-2 text-xs font-medium text-[#2A1155]/75 dark:text-slate-300">
+											{step.summary}
+										</p>
+									</div>
+								</div>
+
+								<div class="flex flex-wrap items-center gap-2 shrink-0 pl-8 sm:pl-0">
+									<a href={step.href} class="duo-btn duo-btn-outline px-3 py-1.5 text-xs">
+										Open Guide &rarr;
+									</a>
+									{step.youtubeUrl && (
+										<a
+											href={step.youtubeUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											data-track="youtube_outbound"
+											data-track-label="learning_path_youtube"
+											data-track-target={step.youtubeUrl}
+											class="inline-flex items-center gap-1 rounded-xl border-2 border-red-500/35 bg-red-500/10 px-3 py-1.5 font-sans text-xs font-bold text-red-700 hover:bg-red-500/20 dark:text-red-300"
+										>
+											Watch Video
+										</a>
+									)}
+								</div>
+							</li>
+						))}
+					</ol>
+				</section>
+			))}
+		</div>
+	</section>
+
+	<script is:inline>
+		(function () {
+			const STORAGE_KEY = "cc_learning_paths_v1";
+
+			function loadState() {
+				try {
+					const raw = localStorage.getItem(STORAGE_KEY);
+					return raw ? JSON.parse(raw) : {};
+				} catch {
+					return {};
+				}
+			}
+
+			function saveState(state) {
+				try {
+					localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+				} catch {
+					// Ignore private browsing quota errors
+				}
+			}
+
+			function updateTrackProgress(trackId) {
+				const boxes = Array.from(
+					document.querySelectorAll('[data-path-checkbox="' + trackId + '"]'),
+				);
+				const doneCount = boxes.filter((b) => b.checked).length;
+				const total = boxes.length || 1;
+				const pct = Math.round((doneCount / total) * 100);
+				const counter = document.querySelector('[data-track-counter="' + trackId + '"]');
+				const bar = document.querySelector('[data-track-bar="' + trackId + '"]');
+				if (counter) {
+					counter.textContent = doneCount + " / " + boxes.length + " done (" + pct + "%)";
+				}
+				if (bar) {
+					bar.style.width = pct + "%";
+				}
+			}
+
+			function initPathsTracker() {
+				const state = loadState();
+				const trackIds = new Set();
+				const checkboxes = Array.from(document.querySelectorAll("[data-path-checkbox]"));
+
+				for (const box of checkboxes) {
+					const trackId = box.getAttribute("data-path-checkbox");
+					const stepKey = box.getAttribute("data-step-key");
+					if (!trackId || !stepKey) continue;
+					trackIds.add(trackId);
+					box.checked = Boolean(state[stepKey]);
+					box.addEventListener("change", () => {
+						const next = loadState();
+						if (box.checked) {
+							next[stepKey] = true;
+						} else {
+							delete next[stepKey];
+						}
+						saveState(next);
+						updateTrackProgress(trackId);
+					});
+				}
+
+				for (const trackId of trackIds) {
+					updateTrackProgress(trackId);
+				}
+			}
+
+			initPathsTracker();
+			window.addEventListener("cc:page-load", initPathsTracker);
+		})();
+	</script>
+</BaseLayout>

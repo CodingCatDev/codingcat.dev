@@ -302,6 +302,12 @@
 		thumbnailUrl?: string;
 		duration?: string;
 		viewCount?: number;
+		matchedTimestamp?: {
+			title: string;
+			startSeconds: number;
+			timestamp: string;
+			youtubeUrl?: string;
+		};
 	}
 
 	interface ClairicExtractionInfo {
@@ -738,6 +744,10 @@
 				? `<span class="shrink-0 rounded-full border border-red-500/20 bg-red-500/10 px-1.5 py-0.5 font-sans text-[9px] font-semibold text-red-600 dark:text-red-400">YT</span>`
 				: "";
 
+			const timestampPillHtml = hit.matchedTimestamp
+				? `<div class="mt-1 flex items-center gap-1.5 pl-0.5"><span class="inline-flex items-center gap-1 rounded-md border border-[#7C3AED]/30 bg-[#EDE9FE]/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#4C1D95] dark:border-[#C084FC]/30 dark:bg-[#281E36] dark:text-[#86EFAC]">Chapter ${escapeHtml(hit.matchedTimestamp.timestamp)}: ${escapeHtml(hit.matchedTimestamp.title)}</span></div>`
+				: "";
+
 			a.innerHTML = `
 				<div class="flex items-center gap-2.5 min-w-0 flex-1">
 					${thumbHtml}
@@ -751,11 +761,12 @@
 								${escapeHtml(hit.title)}
 							</span>
 						</div>
+						${timestampPillHtml}
 						${hit.excerpt ? `<p class="text-xs text-muted-foreground truncate mt-0.5 pl-0.5">${escapeHtml(hit.excerpt)}</p>` : ""}
 					</div>
 				</div>
 				<span class="shrink-0 font-mono text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
-					↵
+					&#8629;
 				</span>
 			`;
 

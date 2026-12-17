@@ -46,8 +46,37 @@ const issues = ((await sanity.loadQuery(newsletterListQuery)) ?? []) as Array<{
 		</div>
 
 		{/* Concept #39 Subscribe & Tear-Off Sheet Banner */}
-		<div class="mb-10">
+		<div class="mb-6">
 			<NewsletterTearOff idPrefix="archive-tearoff" compact />
+		</div>
+
+		{/* RSS & Video Feed Bar */}
+		<div class="mb-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#2A1155]/25 bg-[#FAF9FC] px-5 py-3.5 dark:border-white/15 dark:bg-[#1D1528]">
+			<span class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#4C1D95] dark:text-[#C084FC]">
+				Developer Feeds &amp; Syndication
+			</span>
+			<div class="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+				<a href="/all/rss.xml" class="rounded-lg border border-[#2A1155]/25 bg-white px-3 py-1.5 text-[#2A1155] hover:border-[#7C3AED] hover:text-[#7C3AED] dark:border-white/15 dark:bg-[#281E36] dark:text-[#F5F3FF]">
+					All Content RSS &rarr;
+				</a>
+				<a href="/blog/rss.xml" class="rounded-lg border border-[#2A1155]/25 bg-white px-3 py-1.5 text-[#2A1155] hover:border-[#7C3AED] hover:text-[#7C3AED] dark:border-white/15 dark:bg-[#281E36] dark:text-[#F5F3FF]">
+					Blog RSS &rarr;
+				</a>
+				<a href="/podcasts/rss.xml" class="rounded-lg border border-[#2A1155]/25 bg-white px-3 py-1.5 text-[#2A1155] hover:border-[#7C3AED] hover:text-[#7C3AED] dark:border-white/15 dark:bg-[#281E36] dark:text-[#F5F3FF]">
+					Podcast RSS &rarr;
+				</a>
+				<a
+					href="https://www.youtube.com/@CodingCatDev?sub_confirmation=1"
+					target="_blank"
+					rel="noopener noreferrer"
+					data-track="youtube_outbound"
+					data-track-label="newsletter_feed_bar_youtube"
+					data-track-target="https://www.youtube.com/@CodingCatDev?sub_confirmation=1"
+					class="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-1.5 text-red-700 hover:bg-red-500/20 dark:text-red-300"
+				>
+					Watch on YouTube &rarr;
+				</a>
+			</div>
 		</div>
 
 		{/* Issues List */}

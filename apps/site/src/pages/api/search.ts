@@ -5,13 +5,20 @@ import {
 	textSearchFallbackQuery,
 } from "@/lib/sanity/queries";
 import { resolveHref } from "@/lib/sanity/resolve-href";
-import { youtubeId } from "@/lib/youtube";
+import { formatDuration, youtubeId } from "@/lib/youtube";
 import {
 	CLAIRIC_MODEL_ID,
 	type ClairicExtractedParameters,
 	extractAgentDecision,
 	extractIntentWithClairic,
 } from "./chat";
+
+export interface SearchMatchedTimestamp {
+	title: string;
+	startSeconds: number;
+	timestamp: string;
+	youtubeUrl?: string;
+}
 
 export interface SearchResultItem {
 	id: string;
@@ -38,36 +45,74 @@ export interface SearchResultItem {
 	thumbnailUrl?: string;
 	duration?: string;
 	viewCount?: number;
+	matchedTimestamp?: SearchMatchedTimestamp;
 }
 
-function formatDurationLabel(
-	rawDuration?: string | null,
-	durationSeconds?: number | null,
-): string | undefined {
-	if (typeof durationSeconds === "number" && durationSeconds > 0) {
-		const hrs = Math.floor(durationSeconds / 3600);
-		const mins = Math.floor((durationSeconds % 3600) / 60);
-		const secs = Math.floor(durationSeconds % 60);
-		if (hrs > 0) {
-			return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-		}
-		return `${mins}:${String(secs).padStart(2, "0")}`;
-	}
-	if (!rawDuration || typeof rawDuration !== "string") {
+interface RawChapterItem {
+	start?: number | null;
+	timestamp?: string | null;
+	title?: string | null;
+}
+
+export function findMatchedChapter(
+	chapters: RawChapterItem[] | null | undefined,
+	searchQuery: string,
+	ytId?: string,
+): SearchMatchedTimestamp | undefined {
+	if (!Array.isArray(chapters) || chapters.length === 0) {
 		return undefined;
 	}
-	const trimmed = rawDuration.trim();
-	const isoMatch = trimmed.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
-	if (isoMatch) {
-		const hrs = Number(isoMatch[1] || 0);
-		const mins = Number(isoMatch[2] || 0);
-		const secs = Number(isoMatch[3] || 0);
-		if (hrs > 0) {
-			return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+	const tokens = searchQuery
+		.toLowerCase()
+		.split(/\W+/)
+		.filter((w) => w.length >= 3);
+
+	let bestChapter: RawChapterItem | undefined;
+	let bestScore = 0;
+
+	for (const ch of chapters) {
+		const title = typeof ch?.title === "string" ? ch.title.trim() : "";
+		if (!title) {
+			continue;
 		}
-		return `${mins}:${String(secs).padStart(2, "0")}`;
+		const lower = title.toLowerCase();
+		let score = 0;
+		for (const t of tokens) {
+			if (lower.includes(t)) {
+				score += 1;
+			}
+		}
+		if (score > bestScore) {
+			bestScore = score;
+			bestChapter = ch;
+		}
 	}
-	return trimmed || undefined;
+
+	if (!bestChapter) {
+		return undefined;
+	}
+	const title = String(bestChapter.title).trim();
+	const startSeconds =
+		typeof bestChapter.start === "number" &&
+		Number.isFinite(bestChapter.start) &&
+		bestChapter.start >= 0
+			? Math.floor(bestChapter.start)
+			: 0;
+	const timestamp =
+		(typeof bestChapter.timestamp === "string" &&
+			bestChapter.timestamp.trim()) ||
+		formatDuration(null, startSeconds) ||
+		"0:00";
+	const youtubeUrl = ytId
+		? `https://www.youtube.com/watch?v=${ytId}&t=${startSeconds}s`
+		: undefined;
+
+	return {
+		title,
+		startSeconds,
+		timestamp,
+		...(youtubeUrl ? { youtubeUrl } : {}),
+	};
 }
 
 export interface SearchResponse {
@@ -146,6 +191,7 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 						youtubeId,
 						duration,
 						durationSeconds,
+						chapters[]{ start, timestamp, title },
 						"viewCount": statistics.viewCount,
 						"date": coalesce(publishedAt, _createdAt)
 					}`,
@@ -182,6 +228,7 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 						"youtubeId": transcript->youtubeId,
 						"duration": transcript->duration,
 						"durationSeconds": transcript->durationSeconds,
+						"chapters": transcript->chapters[]{ start, timestamp, title },
 						"viewCount": coalesce(statistics.youtube.viewCount, transcript->statistics.viewCount),
 						date
 					}`,
@@ -213,6 +260,7 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 					"youtubeId": coalesce(youtubeId, transcript->youtubeId),
 					"duration": coalesce(duration, transcript->duration),
 					"durationSeconds": coalesce(durationSeconds, transcript->durationSeconds),
+					"chapters": coalesce(chapters, transcript->chapters)[]{ start, timestamp, title },
 					"viewCount": coalesce(statistics.viewCount, statistics.youtube.viewCount, transcript->statistics.viewCount),
 					"date": coalesce(date, publishedAt, _createdAt)
 				}`,
@@ -302,11 +350,16 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 			const thumbnailUrl = ytId
 				? `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`
 				: undefined;
-			const duration = formatDurationLabel(
+			const duration = formatDuration(
 				item.duration,
 				typeof item.durationSeconds === "number"
 					? item.durationSeconds
 					: undefined,
+			);
+			const matchedTimestamp = findMatchedChapter(
+				item.chapters,
+				effectiveSearchTerm,
+				ytId,
 			);
 			const viewCount =
 				typeof item.viewCount === "number" ? item.viewCount : undefined;
@@ -339,6 +392,7 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 				...(thumbnailUrl ? { thumbnailUrl } : {}),
 				...(duration ? { duration } : {}),
 				...(viewCount !== undefined ? { viewCount } : {}),
+				...(matchedTimestamp ? { matchedTimestamp } : {}),
 			};
 		});
 
@@ -359,6 +413,7 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
 				thumbnailUrl: hit.thumbnailUrl || existing.thumbnailUrl,
 				duration: hit.duration || existing.duration,
 				viewCount: hit.viewCount ?? existing.viewCount,
+				matchedTimestamp: hit.matchedTimestamp || existing.matchedTimestamp,
 				excerpt:
 					(preferIncoming ? hit.excerpt : existing.excerpt) ||
 					hit.excerpt ||

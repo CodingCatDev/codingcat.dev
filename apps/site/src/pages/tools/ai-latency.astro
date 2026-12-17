@@ -1,0 +1,331 @@
+---
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const title = "Browser vs. Edge AI Latency Benchmarker | CodingCat.dev";
+const description =
+	"Live developer benchmark comparing on-device Chrome Built-in AI (Gemini Nano), Cloudflare Workers AI (Clairic), and Google Gemini Decision 2.";
+
+const presets = [
+	"Latest Cloudflare Durable Objects podcast episode",
+	"How does WebMCP expose browser tools to AI agents?",
+	"Top Sanity Content Operating System courses with video",
+];
+
+const snippetCode = `export async function classifyIntentHybrid(prompt: string) {
+  const started = performance.now();
+  // 1. Try on-device Chrome Built-in AI first (0ms network RTT, $0 token cost)
+  if ("LanguageModel" in window && typeof window.LanguageModel?.create === "function") {
+    try {
+      const session = await window.LanguageModel.create();
+      const raw = await session.prompt("Classify intent JSON for: " + prompt);
+      return {
+        provider: "chrome-built-in-ai",
+        latencyMs: Math.round(performance.now() - started),
+        output: raw,
+      };
+    } catch {
+      // Fall through cleanly when weights are unavailable or still downloading
+    }
+  }
+
+  // 2. Fallback to Cloudflare Edge / Gemini Decision 2 router
+  const res = await fetch("/api/search?q=" + encodeURIComponent(prompt) + "&decisionProvider=gemini-decision-2");
+  const data = await res.json();
+  return {
+    provider: res.headers.get("x-aj-extraction-source") || "edge",
+    latencyMs: Math.round(performance.now() - started),
+    output: data.extraction,
+  };
+}`;
+---
+
+<BaseLayout title={title} description={description} canonical="/tools/ai-latency">
+	<Breadcrumbs
+		links={[
+			{ title: "Developers", href: "/developers" },
+			{ title: "Web AI Playground", href: "/demos/web-ai" },
+			{ title: "AI Latency Benchmarker" },
+		]}
+	/>
+
+	<section class="mx-auto max-w-6xl py-6 md:py-10 space-y-8">
+		<header class="duo-card hand-border p-6 sm:p-10 space-y-4">
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="cc-rubber-stamp-mint">Live Interactive Utility</span>
+				<span class="rounded-full border-2 border-[#2A1155]/25 bg-[#FAF9FC] px-3 py-1 font-mono text-xs font-bold text-[#2A1155] dark:border-white/20 dark:bg-[#1D1528] dark:text-[#DDD6FE]">
+					Chrome Nano · Cloudflare Clairic · Gemini Decision 2
+				</span>
+			</div>
+			<h1 class="font-display text-3xl font-black tracking-tight text-[#2A1155] dark:text-white sm:text-5xl">
+				Browser vs. Edge <span class="text-[#7C3AED] dark:text-[#C084FC]">AI Latency Benchmarker</span><span class="text-[#7C3AED] dark:text-[#C084FC]">.</span>
+			</h1>
+			<p class="max-w-3xl text-base font-medium leading-relaxed text-[#2A1155]/85 dark:text-slate-200 sm:text-lg">
+				Measure real decision-routing and intent-classification speed from your current device. Run Chrome Built-in AI (<code>window.LanguageModel</code>) against live CodingCat.dev edge calls for Cloudflare Workers AI and Google Gemini Decision 2.
+			</p>
+			<div class="flex flex-wrap gap-2 pt-1">
+				<a href="/demos/web-ai" class="duo-btn duo-btn-outline px-4 py-2 text-xs">
+					Full WebMCP &amp; WebGPU Playground &rarr;
+				</a>
+				<a href="/post/gemini-decision-2-eap-to-ga-codingcat-dev" class="duo-btn duo-btn-outline px-4 py-2 text-xs">
+					Gemini Decision 2 Case Study
+				</a>
+				<a href="/post/chrome-built-in-ai-gemini-nano-prompt-api-guide" class="duo-btn duo-btn-outline px-4 py-2 text-xs">
+					Chrome Built-in AI Guide
+				</a>
+			</div>
+		</header>
+
+		{/* Benchmark Control Panel */}
+		<section class="duo-card hand-border p-6 sm:p-8 space-y-5" aria-label="Latency Benchmark Controls">
+			<div class="space-y-2">
+				<label for="bench-prompt-input" class="block font-display text-lg font-black text-[#2A1155] dark:text-white">
+					Test Routing Prompt
+				</label>
+				<div class="flex flex-col gap-3 sm:flex-row">
+					<input
+						id="bench-prompt-input"
+						type="text"
+						value={presets[0]}
+						class="flex-1 rounded-xl border-2 border-[#2A1155] bg-white px-4 py-3 text-sm font-medium text-[#2A1155] focus:border-[#7C3AED] focus:outline-none dark:border-[#C084FC]/40 dark:bg-[#1D1528] dark:text-white"
+					/>
+					<button
+						id="btn-run-latency-bench"
+						type="button"
+						class="tactile-btn shrink-0 px-6 py-3 text-sm font-extrabold"
+					>
+						<span>Run Live Benchmark</span>
+						<span class="text-[#86EFAC]">&rarr;</span>
+					</button>
+				</div>
+			</div>
+
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="font-mono text-xs font-bold text-[#2A1155]/70 dark:text-slate-400">Presets:</span>
+				{presets.map((p) => (
+					<button
+						type="button"
+						data-bench-preset={p}
+						class="cursor-pointer rounded-full border border-[#2A1155]/25 bg-[#FAF9FC] px-3 py-1 font-sans text-xs font-semibold text-[#2A1155] hover:border-[#7C3AED] hover:text-[#7C3AED] dark:border-white/15 dark:bg-[#1D1528] dark:text-slate-200"
+					>
+						{p}
+					</button>
+				))}
+			</div>
+
+			{/* 3-Column Live Telemetry Readouts */}
+			<div class="grid grid-cols-1 gap-4 md:grid-cols-3 pt-2">
+				<article class="rounded-2xl border-2 border-[#2A1155]/25 bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528]">
+					<span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#14532D] dark:text-[#86EFAC]">
+						01 · On-Device Browser AI
+					</span>
+					<h2 class="mt-1 font-display text-lg font-black text-[#2A1155] dark:text-white">
+						Chrome Gemini Nano
+					</h2>
+					<div id="metric-chrome-rtt" class="mt-3 font-mono text-2xl font-black text-[#7C3AED] dark:text-[#C084FC]">
+						Ready to test
+					</div>
+					<p id="metric-chrome-detail" class="mt-1 text-xs font-medium text-[#2A1155]/75 dark:text-slate-300">
+						Probes <code>window.LanguageModel</code> local availability and execution speed.
+					</p>
+				</article>
+
+				<article class="rounded-2xl border-2 border-[#2A1155]/25 bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528]">
+					<span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#4C1D95] dark:text-[#C084FC]">
+						02 · Cloudflare Workers AI
+					</span>
+					<h2 class="mt-1 font-display text-lg font-black text-[#2A1155] dark:text-white">
+						Cloudflare Clairic
+					</h2>
+					<div id="metric-clairic-rtt" class="mt-3 font-mono text-2xl font-black text-[#7C3AED] dark:text-[#C084FC]">
+						Ready to test
+					</div>
+					<p id="metric-clairic-detail" class="mt-1 text-xs font-medium text-[#2A1155]/75 dark:text-slate-300">
+						Calls live <code>/api/search?decisionProvider=clairic</code> and inspects server headers.
+					</p>
+				</article>
+
+				<article class="rounded-2xl border-2 border-[#2A1155]/25 bg-[#FAF9FC] p-5 dark:border-white/20 dark:bg-[#1D1528]">
+					<span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#4C1D95] dark:text-[#C084FC]">
+						03 · Google Decision API
+					</span>
+					<h2 class="mt-1 font-display text-lg font-black text-[#2A1155] dark:text-white">
+						Gemini Decision 2
+					</h2>
+					<div id="metric-gemini-rtt" class="mt-3 font-mono text-2xl font-black text-[#7C3AED] dark:text-[#C084FC]">
+						Ready to test
+					</div>
+					<p id="metric-gemini-detail" class="mt-1 text-xs font-medium text-[#2A1155]/75 dark:text-slate-300">
+						Calls live <code>/api/search?decisionProvider=gemini-decision-2</code> and compares server latency.
+					</p>
+				</article>
+			</div>
+
+			{/* Structured Comparison Table */}
+			<div class="overflow-x-auto rounded-2xl border-2 border-[#2A1155]/20 bg-white p-4 dark:border-white/15 dark:bg-[#140E1C]">
+				<table class="w-full border-collapse text-left text-sm">
+					<thead>
+						<tr class="border-b-2 border-[#2A1155]/15 font-display text-xs uppercase tracking-wider text-[#2A1155] dark:border-white/15 dark:text-white">
+							<th class="py-2.5 pr-4">Runtime Layer</th>
+							<th class="px-4 py-2.5">Measured RTT / Exec</th>
+							<th class="px-4 py-2.5">Server Extraction Header</th>
+							<th class="py-2.5 pl-4">Detected Intent / Status</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-[#2A1155]/10 font-mono text-xs dark:divide-white/10">
+						<tr>
+							<td class="py-3 pr-4 font-sans font-bold">Chrome Built-in AI (Nano)</td>
+							<td id="row-chrome-rtt" class="px-4 py-3">Not run yet</td>
+							<td id="row-chrome-server" class="px-4 py-3">On-device (0 network hops)</td>
+							<td id="row-chrome-intent" class="py-3 pl-4">Pending run</td>
+						</tr>
+						<tr>
+							<td class="py-3 pr-4 font-sans font-bold">Cloudflare Workers AI (Clairic)</td>
+							<td id="row-clairic-rtt" class="px-4 py-3">Not run yet</td>
+							<td id="row-clairic-server" class="px-4 py-3">Pending run</td>
+							<td id="row-clairic-intent" class="py-3 pl-4">Pending run</td>
+						</tr>
+						<tr>
+							<td class="py-3 pr-4 font-sans font-bold">Google Gemini Decision 2</td>
+							<td id="row-gemini-rtt" class="px-4 py-3">Not run yet</td>
+							<td id="row-gemini-server" class="px-4 py-3">Pending run</td>
+							<td id="row-gemini-intent" class="py-3 pl-4">Pending run</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		{/* Copyable Hybrid Pattern Snippet */}
+		<section class="duo-card hand-border p-6 sm:p-8 space-y-4">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div>
+					<h2 class="font-display text-2xl font-black text-[#2A1155] dark:text-white">
+						Copyable Hybrid Routing Pattern
+					</h2>
+					<p class="mt-1 text-sm font-medium text-[#2A1155]/75 dark:text-slate-300">
+						Use local Chrome Nano inference when present, and gracefully fall back to fast edge classification.
+					</p>
+				</div>
+				<button
+					id="btn-copy-hybrid-snippet"
+					type="button"
+					class="duo-btn duo-btn-outline px-4 py-2 text-xs font-extrabold"
+				>
+					Copy TypeScript Snippet
+				</button>
+			</div>
+			<pre id="hybrid-snippet-code" class="overflow-x-auto rounded-2xl border-2 border-[#2A1155] bg-[#140E1C] p-5 font-mono text-xs leading-relaxed text-[#F5F3FF]"><code>{snippetCode}</code></pre>
+		</section>
+	</section>
+
+	<script is:inline>
+		(function () {
+			function initLatencyBench() {
+				const runBtn = document.getElementById("btn-run-latency-bench");
+				const promptInput = document.getElementById("bench-prompt-input");
+				const copyBtn = document.getElementById("btn-copy-hybrid-snippet");
+				const codeEl = document.getElementById("hybrid-snippet-code");
+				if (!runBtn || !promptInput) return;
+
+				for (const btn of document.querySelectorAll("[data-bench-preset]")) {
+					btn.addEventListener("click", () => {
+						const preset = btn.getAttribute("data-bench-preset");
+						if (preset) promptInput.value = preset;
+					});
+				}
+
+				if (copyBtn && codeEl) {
+					copyBtn.addEventListener("click", async () => {
+						try {
+							await navigator.clipboard.writeText(codeEl.textContent || "");
+							copyBtn.textContent = "Copied!";
+							setTimeout(() => {
+								copyBtn.textContent = "Copy TypeScript Snippet";
+							}, 1800);
+						} catch {
+							copyBtn.textContent = "Copy failed";
+						}
+					});
+				}
+
+				async function probeChromeNano(query) {
+					const rttEl = document.getElementById("metric-chrome-rtt");
+					const detailEl = document.getElementById("metric-chrome-detail");
+					const rowRtt = document.getElementById("row-chrome-rtt");
+					const rowIntent = document.getElementById("row-chrome-intent");
+					const lm = window.LanguageModel || (window.ai && window.ai.languageModel);
+					if (!lm || typeof lm.create !== "function") {
+						if (rttEl) rttEl.textContent = "Not enabled in browser";
+						if (detailEl) detailEl.textContent = "Enable Chrome Built-in AI flags or use Chrome Canary with Gemini Nano weights.";
+						if (rowRtt) rowRtt.textContent = "Unavailable";
+						if (rowIntent) rowIntent.textContent = "Fallback recommended";
+						return;
+					}
+					const t0 = performance.now();
+					try {
+						const session = await lm.create();
+						const out = await session.prompt("Return only one intent word for: " + query);
+						const ms = Math.round(performance.now() - t0);
+						if (rttEl) rttEl.textContent = ms + " ms";
+						if (detailEl) detailEl.textContent = "Executed locally in browser (" + String(out).slice(0, 48) + ")";
+						if (rowRtt) rowRtt.textContent = ms + " ms";
+						if (rowIntent) rowIntent.textContent = String(out).slice(0, 60);
+					} catch (err) {
+						const msg = err && err.message ? err.message : "On-device model unavailable";
+						if (rttEl) rttEl.textContent = "Unavailable";
+						if (detailEl) detailEl.textContent = msg;
+						if (rowRtt) rowRtt.textContent = "Error";
+						if (rowIntent) rowIntent.textContent = msg;
+					}
+				}
+
+				async function probeEdgeProvider(query, providerKey, prefix) {
+					const rttEl = document.getElementById("metric-" + prefix + "-rtt");
+					const detailEl = document.getElementById("metric-" + prefix + "-detail");
+					const rowRtt = document.getElementById("row-" + prefix + "-rtt");
+					const rowServer = document.getElementById("row-" + prefix + "-server");
+					const rowIntent = document.getElementById("row-" + prefix + "-intent");
+					const t0 = performance.now();
+					try {
+						const res = await fetch(
+							"/api/search?q=" +
+								encodeURIComponent(query) +
+								"&decisionProvider=" +
+								encodeURIComponent(providerKey),
+						);
+						const totalRtt = Math.round(performance.now() - t0);
+						const serverMs = res.headers.get("x-aj-extraction-latency-ms") || "0";
+						const source = res.headers.get("x-aj-extraction-source") || "edge";
+						const intent = res.headers.get("x-aj-intent") || "search";
+						const payload = await res.json();
+						const hits = Array.isArray(payload.hits) ? payload.hits.length : 0;
+
+						if (rttEl) rttEl.textContent = totalRtt + " ms RTT";
+						if (detailEl) detailEl.textContent = "Server extraction: " + serverMs + " ms via " + source + " (" + hits + " hits)";
+						if (rowRtt) rowRtt.textContent = totalRtt + " ms";
+						if (rowServer) rowServer.textContent = serverMs + " ms (" + source + ")";
+						if (rowIntent) rowIntent.textContent = intent + " (" + hits + " hits)";
+					} catch {
+						if (rttEl) rttEl.textContent = "Request failed";
+						if (rowIntent) rowIntent.textContent = "Network error";
+					}
+				}
+
+				runBtn.addEventListener("click", async () => {
+					const query = (promptInput.value || "").trim() || "cloudflare agents";
+					runBtn.setAttribute("disabled", "true");
+					await Promise.all([
+						probeChromeNano(query),
+						probeEdgeProvider(query, "clairic", "clairic"),
+						probeEdgeProvider(query, "gemini-decision-2", "gemini"),
+					]);
+					runBtn.removeAttribute("disabled");
+				});
+			}
+
+			initLatencyBench();
+			window.addEventListener("cc:page-load", initLatencyBench);
+		})();
+	</script>
+</BaseLayout>
