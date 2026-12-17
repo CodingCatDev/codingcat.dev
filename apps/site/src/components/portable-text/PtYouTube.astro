@@ -13,12 +13,24 @@ type YouTubeNode = {
 
 type Props = Omit<PtProps<YouTubeNode>, "index" | "isInline"> & {
 	coverImage?: (SanityImageSource & { alt?: string }) | null;
+	duration?: string | null;
+	badgeLabel?: string;
 	priority?: boolean;
 	isInline?: boolean;
 	index?: number;
 };
 
-const { node, coverImage, priority = false, isInline, index: _index } = Astro.props;
+const {
+	node,
+	coverImage,
+	duration,
+	badgeLabel,
+	priority = false,
+	isInline,
+	index: _index,
+} = Astro.props;
+const cleanDuration = duration?.trim() || "";
+const resolvedBadgeLabel = badgeLabel?.trim() || "Watch Video";
 const rawYoutubeUrl = stegaClean(node.youtube ?? node.url) ?? "";
 const id = youtubeId(rawYoutubeUrl);
 
@@ -108,6 +120,11 @@ const watchUrl = id
 						<path d="M 45,24 27,14 27,34" fill="#fff" />
 					</svg>
 				</button>
+				<div class="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#1D1528]/90 px-3 py-1 font-mono text-[11px] font-bold text-[#F5F3FF] shadow-sm backdrop-blur-xs">
+					<span class="size-2 rounded-full bg-[#86EFAC]" aria-hidden="true"></span>
+					<span>{resolvedBadgeLabel}</span>
+					{cleanDuration && <span class="text-[#86EFAC]">{cleanDuration}</span>}
+				</div>
 			</div>
 
 			<div class="flex flex-wrap items-center justify-between gap-2.5 border-t-2 border-[#2A1155] bg-[#FAF9FC] px-3.5 py-2.5 text-[#2A1155] dark:border-[#C084FC]/35 dark:bg-[#1D1528] dark:text-[#F5F3FF] sm:px-4">

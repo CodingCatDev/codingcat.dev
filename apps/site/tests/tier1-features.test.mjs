@@ -3475,4 +3475,79 @@ describe("Tier 1 - Feature Coverage", () => {
 			);
 		});
 	});
+
+	/* 22. Wave 2: YouTube CTR, Video Badges, Shorts Strip & Video-Weighted Related Content */
+	describe("Wave 2 YouTube-First Conversion Engine", () => {
+		it("22.1 Listing queries and ContentCard display honest video badges only for valid YouTube items", () => {
+			const contentCardSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/ContentCard.astro"),
+				"utf-8",
+			);
+			assert.ok(contentCardSrc.includes("youtubeId(item.youtube)"));
+			assert.ok(contentCardSrc.includes("Episode Video"));
+			assert.ok(contentCardSrc.includes("Video + Guide"));
+
+			const ptYouTubeSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/portable-text/PtYouTube.astro"),
+				"utf-8",
+			);
+			assert.ok(ptYouTubeSrc.includes("resolvedBadgeLabel"));
+			assert.ok(ptYouTubeSrc.includes("cleanDuration"));
+		});
+
+		it("22.2 related-content scores YouTube-backed candidates +15 higher than text-only matches", () => {
+			const relMod = loadModule("src/lib/related-content.ts");
+			const baseDoc = {
+				_id: "cur-1",
+				title: "WebMCP and Chrome Built-in AI",
+				excerpt: "Browser AI guide",
+				tags: [{ label: "AI", value: "ai" }],
+			};
+			const withVideo = {
+				_id: "cand-yt",
+				_type: "post",
+				title: "Chrome Built-in AI Demo",
+				slug: "chrome-ai-demo",
+				youtube: "https://youtu.be/dQw4w9WgXcQ",
+				tags: [{ label: "AI", value: "ai" }],
+			};
+			const withoutVideo = {
+				_id: "cand-txt",
+				_type: "post",
+				title: "Chrome Built-in AI Demo",
+				slug: "chrome-ai-text",
+				youtube: null,
+				tags: [{ label: "AI", value: "ai" }],
+			};
+			const scoreYt = relMod.scoreCandidateRelevance(withVideo, baseDoc, []);
+			const scoreTxt = relMod.scoreCandidateRelevance(
+				withoutVideo,
+				baseDoc,
+				[],
+			);
+			assert.equal(scoreYt - scoreTxt, 15);
+		});
+
+		it("22.3 LatestShortsStrip, PtYouTubeShorts, and NewsletterTearOff promote YouTube subscriptions", () => {
+			const podcastsIdxSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/podcasts/index.astro"),
+				"utf-8",
+			);
+			assert.ok(podcastsIdxSrc.includes("LatestShortsStrip"));
+
+			const shortsSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/portable-text/PtYouTubeShorts.astro"),
+				"utf-8",
+			);
+			assert.ok(shortsSrc.includes("youtube.com/shorts/"));
+			assert.ok(shortsSrc.includes("Watch Short on YouTube"));
+
+			const nlSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/NewsletterTearOff.astro"),
+				"utf-8",
+			);
+			assert.ok(nlSrc.includes("Prefer video? Subscribe on YouTube"));
+			assert.ok(nlSrc.includes("sub_confirmation=1"));
+		});
+	});
 });

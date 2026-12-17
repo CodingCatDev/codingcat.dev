@@ -24,6 +24,8 @@ export const podcastSlugCaseInsensitiveQuery = defineQuery(
 export const latestPodcastQuery =
 	defineQuery(`*[_type == "podcast" && defined(slug.current)] | order(date desc, _updatedAt desc) [0] {
   ${baseFieldsNoContent},
+  youtube,
+  "duration": transcript->duration,
   author[]->{
     ${personRefFields}
   },
@@ -35,6 +37,8 @@ export const latestPodcastQuery =
 export const morePodcastQuery =
 	defineQuery(`*[_type == "podcast" && _id != $skip && defined(slug.current)] | order(date desc, _updatedAt desc) [$offset...$limit] {
   ${baseFieldsNoContent},
+  youtube,
+  "duration": transcript->duration,
   author[]->{
     ${personRefFields}
   },

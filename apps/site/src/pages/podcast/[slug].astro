@@ -343,6 +343,8 @@ const faqNode = faqSchema(extractFaqsFromPortableText(podcast.content));
 				image={podcast.coverImage}
 				video={podcast.videoCloudinary}
 				youtube={cleanYoutube}
+				duration={podcast.transcript?.duration}
+				badgeLabel="Watch Episode"
 			/>
 		</div>
 

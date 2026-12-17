@@ -139,6 +139,11 @@ export function scoreCandidateRelevance(
 		}
 	}
 
+	// 5. YouTube-first binge weighting (+15 bonus when candidate has a live YouTube build/episode)
+	if (candidate.youtube && youtubeId(candidate.youtube)) {
+		score += 15;
+	}
+
 	return score;
 }
 
