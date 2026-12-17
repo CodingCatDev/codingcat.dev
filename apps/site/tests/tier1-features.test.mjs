@@ -3550,4 +3550,84 @@ describe("Tier 1 - Feature Coverage", () => {
 			assert.ok(nlSrc.includes("sub_confirmation=1"));
 		});
 	});
+
+	/* 23. Wave 3: Developer Hub Pages, Transcripts, Diagrams, Search Chapters & AEO */
+	describe("Wave 3 Developer Hub, Transcripts, Diagrams & AEO", () => {
+		it("23.1 formatDuration converts ISO 8601 strings and seconds into clean labels", () => {
+			const ytMod = loadModule("src/lib/youtube.ts");
+			assert.equal(ytMod.formatDuration("PT45M10S"), "45:10");
+			assert.equal(ytMod.formatDuration("PT1H4M5S"), "1:04:05");
+			assert.equal(ytMod.formatDuration(null, 125), "2:05");
+			assert.equal(ytMod.formatDuration(""), undefined);
+		});
+
+		it("23.2 /api/search exports findMatchedChapter returning &t= YouTube jump links", () => {
+			const searchSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/api/search.ts"),
+				"utf-8",
+			);
+			assert.ok(searchSrc.includes("export function findMatchedChapter"));
+			assert.ok(searchSrc.includes("matchedTimestamp"));
+			assert.ok(searchSrc.includes("youtube.com/watch?v="));
+			assert.ok(searchSrc.includes("&t="));
+		});
+
+		it("23.3 Developer Hub routes (/picks, /paths, /tools/ai-latency, /starters, /transcripts, /diagrams) exist and wire into Footer & sitemap", () => {
+			const hubPages = [
+				"pages/picks/index.astro",
+				"pages/paths/index.astro",
+				"pages/tools/ai-latency.astro",
+				"pages/starters/index.astro",
+				"pages/transcripts/index.astro",
+				"pages/diagrams/index.astro",
+			];
+			for (const rel of hubPages) {
+				assert.ok(
+					fs.existsSync(path.resolve(SRC_DIR, rel)),
+					`Missing hub route: ${rel}`,
+				);
+			}
+
+			const footerSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "components/Footer.astro"),
+				"utf-8",
+			);
+			for (const href of [
+				"/picks",
+				"/paths",
+				"/tools/ai-latency",
+				"/starters",
+				"/transcripts",
+				"/diagrams",
+			]) {
+				assert.ok(footerSrc.includes(href), `Footer missing ${href}`);
+			}
+
+			const sitemapSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/sitemap.xml.ts"),
+				"utf-8",
+			);
+			for (const href of [
+				"/picks",
+				"/paths",
+				"/tools/ai-latency",
+				"/starters",
+				"/transcripts",
+				"/diagrams",
+			]) {
+				assert.ok(sitemapSrc.includes(href), `Sitemap missing ${href}`);
+			}
+		});
+
+		it("23.4 llms-full.txt includes active curated courses and quickAnswer summaries", () => {
+			const llmsSrc = fs.readFileSync(
+				path.resolve(SRC_DIR, "pages/llms-full.txt.ts"),
+				"utf-8",
+			);
+			assert.ok(llmsSrc.includes('"course"'));
+			assert.ok(llmsSrc.includes("quickAnswer"));
+			assert.ok(llmsSrc.includes("Active Curated Courses"));
+			assert.ok(llmsSrc.includes("Developer Hub & Utilities"));
+		});
+	});
 });

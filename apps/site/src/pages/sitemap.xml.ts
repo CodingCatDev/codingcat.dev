@@ -219,6 +219,45 @@ export const GET: APIRoute = async ({ locals }) => {
 			priority: "0.6",
 		},
 		{
+			loc: `${origin}/demos/web-ai`,
+			changefreq: "weekly",
+			priority: "0.7",
+		},
+		{
+			loc: `${origin}/picks`,
+			lastmod: latestPodcasts,
+			changefreq: "weekly",
+			priority: "0.8",
+		},
+		{
+			loc: `${origin}/paths`,
+			lastmod: latestCourses,
+			changefreq: "weekly",
+			priority: "0.8",
+		},
+		{
+			loc: `${origin}/tools/ai-latency`,
+			changefreq: "weekly",
+			priority: "0.7",
+		},
+		{
+			loc: `${origin}/starters`,
+			changefreq: "weekly",
+			priority: "0.7",
+		},
+		{
+			loc: `${origin}/transcripts`,
+			lastmod: latestPodcasts,
+			changefreq: "weekly",
+			priority: "0.8",
+		},
+		{
+			loc: `${origin}/diagrams`,
+			lastmod: latestAll,
+			changefreq: "weekly",
+			priority: "0.7",
+		},
+		{
 			loc: `${origin}/contact`,
 			changefreq: "monthly",
 			priority: "0.5",

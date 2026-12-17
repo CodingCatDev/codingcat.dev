@@ -1,7 +1,7 @@
 ---
 import type { ContentListItem } from "@/lib/content";
 import { resolveHref } from "@/lib/sanity/resolve-href";
-import { youtubeId } from "@/lib/youtube";
+import { formatDuration, youtubeId } from "@/lib/youtube";
 
 interface Props {
 	items: ContentListItem[];
@@ -23,7 +23,7 @@ const videoItems = items
 		return {
 			_id: item._id,
 			title: item.title,
-			duration: item.duration?.trim() || "",
+			duration: formatDuration(item.duration) || "",
 			id,
 			href,
 			watchUrl: `https://www.youtube.com/watch?v=${id}&sub_confirmation=1`,

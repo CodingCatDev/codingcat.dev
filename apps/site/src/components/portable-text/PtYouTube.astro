@@ -2,7 +2,7 @@
 import { stegaClean } from "@sanity/client/stega";
 import type { SanityImageSource } from "@sanity/image-url";
 import type { Props as PtProps } from "astro-portabletext/types";
-import { youtubeId } from "@/lib/youtube";
+import { formatDuration, youtubeId } from "@/lib/youtube";
 
 type YouTubeNode = {
 	_type: "youtube";
@@ -29,7 +29,7 @@ const {
 	isInline,
 	index: _index,
 } = Astro.props;
-const cleanDuration = duration?.trim() || "";
+const cleanDuration = formatDuration(duration) || "";
 const resolvedBadgeLabel = badgeLabel?.trim() || "Watch Video";
 const rawYoutubeUrl = stegaClean(node.youtube ?? node.url) ?? "";
 const id = youtubeId(rawYoutubeUrl);

@@ -5,7 +5,7 @@ import FormattedDate from "@/components/FormattedDate.astro";
 import TagPills from "@/components/TagPills.astro";
 import { type ContentListItem, isPerson } from "@/lib/content";
 import { resolveHref } from "@/lib/sanity/resolve-href";
-import { youtubeId } from "@/lib/youtube";
+import { formatDuration, youtubeId } from "@/lib/youtube";
 
 interface Props {
 	item: ContentListItem;
@@ -19,7 +19,7 @@ const href = resolveHref(item._type, item.slug ?? undefined);
 const person = isPerson(item._type);
 const hasVideo = !person && Boolean(youtubeId(item.youtube));
 const videoBadgeText = item._type === "podcast" ? "Episode Video" : "Video + Guide";
-const durationLabel = item.duration?.trim();
+const durationLabel = formatDuration(item.duration);
 const people = [
 	...(item.author ?? []).map((p) => ({ ...p, type: "author" })),
 	...(item.guest ?? []).map((p) => ({ ...p, type: "guest" })),
