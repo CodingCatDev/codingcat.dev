@@ -78,7 +78,6 @@ const content = defineType({
 			name: "faqs",
 			title: "Verified FAQs (Visible + FAQPage JSON-LD)",
 			type: "array",
-			options: { collapsible: true, collapsed: true },
 			description:
 				"Explicit Q&A pairs rendered visibly on the page and mirrored 1:1 in FAQPage structured data.",
 			of: [
