@@ -26,7 +26,7 @@ const latestPosts = (home?.latestPosts ?? []) as ContentListItem[];
 	bare
 >
 	{/* Section 1: Focused Editorial Studio Hero */}
-	<AnimatedHero />
+	<AnimatedHero latestPodcast={home?.latestPodcast} />
 
 	{/* Section 2: Chronological Latest Podcasts First After Hero (with AJ_Headphones) */}
 	<HomeSection
