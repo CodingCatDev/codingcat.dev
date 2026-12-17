@@ -3,7 +3,7 @@
  * `/course/[slug]/lesson/[lessonSlug]` | Interactive Course Lesson Player & Tutorial Page.
  */
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
-import AjHeadphones from "@/components/icons/AjHeadphones.astro";
+import AjIcon from "@/components/icons/AjIcon.astro";
 import ContentGrid from "@/components/ContentGrid.astro";
 import CoverMedia from "@/components/CoverMedia.astro";
 import PortableTextContent from "@/components/portable-text/PortableTextContent.astro";
@@ -475,12 +475,7 @@ const lessonIndexable = isLessonIndexable(
 	{/* Concept #38 Sticky Mobile Course Lesson Action Bar */}
 	<div class="fixed inset-x-0 bottom-0 z-30 border-t-2 border-[#2A1155] bg-[#FAF9FC]/95 px-4 py-3 backdrop-blur-md dark:border-[#C084FC]/40 dark:bg-[#1D1528]/95 md:hidden">
 		<div class="relative mx-auto flex max-w-md items-center gap-3">
-			<div
-				class="pointer-events-none absolute -top-7 right-3 flex size-10 items-center justify-center rounded-full border-2 border-[#2A1155] bg-white shadow-sketch-sm"
-				aria-hidden="true"
-			>
-				<AjHeadphones cls="block size-7" />
-			</div>
+			<AjIcon cls="pointer-events-none absolute -top-7 right-3 block size-10 shrink-0" />
 			{
 				nextEntry?.lesson.slug ? (
 					<a

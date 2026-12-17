@@ -1,5 +1,5 @@
 ---
-import AjHeadphones from "@/components/icons/AjHeadphones.astro";
+import AjIcon from "@/components/icons/AjIcon.astro";
 import {
 	matchNavHref,
 	normalizeNavPath,
@@ -100,11 +100,9 @@ const secondaryMobileLinks = [
 					class="group flex shrink-0 items-center gap-2 font-display text-lg font-black tracking-tight text-[#2A1155] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:text-[#F5F3FF] dark:focus-visible:ring-[#C084FC] sm:gap-2.5 sm:text-2xl rounded-full"
 					href="/"
 				>
-					<div class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#2A1155] bg-white transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-105 dark:border-[#C084FC] sm:size-10 shadow-sketch-sm">
-						<AjHeadphones cls="block size-6 sm:size-8" />
-					</div>
-					<span class="flex flex-col leading-none">
-						<span class="truncate">
+					<AjIcon cls="block size-8 shrink-0 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-105 sm:size-10" />
+					<span class="flex flex-col leading-tight">
+						<span class="whitespace-nowrap pb-0.5">
 							CodingCat<span class="text-[#7C3AED] dark:text-[#C084FC]">.dev</span>
 						</span>
 						{
@@ -277,9 +275,7 @@ const secondaryMobileLinks = [
 			href="/"
 			class="flex items-center gap-2.5 rounded-full font-display text-xl font-black text-[#2A1155] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED] dark:text-[#F5F3FF] dark:focus-visible:ring-[#C084FC]"
 		>
-			<div class="flex size-9 items-center justify-center overflow-hidden rounded-full border-2 border-[#2A1155] bg-white dark:border-[#C084FC] shadow-sketch-sm">
-				<AjHeadphones cls="block size-7" />
-			</div>
+			<AjIcon cls="block size-9 shrink-0" />
 			<span>
 				CodingCat<span class="text-[#7C3AED] dark:text-[#C084FC]">.dev</span>
 			</span>
@@ -491,7 +487,7 @@ const secondaryMobileLinks = [
 							Stack Tier List
 						</span>
 						<p class="mt-1 truncate text-xs font-semibold text-[#4C1D95] dark:text-[#DDD6FE]">
-							2027 Web &amp; Edge AI rankings
+							2027 Web &amp; AI stack rankings
 						</p>
 					</div>
 					<span class="cc-rubber-stamp-mint shrink-0">NEW</span>
@@ -527,12 +523,7 @@ const secondaryMobileLinks = [
 
 		{/* Concept #31 Peeking AJ + Start Free Course CTA */}
 		<div class="relative pt-7">
-			<div
-				class="pointer-events-none absolute right-5 top-0 flex size-12 items-center justify-center rounded-full border-2 border-[#2A1155] bg-white shadow-sketch-sm"
-				aria-hidden="true"
-			>
-				<AjHeadphones cls="block size-9" />
-			</div>
+			<AjIcon cls="pointer-events-none absolute right-5 top-0 block size-11 shrink-0" />
 			<a
 				href="/courses#start"
 				class="tactile-btn w-full py-3 text-sm font-black shadow-sketch"
