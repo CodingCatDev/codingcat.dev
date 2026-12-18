@@ -79,37 +79,60 @@ export const POST: APIRoute = async ({ request, url }) => {
 		);
 	}
 
-	const adTalkingPoints = body.adTalkingPoints?.trim() ?? "";
-	const ctaUrl = body.ctaUrl?.trim() ?? "";
-	const targetLaunchDate = body.targetLaunchDate?.trim() ?? "";
-	const billingEmail = body.billingEmail?.trim() ?? "";
-	const poNumber = body.poNumber?.trim() ?? "";
-	const billingAddress = body.billingAddress?.trim() ?? "";
-
-	const summaryLines = [
-		ctaUrl ? `CTA / UTM Link: ${ctaUrl}` : "",
-		targetLaunchDate
-			? `Target Launch / Hackathon Date: ${targetLaunchDate}`
-			: "",
-		adTalkingPoints ? `Ad-Read & Talking Points:\n${adTalkingPoints}` : "",
-	].filter(Boolean);
-
 	const patchFields: Record<string, unknown> = {
-		adTalkingPoints,
-		ctaUrl,
-		targetLaunchDate,
-		billingEmail,
-		poNumber,
-		billingAddress,
 		runOfShowUpdatedAt: new Date().toISOString(),
 		runOfShowUpdatedBy: auth.verifiedEmail || "Sponsor",
 	};
+
+	if (typeof body.adTalkingPoints === "string") {
+		patchFields.adTalkingPoints = body.adTalkingPoints.trim();
+	}
+	if (typeof body.ctaUrl === "string") {
+		patchFields.ctaUrl = body.ctaUrl.trim();
+	}
+	if (typeof body.targetLaunchDate === "string") {
+		patchFields.targetLaunchDate = body.targetLaunchDate.trim();
+	}
+	if (typeof body.billingEmail === "string") {
+		patchFields.billingEmail = body.billingEmail.trim();
+	}
+	if (typeof body.poNumber === "string") {
+		patchFields.poNumber = body.poNumber.trim();
+	}
+	if (typeof body.billingAddress === "string") {
+		patchFields.billingAddress = body.billingAddress.trim();
+	}
+
+	const effectiveCtaUrl =
+		typeof patchFields.ctaUrl === "string" ? patchFields.ctaUrl : "";
+	const effectiveLaunchDate =
+		typeof patchFields.targetLaunchDate === "string"
+			? patchFields.targetLaunchDate
+			: "";
+	const effectiveTalkingPoints =
+		typeof patchFields.adTalkingPoints === "string"
+			? patchFields.adTalkingPoints
+			: "";
+
+	const summaryLines = [
+		effectiveCtaUrl ? `CTA / UTM Link: ${effectiveCtaUrl}` : "",
+		effectiveLaunchDate
+			? `Target Launch / Episode Date: ${effectiveLaunchDate}`
+			: "",
+		effectiveTalkingPoints
+			? `Ad-Read & Talking Points:\n${effectiveTalkingPoints}`
+			: "",
+	].filter(Boolean);
 
 	if (summaryLines.length > 0) {
 		patchFields.guestQuestions = summaryLines.join("\n\n");
 	}
 
-	if (billingEmail?.includes("@")) {
+	const billingEmail =
+		typeof patchFields.billingEmail === "string"
+			? patchFields.billingEmail
+			: "";
+	if (billingEmail.includes("@")) {
 		const existingAllowed = Array.isArray(doc.allowedEmails)
 			? doc.allowedEmails
 			: [];

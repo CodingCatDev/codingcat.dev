@@ -1,0 +1,1158 @@
+---
+import {
+	SPONSOR_AUDIENCE_METRICS,
+	type SafeSponsorPublicView,
+} from "@/lib/sponsor-portal";
+
+export interface AuthorizedSponsorBillingAndAssets {
+	leadId: string;
+	adTalkingPoints: string;
+	ctaUrl: string;
+	targetLaunchDate: string;
+	billingEmail: string;
+	poNumber: string;
+	billingAddress: string;
+	stripeDepositCheckoutUrl?: string;
+	stripeDepositInvoiceUrl?: string;
+	stripeDepositInvoicePdfUrl?: string;
+	stripeDepositInvoiceNumber?: string;
+	stripeBalanceCheckoutUrl?: string;
+	stripeBalanceInvoiceUrl?: string;
+	balancePaidAt?: string;
+	paymentTerms?: string;
+	sharedAssets: Array<{
+		title: string;
+		category?: string;
+		visibility?: string;
+		uploadedBy?: string;
+		uploadedAt?: string;
+		externalUrl?: string;
+	}>;
+}
+
+interface Props {
+	publicView: SafeSponsorPublicView;
+	isAuthorized: boolean;
+	isAuthenticated: boolean;
+	authReason?: string;
+	verifiedEmail?: string;
+	maskedEmailHint: string;
+	paymentNotice?: string | null;
+	authorizedData?: AuthorizedSponsorBillingAndAssets;
+}
+
+const {
+	publicView,
+	isAuthorized,
+	isAuthenticated,
+	authReason,
+	verifiedEmail,
+	maskedEmailHint,
+	paymentNotice,
+	authorizedData,
+} = Astro.props;
+
+const formatUsd = (cents: number) =>
+	new Intl.NumberFormat("en-US", {
+		style: "currency",
+		currency: "USD",
+		maximumFractionDigits: 0,
+	}).format(cents / 100);
+
+const mode = publicView.portalMode;
+const isProposalMode = mode === "proposal";
+const isAssetsMode = mode === "assets";
+const isDealRoomMode = mode === "deal_room";
+const hasAmount =
+	typeof publicView.totalAmountCents === "number" &&
+	publicView.totalAmountCents > 0;
+const checklist = publicView.receivedChecklist;
+
+const mailtoQuestionHref = `mailto:alex@codingcat.dev?subject=${encodeURIComponent(
+	`${publicView.companyName} x CodingCat.dev Sponsorship Question`,
+)}`;
+const mailtoConfirmHref = `mailto:alex@codingcat.dev?subject=${encodeURIComponent(
+	`Confirming ${publicView.companyName} x CodingCat.dev (${publicView.packageName})`,
+)}&body=${encodeURIComponent(
+	`Hi Alex,\n\nWe are ready to move forward with ${publicView.packageName} for ${publicView.companyName}. Please send over the invoice or next steps.\n\nThanks!`,
+)}`;
+
+const modeSwitchBase = `/portal/${encodeURIComponent(publicView.portalToken)}`;
+---
+
+<div
+	class:list={[
+		"w-full mx-auto my-8 md:my-12 flex flex-col gap-6 md:gap-8",
+		isAssetsMode ? "max-w-3xl" : "max-w-4xl",
+	]}
+	data-sponsor-portal-mode={mode}
+	data-sponsor-authorized={isAuthorized ? "true" : "false"}
+>
+	{paymentNotice === "paid_success" && (
+		<div class="p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-sm font-medium">
+			<strong>Payment Confirmed.</strong> Thank you for partnering with CodingCat.dev. You can drop your brand logo and ad-read talking points below whenever ready.
+		</div>
+	)}
+
+	{/* Focused Header Card */}
+	<header class="duo-card hand-border p-6 sm:p-8 flex flex-col gap-5">
+		<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+			<div class="flex flex-col gap-2.5 min-w-0">
+				<div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
+					<span class="px-2.5 py-1 rounded-full bg-primary/15 text-primary font-bold">
+						{publicView.statusLabel}
+					</span>
+					{isAuthorized ? (
+						<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-bold">
+							Verified: {verifiedEmail || "Authorized"}
+						</span>
+					) : (
+						<span class="px-2.5 py-1 rounded-full bg-muted text-muted-foreground border border-border font-semibold">
+							Read-Only Preview
+						</span>
+					)}
+					{isAuthorized && (
+						<button
+							type="button"
+							id="btn-portal-lock"
+							class="px-2 py-0.5 rounded border border-border bg-background text-muted-foreground hover:text-foreground text-[11px] font-mono cursor-pointer"
+						>
+							Sign Out
+						</button>
+					)}
+				</div>
+
+				<h1 class="font-display text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+					{publicView.companyName} &times; CodingCat.dev
+				</h1>
+
+				<p class="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed">
+					{publicView.contactFirstName
+						? `Prepared for ${publicView.contactFirstName}. `
+						: ""}
+					{publicView.packageName}: {publicView.packageDescription}
+				</p>
+			</div>
+
+			{hasAmount && publicView.totalAmountCents !== null && (
+				<div class="flex flex-col items-start sm:items-end gap-1 shrink-0 rounded-xl border border-border bg-background px-4 py-3">
+					<span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+						Proposed Package
+					</span>
+					<span class="font-display text-2xl sm:text-3xl font-black text-foreground tabular-nums">
+						{formatUsd(publicView.totalAmountCents)}
+					</span>
+					{publicView.billingProvider === "passionfroot" ? (
+						<span class="text-[11px] font-semibold text-amber-600 dark:text-amber-300">
+							Managed via Passionfroot
+						</span>
+					) : (
+						<span class="text-[11px] font-semibold text-primary">
+							Card, ACH, or NET 15 / 30 Invoice
+						</span>
+					)}
+				</div>
+			)}
+		</div>
+
+		{/* Clean Mode Switcher ONLY when relevant (Assets / Deal Room when billing is active) */}
+		{!isProposalMode && publicView.showBillingSection && (
+			<nav
+				aria-label="Sponsor Portal Views"
+				class="flex flex-wrap items-center gap-2 pt-3 border-t border-border"
+			>
+				<a
+					href={`${modeSwitchBase}?mode=assets`}
+					class:list={[
+						"px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors",
+						isAssetsMode
+							? "bg-primary text-primary-foreground"
+							: "border border-border bg-background text-foreground hover:bg-muted",
+					]}
+				>
+					Creative Handoff ({checklist.receivedCount}/{checklist.totalItems})
+				</a>
+				<a
+					href={`${modeSwitchBase}?mode=billing`}
+					class:list={[
+						"px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors",
+						isDealRoomMode
+							? "bg-primary text-primary-foreground"
+							: "border border-border bg-background text-foreground hover:bg-muted",
+					]}
+				>
+					Billing &amp; Invoice
+				</a>
+			</nav>
+		)}
+	</header>
+
+	{/* ========================================================================= */}
+	{/* MODE 1: PRE-DEAL PROPOSAL OVERVIEW (negotiating / cold outreach)          */}
+	{/* ========================================================================= */}
+	{isProposalMode && (
+		<div class="flex flex-col gap-6">
+			{/* Proposed Deliverables (ONLY when real deliverables exist in Sanity) */}
+			{publicView.deliverables.length > 0 && (
+				<section
+					aria-labelledby="proposal-deliverables-heading"
+					class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col gap-4"
+				>
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div>
+							<h2 id="proposal-deliverables-heading" class="font-display text-xl font-black text-foreground">
+								Proposed Deliverables
+							</h2>
+							<p class="text-xs text-muted-foreground mt-0.5">
+								Included placements and distribution channels for this campaign.
+							</p>
+						</div>
+						<span class="text-xs font-mono px-2.5 py-1 rounded-full bg-muted text-muted-foreground font-semibold">
+							{publicView.deliverables.length} {publicView.deliverables.length === 1 ? "Deliverable" : "Deliverables"}
+						</span>
+					</div>
+
+					<ul class="divide-y divide-border rounded-xl border border-border overflow-hidden bg-background">
+						{publicView.deliverables.map((item, idx) => (
+							<li class="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+								<div class="flex items-start gap-3">
+									<span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary font-mono text-xs font-bold">
+										{idx + 1}
+									</span>
+									<div class="flex flex-col gap-0.5">
+										<span class="text-sm font-semibold text-foreground">
+											{item.title}
+										</span>
+										{item.channel && (
+											<span class="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+												Channel: {item.channel}
+											</span>
+										)}
+									</div>
+								</div>
+								{item.url && (
+									<a
+										href={item.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="text-xs font-semibold text-primary hover:underline shrink-0"
+									>
+										View Live &nearr;
+									</a>
+								)}
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
+			{/* Simple 3-Step Campaign Timeline */}
+			<section
+				aria-labelledby="proposal-timeline-heading"
+				class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col gap-4"
+			>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<h2 id="proposal-timeline-heading" class="font-display text-xl font-black text-foreground">
+						How We Launch Together
+					</h2>
+					{publicView.targetLaunchDate && (
+						<span class="text-xs font-mono px-2.5 py-1 rounded-full bg-primary/10 text-primary font-semibold">
+							Target Window: {publicView.targetLaunchDate}
+						</span>
+					)}
+				</div>
+				<ol class="grid grid-cols-1 md:grid-cols-3 gap-4">
+					<li class="rounded-xl border border-border bg-background p-4 flex flex-col gap-1.5">
+						<span class="font-mono text-xs font-bold text-primary">STEP 01</span>
+						<h3 class="text-sm font-bold text-foreground">Confirm Scope &amp; Terms</h3>
+						<p class="text-xs text-muted-foreground leading-relaxed">
+							Lock your target episode dates and request a Stripe invoice (NET 15/30 with optional PO) or instant card checkout.
+						</p>
+					</li>
+					<li class="rounded-xl border border-border bg-background p-4 flex flex-col gap-1.5">
+						<span class="font-mono text-xs font-bold text-primary">STEP 02</span>
+						<h3 class="text-sm font-bold text-foreground">Drop Brand Creatives</h3>
+						<p class="text-xs text-muted-foreground leading-relaxed">
+							Share your SVG/PNG logo, host-read talking points, and UTM destination link in a single streamlined form.
+						</p>
+					</li>
+					<li class="rounded-xl border border-border bg-background p-4 flex flex-col gap-1.5">
+						<span class="font-mono text-xs font-bold text-primary">STEP 03</span>
+						<h3 class="text-sm font-bold text-foreground">Publish &amp; Measure</h3>
+						<p class="text-xs text-muted-foreground leading-relaxed">
+							Campaign ships across YouTube, podcast feeds, short-form clips, and CodingCat.dev with canonical attribution.
+						</p>
+					</li>
+				</ol>
+			</section>
+
+			{/* Consistent Audience Proof Strip (Matches /sponsorships) */}
+			<section
+				aria-label="CodingCat.dev Audience Reach"
+				class="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-2xl border border-border bg-card/60 p-5"
+			>
+				<div class="flex flex-col gap-0.5">
+					<span class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">YouTube Reach</span>
+					<span class="text-xl font-bold text-foreground">{SPONSOR_AUDIENCE_METRICS.subscribers} Subs</span>
+				</div>
+				<div class="flex flex-col gap-0.5">
+					<span class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Channel Views</span>
+					<span class="text-xl font-bold text-foreground">{SPONSOR_AUDIENCE_METRICS.totalViews}</span>
+				</div>
+				<div class="flex flex-col gap-0.5">
+					<span class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">US/CA/UK/AU Share</span>
+					<span class="text-xl font-bold text-foreground">{SPONSOR_AUDIENCE_METRICS.tier1GeoShare}</span>
+				</div>
+				<div class="flex flex-col gap-0.5">
+					<span class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Short-Form Network</span>
+					<span class="text-xl font-bold text-foreground">{SPONSOR_AUDIENCE_METRICS.shortPlatforms}</span>
+				</div>
+			</section>
+
+			{/* Single Clear Action Bar */}
+			<section class="rounded-2xl border-2 border-primary/40 bg-card p-6 shadow-xs flex flex-col gap-4">
+				<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+					<div class="flex flex-col gap-1">
+						<h2 class="font-display text-lg font-black text-foreground">
+							Ready to move forward?
+						</h2>
+						<p class="text-xs text-muted-foreground">
+							Confirm this scope to request a NET 15/30 invoice or ask Alex a quick question directly.
+						</p>
+					</div>
+					<div class="flex flex-wrap items-center gap-3 shrink-0">
+						{isAuthorized ? (
+							<a
+								href={`${modeSwitchBase}?mode=billing`}
+								class="tactile-btn px-5 py-2.5 text-xs font-extrabold"
+							>
+								<span>Confirm &amp; Request Invoice</span>
+								<span class="text-[#86EFAC]">&rarr;</span>
+							</a>
+						) : (
+							<button
+								type="button"
+								data-toggle-inline-auth
+								class="tactile-btn px-5 py-2.5 text-xs font-extrabold cursor-pointer"
+							>
+								<span>Confirm &amp; Request Invoice</span>
+								<span class="text-[#86EFAC]">&rarr;</span>
+							</button>
+						)}
+						<a
+							href={mailtoQuestionHref}
+							class="duo-btn duo-btn-outline px-4 py-2.5 text-xs font-bold"
+						>
+							Ask a Question
+						</a>
+					</div>
+				</div>
+
+				{/* Expandable Inline Verification Panel for Confirming / Requesting Invoice */}
+				{!isAuthorized && (
+					<div
+						id="sponsor-inline-auth-panel"
+						class="hidden mt-2 pt-4 border-t border-border flex-col gap-4"
+					>
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<p class="text-xs text-muted-foreground leading-relaxed">
+								Verify your work email (<code class="px-1.5 py-0.5 rounded bg-muted text-foreground font-mono">{maskedEmailHint}</code> or same company domain) to request an invoice or upload brand assets, or{" "}
+								<a href={mailtoConfirmHref} class="text-primary font-semibold underline">
+									confirm by email instead
+								</a>.
+							</p>
+						</div>
+						<div class="max-w-lg flex flex-col gap-3">
+							<button
+								type="button"
+								id="btn-portal-google"
+								class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-background hover:bg-muted text-foreground text-xs font-bold transition-colors cursor-pointer"
+							>
+								<span>Continue with Google</span>
+							</button>
+							<form id="portal-otp-request-form" class="flex flex-col gap-2.5">
+								<label for="portal-auth-email" class="sr-only">Work email address</label>
+								<input
+									type="email"
+									id="portal-auth-email"
+									name="email"
+									required
+									autocomplete="email"
+									placeholder={maskedEmailHint || "you@company.com"}
+									class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+								/>
+								<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+									<button
+										type="submit"
+										id="btn-portal-send-otp"
+										class="px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 cursor-pointer"
+									>
+										Send 6-Digit Code
+									</button>
+									<button
+										type="button"
+										id="btn-portal-send-magic"
+										class="px-3.5 py-2 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20 cursor-pointer"
+									>
+										Send 1-Click Magic Link
+									</button>
+								</div>
+							</form>
+							<form id="portal-otp-verify-form" class="hidden flex-col gap-2.5 p-3 rounded-xl border border-primary/40 bg-primary/5">
+								<label for="portal-otp-code" class="text-xs font-bold text-foreground">
+									Enter 6-Digit Code
+								</label>
+								<input
+									type="text"
+									id="portal-otp-code"
+									name="otp"
+									inputmode="numeric"
+									pattern="[0-9]{6}"
+									maxlength="6"
+									autocomplete="one-time-code"
+									placeholder="123456"
+									class="w-full rounded-lg border border-primary/50 bg-background px-3 py-2 text-center font-mono text-base font-bold tracking-[0.3em] text-foreground"
+								/>
+								<button
+									type="submit"
+									id="btn-portal-verify-otp"
+									class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 cursor-pointer"
+								>
+									Verify &amp; Continue &rarr;
+								</button>
+							</form>
+							<div id="portal-auth-feedback" class="hidden text-xs p-3 rounded-lg border"></div>
+							<button
+								type="button"
+								id="btn-portal-toggle-otp-box"
+								class="self-start text-[11px] font-mono text-primary hover:underline cursor-pointer"
+							>
+								Already have a 6-digit code? Enter it here
+							</button>
+						</div>
+					</div>
+				)}
+			</section>
+		</div>
+	)}
+
+	{/* ========================================================================= */}
+	{/* MODE 2: STREAMLINED CREATIVE HANDOFF & INTAKE (Single-Column, Fast)       */}
+	{/* ========================================================================= */}
+	{isAssetsMode && (
+		<div class="flex flex-col gap-6">
+			{/* Confirmation State: What Has Been Received */}
+			<section
+				aria-labelledby="creative-status-heading"
+				class="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col gap-4"
+			>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div>
+						<h2 id="creative-status-heading" class="font-display text-lg font-black text-foreground">
+							Creative Handoff Checklist
+						</h2>
+						<p class="text-xs text-muted-foreground mt-0.5">
+							Drop your logo, talking points, UTM destination link, and target dates below.
+						</p>
+					</div>
+					<span class="px-3 py-1 rounded-full font-mono text-xs font-bold bg-primary/10 text-primary">
+						{checklist.receivedCount} of {checklist.totalItems} Received
+					</span>
+				</div>
+
+				<ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+					<li class="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5">
+						<span class="font-semibold text-foreground">Brand Logo (SVG/PNG)</span>
+						<span class:list={[
+							"px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase",
+							checklist.hasLogo
+								? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+								: "bg-muted text-muted-foreground",
+						]}>
+							{checklist.hasLogo ? "Received" : "Needed"}
+						</span>
+					</li>
+					<li class="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5">
+						<span class="font-semibold text-foreground">Ad-Read / Talking Points</span>
+						<span class:list={[
+							"px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase",
+							checklist.hasTalkingPoints
+								? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+								: "bg-muted text-muted-foreground",
+						]}>
+							{checklist.hasTalkingPoints ? "Received" : "Needed"}
+						</span>
+					</li>
+					<li class="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5">
+						<span class="font-semibold text-foreground">Destination URL + UTM</span>
+						<span class:list={[
+							"px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase",
+							checklist.hasCtaUrl
+								? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+								: "bg-muted text-muted-foreground",
+						]}>
+							{checklist.hasCtaUrl ? "Received" : "Needed"}
+						</span>
+					</li>
+					<li class="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5">
+						<span class="font-semibold text-foreground">Target Launch / Episode Dates</span>
+						<span class:list={[
+							"px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase",
+							checklist.hasLaunchDate
+								? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+								: "bg-muted text-muted-foreground",
+						]}>
+							{checklist.hasLaunchDate ? "Received" : "Needed"}
+						</span>
+					</li>
+				</ul>
+
+				{checklist.assetLabels.length > 0 && (
+					<div class="pt-2 border-t border-border flex flex-wrap items-center gap-2 text-xs">
+						<span class="font-semibold text-muted-foreground">Files on record:</span>
+						{checklist.assetLabels.map((label) => (
+							<span class="px-2.5 py-0.5 rounded-md border border-border bg-background font-mono text-[11px] text-foreground">
+								{label}
+							</span>
+						))}
+					</div>
+				)}
+			</section>
+
+			{/* Inline Write-Access Gate for Cold Incognito Sessions */}
+			{!isAuthorized && (
+				<section
+					id="sponsor-inline-auth-panel"
+					aria-label="Verify Email to Save Creative Assets"
+					class="rounded-2xl border-2 border-primary/40 bg-card p-5 sm:p-6 shadow-xs flex flex-col gap-4"
+				>
+					<div class="flex flex-col gap-1">
+						<span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+							Quick Verification Required to Upload or Save
+						</span>
+						<h2 class="font-display text-lg font-black text-foreground">
+							Verify your work email to submit creatives
+						</h2>
+						<p class="text-xs text-muted-foreground leading-relaxed">
+							Anyone on your team (<code class="px-1.5 py-0.5 rounded bg-muted text-foreground font-mono">{maskedEmailHint}</code> or the same company domain) can verify in one step via Google, a 6-digit code, or a magic link.
+						</p>
+					</div>
+
+					{isAuthenticated && authReason === "forbidden_email" && (
+						<div class="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+							<span>
+								Signed in as <code class="font-mono">{verifiedEmail}</code>, which is not authorized for {publicView.companyName}.
+							</span>
+							<button
+								type="button"
+								id="btn-portal-switch-account"
+								class="px-3 py-1.5 rounded-lg bg-foreground text-background font-bold cursor-pointer"
+							>
+								Switch Account
+							</button>
+						</div>
+					)}
+
+					<div class="flex flex-col gap-3 max-w-lg">
+						<button
+							type="button"
+							id="btn-portal-google"
+							class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-background hover:bg-muted text-foreground text-xs font-bold transition-colors cursor-pointer"
+						>
+							<span>Continue with Google</span>
+						</button>
+						<form id="portal-otp-request-form" class="flex flex-col gap-2.5">
+							<label for="portal-auth-email" class="sr-only">Work email address</label>
+							<input
+								type="email"
+								id="portal-auth-email"
+								name="email"
+								required
+								autocomplete="email"
+								placeholder={maskedEmailHint || "you@company.com"}
+								class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+							/>
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+								<button
+									type="submit"
+									id="btn-portal-send-otp"
+									class="px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 cursor-pointer"
+								>
+									Send 6-Digit Code
+								</button>
+								<button
+									type="button"
+									id="btn-portal-send-magic"
+									class="px-3.5 py-2 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20 cursor-pointer"
+								>
+									Send 1-Click Magic Link
+								</button>
+							</div>
+						</form>
+						<form id="portal-otp-verify-form" class="hidden flex-col gap-2.5 p-3 rounded-xl border border-primary/40 bg-primary/5">
+							<label for="portal-otp-code" class="text-xs font-bold text-foreground">
+								Enter 6-Digit Code
+							</label>
+							<input
+								type="text"
+								id="portal-otp-code"
+								name="otp"
+								inputmode="numeric"
+								pattern="[0-9]{6}"
+								maxlength="6"
+								autocomplete="one-time-code"
+								placeholder="123456"
+								class="w-full rounded-lg border border-primary/50 bg-background px-3 py-2 text-center font-mono text-base font-bold tracking-[0.3em] text-foreground"
+							/>
+							<button
+								type="submit"
+								id="btn-portal-verify-otp"
+								class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 cursor-pointer"
+							>
+								Verify &amp; Unlock Uploads &rarr;
+							</button>
+						</form>
+						<div id="portal-auth-feedback" class="hidden text-xs p-3 rounded-lg border"></div>
+						<button
+							type="button"
+							id="btn-portal-toggle-otp-box"
+							class="self-start text-[11px] font-mono text-primary hover:underline cursor-pointer"
+						>
+							Already have a 6-digit code? Enter it here
+						</button>
+					</div>
+				</section>
+			)}
+
+			{/* Single-Column Step 1: Brand Logo & Creative File Upload */}
+			<section
+				id="vault"
+				aria-labelledby="creative-upload-heading"
+				class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col gap-4"
+			>
+				<div>
+					<span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+						Step 1 of 2
+					</span>
+					<h2 id="creative-upload-heading" class="font-display text-xl font-black text-foreground mt-0.5">
+						Upload Brand Logo (SVG / PNG)
+					</h2>
+					<p class="text-xs text-muted-foreground mt-0.5">
+						Upload a crisp SVG or transparent PNG logo for episode overlays, sponsor cards, and show notes, or share a Brand Kit link.
+					</p>
+				</div>
+
+				<form
+					id="vault-upload-form"
+					class="flex flex-col gap-3 rounded-xl border border-dashed border-primary/40 bg-background p-4"
+				>
+					<div class="flex flex-col gap-1">
+						<label for="vault-file" class="text-xs font-semibold text-foreground">
+							Logo or Creative File (SVG, PNG, WebP, PDF)
+						</label>
+						<input
+							type="file"
+							id="vault-file"
+							name="file"
+							accept=".svg,.png,.webp,.jpg,.jpeg,.pdf"
+							disabled={!isAuthorized}
+							class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground file:mr-3 file:rounded file:border-0 file:bg-primary/15 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-primary disabled:opacity-60"
+						/>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+						<div class="flex flex-col gap-1">
+							<label for="vault-title" class="text-xs font-semibold text-foreground">
+								File Label
+							</label>
+							<input
+								type="text"
+								id="vault-title"
+								name="title"
+								disabled={!isAuthorized}
+								placeholder="e.g. Primary Light SVG Logo"
+								class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground disabled:opacity-60"
+							/>
+						</div>
+						<div class="flex flex-col gap-1">
+							<label for="vault-external-url" class="text-xs font-semibold text-foreground">
+								Or Paste Brand Kit URL (Figma, Drive, Notion)
+							</label>
+							<input
+								type="url"
+								id="vault-external-url"
+								name="externalUrl"
+								disabled={!isAuthorized}
+								placeholder="https://brand.company.com"
+								class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground disabled:opacity-60"
+							/>
+						</div>
+					</div>
+
+					<input type="hidden" id="vault-category" name="category" value="logo" />
+					<input type="hidden" id="vault-visibility" name="visibility" value="private" />
+
+					<div class="flex items-center justify-between gap-3 pt-1">
+						<span class="text-[11px] text-muted-foreground">
+							{isAuthorized ? "Files sync directly to CodingCat.dev production." : "Verify your work email above to enable uploads."}
+						</span>
+						<button
+							type="submit"
+							id="btn-vault-upload"
+							disabled={!isAuthorized}
+							class="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+						>
+							Upload Brand Asset &rarr;
+						</button>
+					</div>
+					<div id="vault-upload-feedback" class="hidden text-xs p-2.5 rounded-lg border border-border bg-muted/50"></div>
+				</form>
+
+				{isAuthorized && authorizedData && authorizedData.sharedAssets.length > 0 && (
+					<div class="divide-y divide-border rounded-xl border border-border overflow-hidden bg-background">
+						{authorizedData.sharedAssets.map((asset) => (
+							<div class="p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+								<div class="flex items-center gap-2">
+									<span class="font-semibold text-foreground">{asset.title}</span>
+									<span class="px-2 py-0.5 rounded bg-muted font-mono text-[10px] uppercase text-muted-foreground">
+										{asset.category || "asset"}
+									</span>
+								</div>
+								{asset.externalUrl && (
+									<a
+										href={asset.externalUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="font-semibold text-primary hover:underline"
+									>
+										Open File &nearr;
+									</a>
+								)}
+							</div>
+						))}
+					</div>
+				)}
+			</section>
+
+			{/* Single-Column Step 2: Talking Points, UTM Destination & Target Dates */}
+			<section
+				id="sponsorship-details"
+				aria-labelledby="creative-brief-heading"
+				class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col gap-4"
+			>
+				<div>
+					<span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+						Step 2 of 2
+					</span>
+					<h2 id="creative-brief-heading" class="font-display text-xl font-black text-foreground mt-0.5">
+						Ad-Read Talking Points, Destination URL &amp; Dates
+					</h2>
+					<p class="text-xs text-muted-foreground mt-0.5">
+						Provide your destination link with UTM parameters, preferred launch window, and key points Alex should cover on air.
+					</p>
+				</div>
+
+				<form id="sponsor-details-form" class="flex flex-col gap-4 rounded-xl border border-border bg-background p-4">
+					<div class="flex flex-col gap-1">
+						<label for="sponsor-cta-url" class="text-xs font-semibold text-foreground">
+							Destination URL + UTM Parameters
+						</label>
+						<input
+							type="url"
+							id="sponsor-cta-url"
+							name="ctaUrl"
+							disabled={!isAuthorized}
+							value={isAuthorized ? authorizedData?.ctaUrl || "" : ""}
+							placeholder="https://yourproduct.dev/?utm_source=codingcat&utm_medium=podcast"
+							class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground disabled:opacity-60"
+						/>
+					</div>
+
+					<div class="flex flex-col gap-1">
+						<label for="sponsor-target-launch-date" class="text-xs font-semibold text-foreground">
+							Target Launch or Episode Dates
+						</label>
+						<input
+							type="text"
+							id="sponsor-target-launch-date"
+							name="targetLaunchDate"
+							disabled={!isAuthorized}
+							value={isAuthorized ? authorizedData?.targetLaunchDate || "" : publicView.targetLaunchDate || ""}
+							placeholder="e.g. January 2027 (Episodes #1 to #4) or Week of Feb 9"
+							class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground disabled:opacity-60"
+						/>
+					</div>
+
+					<div class="flex flex-col gap-1">
+						<label for="sponsor-ad-talking-points" class="text-xs font-semibold text-foreground">
+							Ad-Read Script &amp; Key Talking Points
+						</label>
+						<textarea
+							id="sponsor-ad-talking-points"
+							name="adTalkingPoints"
+							rows="5"
+							disabled={!isAuthorized}
+							placeholder="3 to 4 concise product value props, promo codes, pronunciation notes, or developer CTAs..."
+							class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground disabled:opacity-60"
+						>{isAuthorized ? authorizedData?.adTalkingPoints || "" : ""}</textarea>
+					</div>
+
+					<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+						<a href={mailtoQuestionHref} class="text-xs text-muted-foreground hover:text-primary hover:underline">
+							Need help? Email alex@codingcat.dev
+						</a>
+						<button
+							type="submit"
+							id="btn-save-sponsor-details"
+							disabled={!isAuthorized}
+							class="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+						>
+							Save Creative Brief &rarr;
+						</button>
+					</div>
+					<div id="sponsor-details-feedback" class="hidden text-xs p-2.5 rounded-lg border border-border bg-muted/50"></div>
+				</form>
+			</section>
+
+			{/* Collapsible Billing Drawer ONLY when an invoice exists or showBilling is explicitly enabled */}
+			{publicView.showBillingSection && (
+				<details class="rounded-2xl border border-border bg-card p-5 shadow-xs">
+					<summary class="cursor-pointer font-display text-sm font-black text-foreground flex items-center justify-between gap-2">
+						<span>Billing &amp; Invoice Details</span>
+						<span class="font-mono text-xs text-primary">Expand &darr;</span>
+					</summary>
+					<div class="mt-4 pt-4 border-t border-border">
+						<p class="text-xs text-muted-foreground mb-3">
+							Manage Stripe invoices, downloadable PDFs, PO numbers, and Accounts Payable contacts in the Billing view.
+						</p>
+						<a
+							href={`${modeSwitchBase}?mode=billing`}
+							class="inline-flex items-center px-4 py-2 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20"
+						>
+							Open Billing &amp; Invoice View &rarr;
+						</a>
+					</div>
+				</details>
+			)}
+		</div>
+	)}
+
+	{/* ========================================================================= */}
+	{/* MODE 3: DEAL ROOM & BILLING (Invoice open or Finance Approval active)     */}
+	{/* ========================================================================= */}
+	{isDealRoomMode && (
+		<div class="flex flex-col gap-6">
+			<section
+				id="billing-panel"
+				aria-labelledby="deal-room-billing-heading"
+				class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col gap-5"
+			>
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<div>
+						<h2 id="deal-room-billing-heading" class="font-display text-xl font-black text-foreground">
+							Billing, Invoices &amp; Finance Approval
+						</h2>
+						<p class="text-xs text-muted-foreground mt-0.5">
+							Stripe hosted invoice links, downloadable PDFs, PO metadata, and NET 15/30 terms.
+						</p>
+					</div>
+					{publicView.isPaid && (
+						<span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold">
+							Paid in Full
+						</span>
+					)}
+				</div>
+
+				{!isAuthorized ? (
+					<div class="rounded-xl border-2 border-primary/40 bg-background p-5 flex flex-col gap-4">
+						<div class="flex flex-col gap-1">
+							<span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+								Verification Required for Billing &amp; Invoices
+							</span>
+							<p class="text-xs text-muted-foreground leading-relaxed">
+								To protect invoice PDFs, Accounts Payable emails, and PO records, verify your work email (<code class="px-1.5 py-0.5 rounded bg-muted text-foreground font-mono">{maskedEmailHint}</code> or same company domain).
+							</p>
+						</div>
+
+						{isAuthenticated && authReason === "forbidden_email" && (
+							<div class="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+								<span>
+									Signed in as <code class="font-mono">{verifiedEmail}</code>, which is not authorized for this Deal Room.
+								</span>
+								<button
+									type="button"
+									id="btn-portal-switch-account"
+									class="px-3 py-1.5 rounded-lg bg-foreground text-background font-bold cursor-pointer"
+								>
+									Switch Account
+								</button>
+							</div>
+						)}
+
+						<div class="max-w-lg flex flex-col gap-3">
+							<button
+								type="button"
+								id="btn-portal-google"
+								class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-xs font-bold transition-colors cursor-pointer"
+							>
+								<span>Continue with Google</span>
+							</button>
+							<form id="portal-otp-request-form" class="flex flex-col gap-2.5">
+								<label for="portal-auth-email" class="sr-only">Work email address</label>
+								<input
+									type="email"
+									id="portal-auth-email"
+									name="email"
+									required
+									autocomplete="email"
+									placeholder={maskedEmailHint || "you@company.com"}
+									class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+								/>
+								<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+									<button
+										type="submit"
+										id="btn-portal-send-otp"
+										class="px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 cursor-pointer"
+									>
+										Send 6-Digit Code
+									</button>
+									<button
+										type="button"
+										id="btn-portal-send-magic"
+										class="px-3.5 py-2 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20 cursor-pointer"
+									>
+										Send 1-Click Magic Link
+									</button>
+								</div>
+							</form>
+							<form id="portal-otp-verify-form" class="hidden flex-col gap-2.5 p-3 rounded-xl border border-primary/40 bg-primary/5">
+								<label for="portal-otp-code" class="text-xs font-bold text-foreground">
+									Enter 6-Digit Code
+								</label>
+								<input
+									type="text"
+									id="portal-otp-code"
+									name="otp"
+									inputmode="numeric"
+									pattern="[0-9]{6}"
+									maxlength="6"
+									autocomplete="one-time-code"
+									placeholder="123456"
+									class="w-full rounded-lg border border-primary/50 bg-background px-3 py-2 text-center font-mono text-base font-bold tracking-[0.3em] text-foreground"
+								/>
+								<button
+									type="submit"
+									id="btn-portal-verify-otp"
+									class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 cursor-pointer"
+								>
+									Verify &amp; View Billing &rarr;
+								</button>
+							</form>
+							<div id="portal-auth-feedback" class="hidden text-xs p-3 rounded-lg border"></div>
+							<button
+								type="button"
+								id="btn-portal-toggle-otp-box"
+								class="self-start text-[11px] font-mono text-primary hover:underline cursor-pointer"
+							>
+								Already have a 6-digit code? Enter it here
+							</button>
+						</div>
+					</div>
+				) : authorizedData ? (
+					<div class="flex flex-col gap-5">
+						{/* Existing Stripe Invoice Links */}
+						{(authorizedData.stripeDepositInvoiceUrl || authorizedData.stripeDepositInvoicePdfUrl) && (
+							<div class="rounded-xl border border-primary/40 bg-primary/5 p-4 flex flex-col gap-3">
+								<div class="flex flex-wrap items-center justify-between gap-2">
+									<span class="text-xs font-bold text-primary">
+										{publicView.isPaid
+											? "Paid Invoice Receipt"
+											: "Stripe Invoice Ready for Finance Approval"}
+									</span>
+									{authorizedData.stripeDepositInvoiceNumber && (
+										<span class="font-mono text-xs px-2 py-0.5 rounded bg-background border border-border text-muted-foreground">
+											#{authorizedData.stripeDepositInvoiceNumber}
+										</span>
+									)}
+								</div>
+								<div class="flex flex-wrap gap-2">
+									{authorizedData.stripeDepositInvoiceUrl && (
+										<a
+											href={authorizedData.stripeDepositInvoiceUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
+										>
+											Open Hosted Invoice &nearr;
+										</a>
+									)}
+									{authorizedData.stripeDepositInvoicePdfUrl && (
+										<a
+											href={authorizedData.stripeDepositInvoicePdfUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="px-4 py-2 rounded-lg border border-primary/40 bg-background text-primary text-xs font-bold hover:bg-primary/10"
+										>
+											Download Invoice PDF &darr;
+										</a>
+									)}
+								</div>
+							</div>
+						)}
+
+						{/* Instant Card / ACH Payment + NET 15/30 Invoice Generation when Unpaid */}
+						{!publicView.isPaid && hasAmount && publicView.totalAmountCents !== null && (
+							<div class="flex flex-col gap-4 rounded-xl border border-border bg-background p-4">
+								<div class="flex flex-wrap items-center justify-between gap-3">
+									<div>
+										<span class="text-xs font-semibold text-muted-foreground">
+											{publicView.packageName}
+										</span>
+										<div class="font-display text-2xl font-black text-foreground tabular-nums">
+											{formatUsd(publicView.totalAmountCents)}
+										</div>
+									</div>
+									{authorizedData.stripeDepositCheckoutUrl ? (
+										<a
+											href={authorizedData.stripeDepositCheckoutUrl}
+											class="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
+										>
+											Pay {formatUsd(publicView.totalAmountCents)} Now (Card / ACH) &rarr;
+										</a>
+									) : (
+										<button
+											type="button"
+											data-milestone="full"
+											data-mode="checkout"
+											class="stripe-action-btn px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 cursor-pointer"
+										>
+											Pay {formatUsd(publicView.totalAmountCents)} Now (Card / ACH) &rarr;
+										</button>
+									)}
+								</div>
+
+								<div class="pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-3">
+									<div class="flex flex-col gap-1">
+										<label for="portal-billing-email" class="text-[11px] font-semibold text-muted-foreground">
+											Accounts Payable / Billing Email
+										</label>
+										<input
+											type="email"
+											id="portal-billing-email"
+											name="billingEmail"
+											value={authorizedData.billingEmail}
+											placeholder="ap@company.com"
+											class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+										/>
+									</div>
+									<div class="flex flex-col gap-1">
+										<label for="portal-po-number" class="text-[11px] font-semibold text-muted-foreground">
+											Purchase Order (PO) Number
+										</label>
+										<input
+											type="text"
+											id="portal-po-number"
+											name="poNumber"
+											value={authorizedData.poNumber}
+											placeholder="e.g. PO-2027-0412"
+											class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+										/>
+									</div>
+									<div class="sm:col-span-2 flex flex-col gap-1">
+										<label for="portal-billing-address" class="text-[11px] font-semibold text-muted-foreground">
+											Billing Entity &amp; Address
+										</label>
+										<textarea
+											id="portal-billing-address"
+											name="billingAddress"
+											rows="2"
+											placeholder="Legal entity name, street address, city, state/country, Tax ID..."
+											class="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground"
+										>{authorizedData.billingAddress}</textarea>
+									</div>
+									<div class="sm:col-span-2 flex flex-wrap gap-2">
+										<button
+											type="button"
+											data-milestone="full"
+											data-mode="invoice"
+											data-days="15"
+											class="stripe-action-btn px-3.5 py-2 rounded-lg border border-primary/50 bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20 cursor-pointer"
+										>
+											Generate NET 15 Invoice
+										</button>
+										<button
+											type="button"
+											data-milestone="full"
+											data-mode="invoice"
+											data-days="30"
+											class="stripe-action-btn px-3.5 py-2 rounded-lg border border-border bg-card text-foreground text-xs font-bold hover:bg-muted cursor-pointer"
+										>
+											Generate NET 30 Invoice
+										</button>
+									</div>
+								</div>
+								<div id="stripe-feedback" class="hidden text-xs p-3 rounded-lg border border-border bg-muted/50"></div>
+							</div>
+						)}
+					</div>
+				) : null}
+			</section>
+
+			{/* Clean Link to Creative Handoff */}
+			<section class="rounded-2xl border border-border bg-card p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+				<div>
+					<h3 class="font-display text-base font-black text-foreground">
+						Creative Handoff ({checklist.receivedCount} of {checklist.totalItems} Received)
+					</h3>
+					<p class="text-xs text-muted-foreground">
+						Upload brand logos, talking points, and UTM links in the streamlined intake view.
+					</p>
+				</div>
+				<a
+					href={`${modeSwitchBase}?mode=assets`}
+					class="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90"
+				>
+					Open Creative Intake &rarr;
+				</a>
+			</section>
+
+			{/* Deliverables (only when non-empty) */}
+			{publicView.deliverables.length > 0 && (
+				<section class="rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col gap-4">
+					<h3 class="font-display text-lg font-black text-foreground">
+						Campaign Deliverables ({publicView.deliverables.length})
+					</h3>
+					<ul class="divide-y divide-border rounded-xl border border-border overflow-hidden bg-background">
+						{publicView.deliverables.map((item) => (
+							<li class="p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+								<div class="flex flex-col gap-0.5">
+									<span class="font-semibold text-foreground">{item.title}</span>
+									{item.channel && (
+										<span class="font-mono text-[10px] uppercase text-muted-foreground">
+											Channel: {item.channel}
+										</span>
+									)}
+								</div>
+								<div class="flex items-center gap-2">
+									{item.url && (
+										<a
+											href={item.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="font-semibold text-primary hover:underline"
+										>
+											View Live &nearr;
+										</a>
+									)}
+									<span class="px-2 py-0.5 rounded-full bg-muted font-semibold capitalize text-foreground">
+										{item.status.replace("-", " ")}
+									</span>
+								</div>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+		</div>
+	)}
+</div>
