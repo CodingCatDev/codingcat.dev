@@ -5,6 +5,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getMultiCalendarAvailableSlots } from "@/lib/google-calendar";
 import { moreSponsorQuery } from "@/lib/sanity/queries";
 import { SPONSOR_PACKAGE_TIERS } from "@/lib/sanity/write-client";
+import { SPONSOR_AUDIENCE_METRICS } from "@/lib/sponsor-portal";
 
 const { slots: kickoffSlots, liveVerified: calendarLiveVerified } =
 	await getMultiCalendarAvailableSlots(6, 15);
@@ -32,12 +33,7 @@ try {
 	pastSponsors = [];
 }
 
-const metrics = {
-	subscribers: "62.5K+",
-	totalViews: "405K+",
-	tier1GeoShare: "21.1%",
-	shortPlatforms: "7 Platforms",
-};
+const metrics = SPONSOR_AUDIENCE_METRICS;
 
 const formatUsd = (cents: number) =>
 	new Intl.NumberFormat("en-US", {
@@ -91,31 +87,31 @@ const formatUsd = (cents: number) =>
 					<div class="grid gap-3" id="sponsor-calculator-toggles">
 						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
 							<div>
-								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Podcast Mid-Roll</div>
-								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$1,200</div>
-							</div>
-							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Podcast Mid-Roll" data-price="1200" />
-						</label>
-						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
-							<div>
-								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Dedicated Deep-Dive</div>
-								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$2,500</div>
-							</div>
-							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Dedicated Deep-Dive" data-price="2500" />
-						</label>
-						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
-							<div>
-								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Interactive Diagram Embed</div>
-								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$1,500</div>
-							</div>
-							<input type="checkbox" class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Interactive Diagram Embed" data-price="1500" />
-						</label>
-						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
-							<div>
-								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Newsletter Feature</div>
+								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Sponsor of the Month (4x Ads)</div>
 								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$800</div>
 							</div>
-							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Newsletter Feature" data-price="800" />
+							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Sponsor of the Month (4x Ads)" data-price="800" />
+						</label>
+						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
+							<div>
+								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Dedicated YouTube Video</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$600</div>
+							</div>
+							<input type="checkbox" checked class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Dedicated YouTube Video" data-price="600" />
+						</label>
+						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
+							<div>
+								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Sponsored Podcast Showcase</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$500</div>
+							</div>
+							<input type="checkbox" class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Sponsored Podcast Showcase" data-price="500" />
+						</label>
+						<label class="flex cursor-pointer items-center justify-between rounded-2xl border-2 border-[#2A1155] bg-white px-4 py-3 shadow-sketch-sm transition hover:-translate-y-0.5 dark:border-white/20 dark:bg-[#1D1528]">
+							<div>
+								<div class="font-display text-base font-black text-[#2A1155] dark:text-[#F5F3FF]">Pre-Roll / Integrated 60s Ad</div>
+								<div class="font-sans tabular-nums text-xs font-bold text-[#4C1D95] dark:text-[#DDD6FE]">$250</div>
+							</div>
+							<input type="checkbox" class="sponsor-calc-toggle size-5 accent-[#7C3AED]" data-item="Pre-Roll / Integrated 60s Ad" data-price="250" />
 						</label>
 					</div>
 				</div>
@@ -132,13 +128,12 @@ const formatUsd = (cents: number) =>
 							<AjIcon cls="block size-9 shrink-0" />
 						</div>
 						<ul id="sponsor-receipt-lines" class="space-y-2 font-sans tabular-nums text-xs font-semibold text-[#2A1155] dark:text-[#DDD6FE]">
-							<li class="flex justify-between"><span>Podcast Mid-Roll</span><span>$1,200</span></li>
-							<li class="flex justify-between"><span>Dedicated Deep-Dive</span><span>$2,500</span></li>
-							<li class="flex justify-between"><span>Newsletter Feature</span><span>$800</span></li>
+							<li class="flex justify-between"><span>Sponsor of the Month (4x Ads)</span><span>$800</span></li>
+							<li class="flex justify-between"><span>Dedicated YouTube Video</span><span>$600</span></li>
 						</ul>
 						<div class="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-[#2A1155]/20 pt-3 dark:border-white/20">
 							<span class="font-display text-lg font-black text-[#2A1155] dark:text-[#F5F3FF]">Total Estimate</span>
-							<span id="sponsor-receipt-total" class="font-display text-2xl font-black text-[#7C3AED] dark:text-[#86EFAC]">$4,500</span>
+							<span id="sponsor-receipt-total" class="font-display text-2xl font-black text-[#7C3AED] dark:text-[#86EFAC]">$1,400</span>
 						</div>
 						<button
 							type="button"

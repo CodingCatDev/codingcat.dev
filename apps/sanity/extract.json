@@ -2495,6 +2495,38 @@
         },
         "optional": true
       },
+      "portalMode": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "auto"
+            },
+            {
+              "type": "string",
+              "value": "proposal"
+            },
+            {
+              "type": "string",
+              "value": "assets"
+            },
+            {
+              "type": "string",
+              "value": "deal_room"
+            }
+          ]
+        },
+        "optional": true
+      },
+      "showBilling": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
       "preCallNotes": {
         "type": "objectAttribute",
         "value": {
@@ -2596,6 +2628,14 @@
             {
               "type": "string",
               "value": "negotiating"
+            },
+            {
+              "type": "string",
+              "value": "assets_pending"
+            },
+            {
+              "type": "string",
+              "value": "active"
             },
             {
               "type": "string",
