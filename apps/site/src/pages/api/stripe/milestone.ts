@@ -1,6 +1,10 @@
 import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
 import {
+	extractPortalAllowedEmails,
+	verifyPortalRequestAuth,
+} from "@/lib/portal-security";
+import {
 	getSanityServerClient,
 	resolveSponsorTier,
 } from "@/lib/sanity/write-client";
@@ -43,9 +47,14 @@ export const POST: APIRoute = async ({ request, url }) => {
 	const { client, canWrite } = getSanityServerClient();
 	let existingLead: {
 		_id: string;
+		portalToken?: string;
 		status?: string;
 		companyName?: string;
 		contactEmail?: string;
+		billingEmail?: string;
+		coordinatorEmail?: string;
+		coordinatorEmails?: string[];
+		allowedEmails?: string[];
 		rateCard?: string;
 		totalAmountCents?: number;
 		depositAmountCents?: number;
@@ -60,9 +69,14 @@ export const POST: APIRoute = async ({ request, url }) => {
 				legacyPortalToken == $portalToken
 			)][0]{
 				_id,
+				portalToken,
 				status,
 				companyName,
 				contactEmail,
+				billingEmail,
+				coordinatorEmail,
+				coordinatorEmails,
+				allowedEmails,
 				rateCard,
 				totalAmountCents,
 				depositAmountCents,
@@ -72,6 +86,25 @@ export const POST: APIRoute = async ({ request, url }) => {
 		);
 	} catch {
 		// Non-fatal fallback to request payload
+	}
+
+	if (existingLead) {
+		const auth = await verifyPortalRequestAuth({
+			request,
+			url,
+			token: existingLead.portalToken || portalToken,
+			allowedEmails: extractPortalAllowedEmails(existingLead),
+		});
+		if (!auth.authorized) {
+			return new Response(
+				JSON.stringify({
+					success: false,
+					message:
+						"Please verify your work email before generating an invoice or payment link.",
+				}),
+				{ status: 403, headers: { "Content-Type": "application/json" } },
+			);
+		}
 	}
 
 	const leadId = existingLead?._id || privateLeadId;

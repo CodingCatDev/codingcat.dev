@@ -257,6 +257,13 @@ export const POST: APIRoute = async ({ request, url }) => {
 				...(poNumber ? { poNumber } : {}),
 				...(billingAddress ? { billingAddress } : {}),
 				portalToken,
+				portalMode:
+					stripeDepositInvoiceUrl || stripeDepositCheckoutUrl
+						? "deal_room"
+						: "proposal",
+				showBilling: Boolean(
+					stripeDepositInvoiceUrl || stripeDepositCheckoutUrl,
+				),
 				source: "inbound",
 				paymentTerms:
 					paymentPreference === "invoice" ? `net${daysUntilDue}` : "upfront",
@@ -293,7 +300,7 @@ export const POST: APIRoute = async ({ request, url }) => {
 	// 4. Fire-and-forget notification email via Cloudflare Email Routing if bound
 	await sendCodingCatEmail({
 		to: "alex@codingcat.dev",
-		subject: `[CodingCat.dev Sponsor Inquiry] ${company} (${selectedTier.name} - $${selectedTier.priceUsd})`,
+		subject: `[CodingCat.dev Sponsor Inquiry] ${company} (${selectedTier.name}, $${selectedTier.priceUsd})`,
 		text: [
 			"New Sponsorship Inquiry on CodingCat.dev",
 			`Company: ${company}`,

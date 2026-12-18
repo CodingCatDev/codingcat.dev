@@ -1,6 +1,9 @@
 ---
 import Breadcrumbs from "@/components/Breadcrumbs.astro";
 import PortalFeedbackAnnotator from "@/components/PortalFeedbackAnnotator.astro";
+import SponsorPortalView, {
+	type AuthorizedSponsorBillingAndAssets,
+} from "@/components/SponsorPortalView.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getMultiCalendarAvailableSlots } from "@/lib/google-calendar";
 import { portableTextToHtml } from "@/lib/guest-portal";
@@ -20,6 +23,10 @@ import {
 	getSanityServerClient,
 	resolveSponsorTier,
 } from "@/lib/sanity/write-client";
+import {
+	type SafeSponsorPublicView,
+	sanitizeSponsorLeadForPublicView,
+} from "@/lib/sponsor-portal";
 
 Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
 Astro.response.headers.set("Cache-Control", "private, no-store, max-age=0");
@@ -262,6 +269,9 @@ const paymentNotice = searchParams.get("payment");
 const bookedSlotParam = searchParams.get("bookedSlot");
 
 let portalFound = false;
+let isPureSponsorPortal = false;
+let sponsorPublicView: SafeSponsorPublicView | null = null;
+let sponsorAuthorizedData: AuthorizedSponsorBillingAndAssets | undefined;
 let isPortalAuthorized = false;
 let isPortalAuthenticated = false;
 let authReason: string | undefined;
@@ -342,6 +352,35 @@ try {
 		isPortalAuthenticated = authResult.authenticated;
 		authReason = authResult.reason;
 		verifiedPortalEmail = authResult.verifiedEmail || "";
+
+		if (doc && !bookingDoc) {
+			isPureSponsorPortal = true;
+			sponsorPublicView = sanitizeSponsorLeadForPublicView(doc, {
+				queryMode: searchParams.get("mode"),
+			});
+			if (isPortalAuthorized) {
+				sponsorAuthorizedData = {
+					leadId: doc._id,
+					adTalkingPoints: doc.adTalkingPoints || "",
+					ctaUrl: doc.ctaUrl || "",
+					targetLaunchDate: doc.targetLaunchDate || "",
+					billingEmail: doc.billingEmail || "",
+					poNumber: doc.poNumber || "",
+					billingAddress: doc.billingAddress || "",
+					stripeDepositCheckoutUrl: doc.stripeDepositCheckoutUrl,
+					stripeDepositInvoiceUrl: doc.stripeDepositInvoiceUrl,
+					stripeDepositInvoicePdfUrl: doc.stripeDepositInvoicePdfUrl,
+					stripeDepositInvoiceNumber: doc.stripeDepositInvoiceNumber,
+					stripeBalanceCheckoutUrl: doc.stripeBalanceCheckoutUrl,
+					stripeBalanceInvoiceUrl: doc.stripeBalanceInvoiceUrl,
+					balancePaidAt: doc.balancePaidAt,
+					paymentTerms: doc.paymentTerms,
+					sharedAssets: Array.isArray(doc.sharedAssets)
+						? doc.sharedAssets
+						: [],
+				};
+			}
+		}
 
 		isMultiGuest = hasGuestList(bookingDoc);
 		portalGuests = resolvePortalGuests(bookingDoc, doc);
@@ -734,7 +773,7 @@ function formatSessionDetails(
 		dayNum,
 		weekdayShort,
 		fullDateEt,
-		timeRangeEt: `${startTimeEt} – ${endTimeEt}`,
+		timeRangeEt: `${startTimeEt} to ${endTimeEt}`,
 		shortSummaryEt: `${shortDateEt} · ${startTimeEt} ET`,
 		isPast: end.getTime() < Date.now(),
 	};
@@ -817,15 +856,19 @@ const currentStageIndex = activeStageId
 
 const pageTitle = !portalFound
 	? "Studio Portal Not Found | CodingCat.dev"
-	: !isPortalAuthorized
-		? "Verify Studio Portal Access | CodingCat.dev"
-		: `${portalData.companyName} x CodingCat.dev: Studio & Deal Room`;
+	: isPureSponsorPortal && sponsorPublicView
+		? `${sponsorPublicView.companyName} x CodingCat.dev | ${sponsorPublicView.statusLabel}`
+		: !isPortalAuthorized
+			? "Verify Studio Portal Access | CodingCat.dev"
+			: `${portalData.companyName} x CodingCat.dev: Studio & Deal Room`;
 
 const pageDescription = !portalFound
 	? "This CodingCat.dev Studio Portal link was not found."
-	: !isPortalAuthorized
-		? "Verify your invited guest or sponsor email address to unlock your private CodingCat.dev Studio Portal."
-		: `Live studio coordination, run-of-show notes, calendar scheduling, and asset vault for ${portalData.companyName}.`;
+	: isPureSponsorPortal && sponsorPublicView
+		? `${sponsorPublicView.statusLabel} for ${sponsorPublicView.companyName} and CodingCat.dev.`
+		: !isPortalAuthorized
+			? "Verify your invited guest or sponsor email address to unlock your private CodingCat.dev Studio Portal."
+			: `Live studio coordination, run-of-show notes, calendar scheduling, and asset vault for ${portalData.companyName}.`;
 ---
 
 <BaseLayout
@@ -837,9 +880,11 @@ const pageDescription = !portalFound
 			{ title: "Sponsorships", href: "/sponsorships" },
 			{
 				title:
-					portalFound && isPortalAuthorized
-						? `${portalData.companyName} Studio Portal`
-						: "Studio Portal",
+					isPureSponsorPortal && sponsorPublicView
+						? `${sponsorPublicView.companyName} Partner Portal`
+						: portalFound && isPortalAuthorized
+							? `${portalData.companyName} Studio Portal`
+							: "Studio Portal",
 			},
 		]}
 	/>
@@ -870,6 +915,17 @@ const pageDescription = !portalFound
 				</a>
 			</div>
 		</div>
+	) : isPureSponsorPortal && sponsorPublicView ? (
+		<SponsorPortalView
+			publicView={sponsorPublicView}
+			isAuthorized={isPortalAuthorized}
+			isAuthenticated={isPortalAuthenticated}
+			authReason={authReason}
+			verifiedEmail={verifiedPortalEmail}
+			maskedEmailHint={maskedEmailHint}
+			paymentNotice={paymentNotice}
+			authorizedData={sponsorAuthorizedData}
+		/>
 	) : !isPortalAuthorized ? (
 		<div class="w-full max-w-xl mx-auto my-12 p-6 md:p-8 rounded-2xl border-2 border-primary/40 bg-card shadow-xs flex flex-col gap-5">
 			<div class="flex items-center justify-between gap-2">
@@ -3134,7 +3190,7 @@ const pageDescription = !portalFound
 							2. Schedule Kickoff &amp; Recording
 						</h2>
 						<span class="text-xs font-mono px-2.5 py-1 rounded bg-primary/10 text-primary">
-							{calendarLiveVerified ? "✓ Live Multi-Calendar Sync" : "8am–5pm PT / ET"}
+							{calendarLiveVerified ? "✓ Live Multi-Calendar Sync" : "8am to 5pm PT / ET"}
 						</span>
 					</div>
 					<p class="text-xs text-muted-foreground leading-relaxed">
@@ -3169,7 +3225,7 @@ const pageDescription = !portalFound
 							>
 								{preMeetingSlotDetails
 									? `${preMeetingSlotDetails.fullDateEt} · ${preMeetingSlotDetails.timeRangeEt}`
-									: "Optional — Not currently scheduled"}
+									: "Optional (Not currently scheduled)"}
 							</span>
 						</div>
 						<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
@@ -3564,6 +3620,20 @@ const pageDescription = !portalFound
 				revealOtpVerifyPanel();
 			});
 		}
+
+		document.querySelectorAll("[data-toggle-inline-auth]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const panel = document.getElementById("sponsor-inline-auth-panel");
+				if (panel) {
+					panel.classList.remove("hidden");
+					panel.classList.add("flex");
+					panel.scrollIntoView({ behavior: "smooth", block: "center" });
+				}
+				if (emailInput && emailInput instanceof HTMLInputElement) {
+					emailInput.focus();
+				}
+			});
+		});
 
 		// 1. Continue with Google OAuth
 		if (googleBtn) {
@@ -4897,9 +4967,15 @@ const pageDescription = !portalFound
 					adTalkingPointsEl && adTalkingPointsEl instanceof HTMLTextAreaElement
 						? adTalkingPointsEl.value.trim()
 						: "",
-				billingEmail: apDetails.billingEmail,
-				poNumber: apDetails.poNumber,
-				billingAddress: apDetails.billingAddress,
+				...(document.getElementById("portal-billing-email")
+					? { billingEmail: apDetails.billingEmail }
+					: {}),
+				...(document.getElementById("portal-po-number")
+					? { poNumber: apDetails.poNumber }
+					: {}),
+				...(document.getElementById("portal-billing-address")
+					? { billingAddress: apDetails.billingAddress }
+					: {}),
 			};
 
 			if (sponsorDetailsBtn) {
